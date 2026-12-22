@@ -87,7 +87,7 @@ rm -rf "$out" && mkdir -p "$out"
 cp build/app/outputs/flutter-apk/app-github-release.apk "$out/anix.apk"
 
 python3 - "$out" "$repo" "$tag" "$name" "$build" "$notes_dir" <<'EOF'
-import hashlib, json, os, sys
+import hashlib, json, os, re, sys
 out, repo, tag, name, build, notes_dir = sys.argv[1:]
 apk = os.path.join(out, "anix.apk")
 with open(apk, "rb") as f:
@@ -96,6 +96,18 @@ notes = {}
 for lang in ("en", "pt", "es"):
     with open(os.path.join(notes_dir, f"{lang}.md"), encoding="utf-8") as f:
         notes[lang] = f.read().strip()
+
+
+def plain(text):
+    """The notes for the app, which shows them without Markdown."""
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)
+    text = re.sub(r" (?:by|por) @\S+ (?:in|em|en) #\d+", "", text)
+    text = re.sub(r" \(?#\d+\)?", "", text)
+    text = re.sub(r"^#+ +", "", text, flags=re.M)
+    text = re.sub(r"^[-*] ", "• ", text, flags=re.M)
+    return re.sub(r"\*\*|`", "", text)
+
+
 install = {
     "en": "**Install:** download `anix.apk` below and open it on your phone (Android 7.0+, 64-bit). "
     "Newer versions are then offered inside the app.",
@@ -106,8 +118,8 @@ install = {
 }
 body = (
     f"{notes['en']}\n\n{install['en']}\n\n"
-    f"### Português\n\n{notes['pt']}\n\n{install['pt']}\n\n"
-    f"### Español\n\n{notes['es']}\n\n{install['es']}\n"
+    f"## Português\n\n{notes['pt']}\n\n{install['pt']}\n\n"
+    f"## Español\n\n{notes['es']}\n\n{install['es']}\n"
 )
 with open(os.path.join(out, "release-body.md"), "w", encoding="utf-8") as f:
     f.write(body)
@@ -117,7 +129,7 @@ manifest = {
     "apkUrl": f"https://github.com/{repo}/releases/download/{tag}/anix.apk",
     "sha256": sha,
     "sizeBytes": os.path.getsize(apk),
-    "notes": notes,
+    "notes": {lang: plain(text) for lang, text in notes.items()},
 }
 with open(os.path.join(out, "latest.json"), "w", encoding="utf-8") as f:
     # ASCII escapes: versions up to 1.6.0 misread UTF-8 accents here.
@@ -129,6 +141,13 @@ if [[ -x "$sync" ]]; then
   public_copy="${ANIX_PUBLIC_DIR:-$repo_root/../AniX Open Source}"
   if git -C "$public_copy" remote get-url origin >/dev/null 2>&1; then
     git -C "$public_copy" push origin main
+    # Only when both versions share a history: GitHub can't compare otherwise.
+    git -C "$public_copy" fetch -q --force --tags origin
+    previous="$(gh release view --repo "$repo" --json tagName --jq .tagName)"
+    if git -C "$public_copy" merge-base --is-ancestor "$previous" HEAD; then
+      printf '\n**Full Changelog:** [`%s...%s`](https://github.com/%s/compare/%s...%s)\n' \
+        "$previous" "$tag" "$repo" "$previous" "$tag" >>"$out/release-body.md"
+    fi
   else
     echo "The public copy has no remote: its source was not pushed." >&2
   fi
