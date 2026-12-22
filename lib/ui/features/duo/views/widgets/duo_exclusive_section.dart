@@ -53,7 +53,7 @@ class DuoExclusiveSection extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(
             child: ErrorEmptyState(
-              pose: SuriPose.duoShared,
+              pose: SuriPose.duoMatch,
               title: context.l10n.duoNoExclusiveTitle,
               message: context.l10n.duoNoExclusiveMessage,
             ),
@@ -135,7 +135,7 @@ class DuoExclusiveSection extends StatelessWidget {
         if (items.isEmpty)
           SliverToBoxAdapter(
             child: ErrorEmptyState(
-              pose: SuriPose.adjustingFilters,
+              pose: SuriPose.searchNoResults,
               title: context.l10n.nothingFound,
               message: context.l10n.nothingFoundHint,
             ),

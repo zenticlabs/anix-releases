@@ -31,8 +31,8 @@ class ImportMalSummarySection extends StatelessWidget {
             children: [
               SuriIllustration(
                 pose: s.cancelled || s.error != null
-                    ? SuriPose.importInterrupted
-                    : SuriPose.importFinished,
+                    ? SuriPose.tryAgain
+                    : SuriPose.cheering,
                 size: 64,
               ),
               const SizedBox(width: 10),

@@ -446,7 +446,7 @@ class _MediaDetailViewState extends State<MediaDetailView> {
                         ] else if (_viewModel.error != null) ...[
                           const SizedBox(height: 16),
                           ErrorEmptyState(
-                            pose: SuriPose.detailsUnavailable,
+                            pose: SuriPose.forError(_viewModel.error!),
                             title: context.l10n.detailLoadError,
                             message: context.l10n.errorText(_viewModel.error!),
                             actionLabel: context.l10n.tryAgain,

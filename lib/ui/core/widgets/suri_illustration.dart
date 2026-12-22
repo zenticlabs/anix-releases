@@ -7,45 +7,44 @@ import 'package:flutter/material.dart';
 /// the shared 832 px content box, so all poses keep the same scale, then
 /// exported as 512 px WebP.
 enum SuriPose {
-  invite('invite'),
   notebook('notebook'),
+
+  /// With a question mark: nothing to show in a list, search, feed or
+  /// statistics.
   searchNoResults('search_no_results'),
   emptyList('empty_list'),
   allCaughtUp('all_caught_up'),
   offline('offline'),
-  adjustingFilters('adjusting_filters'),
   emptyCalendar('empty_calendar'),
   tryAgain('try_again'),
-  detailsUnavailable('details_unavailable'),
-  emptyFeed('empty_feed'),
-  findingPeople('finding_people'),
-  duoNoShared('duo_no_shared'),
-  duoShared('duo_shared'),
   stats('stats'),
   linkingAccount('linking_account'),
   appearance('appearance'),
   importingList('importing_list'),
-  importFinished('import_finished'),
-  importInterrupted('import_interrupted'),
   topScore('top_score'),
   cheering('cheering'),
   postSent('post_sent'),
   saved('saved'),
   socialHeart('social_heart'),
-  checklist('checklist'),
+
+  /// The two reactions of the shared Duo image, also used on the Duo screen.
+  duoMatch('suri_match', folder: 'share_card'),
+  duoApart('suri_apart', folder: 'share_card'),
 
   /// Winking, open hand forward. Cut flat at the waist and flush with the
   /// bottom of its box: stand her on an edge.
   suggesting('suggesting');
 
-  const SuriPose(this.fileName);
+  const SuriPose(this.fileName, {this.folder = 'suri'});
 
   final String fileName;
+  final String folder;
 
-  String get assetPath => 'assets/images/suri/$fileName.webp';
+  String get assetPath => 'assets/images/$folder/$fileName.webp';
 
   /// Pose for a failed load: [offline] when the network is the problem,
-  /// [tryAgain] for anything else.
+  /// [searchNoResults] for a user that doesn't exist, [tryAgain] for anything
+  /// else.
   static SuriPose forError(Object error) {
     if (error is AniListException) {
       switch (error.code) {
@@ -53,6 +52,8 @@ enum SuriPose {
         case AniListErrorCode.timeout:
         case AniListErrorCode.unreachable:
           return SuriPose.offline;
+        case AniListErrorCode.userNotFound:
+          return SuriPose.searchNoResults;
         default:
           return SuriPose.tryAgain;
       }

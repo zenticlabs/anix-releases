@@ -53,7 +53,7 @@ class ImportMalXmlTab extends StatelessWidget {
         if (xml != null) ...[
           const SizedBox(height: 20),
           ImportMalSuriTip(
-            pose: vm.listNeedsSite ? SuriPose.invite : SuriPose.checklist,
+            pose: SuriPose.suggesting,
             message: vm.listNeedsSite
                 ? l10n.suriAdviceXmlSite(xml.totalCount)
                 : l10n.suriAdviceApi(xml.totalCount),

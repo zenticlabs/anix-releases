@@ -6,6 +6,7 @@ import 'package:anix/data/repositories/user_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/queries/notification_queries.dart';
 import 'package:anix/data/services/queries/user_queries.dart';
+import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,6 +60,49 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  test('a name nobody has is userNotFound, a server failure is not', () async {
+    Future<Object?> errorFor(int status) async {
+      final graphql = AniListGraphqlService(
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'errors': [
+                {'message': 'Not Found.', 'status': status},
+              ],
+              'data': {'User': null},
+            }),
+            status,
+          ),
+        ),
+      );
+      final repo = UserRepository(
+        graphqlService: graphql,
+        mediaRepository: MediaRepository(graphqlService: graphql),
+      );
+      try {
+        await repo.getFullUserProfile('@nobody');
+        return null;
+      } catch (e) {
+        return e;
+      }
+    }
+
+    expect(
+      await errorFor(404),
+      isA<AniListException>()
+          .having((e) => e.code, 'code', AniListErrorCode.userNotFound)
+          .having((e) => e.detail, 'detail', 'nobody'),
+    );
+    expect(
+      await errorFor(400),
+      isA<AniListException>().having(
+        (e) => e.code,
+        'code',
+        AniListErrorCode.api,
+      ),
+    );
   });
 
   test(

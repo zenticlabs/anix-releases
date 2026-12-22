@@ -30,11 +30,7 @@ class MyListEmptyState extends StatelessWidget {
         children: [
           const SizedBox(height: 90),
           ErrorEmptyState(
-            pose: isSearching
-                ? SuriPose.searchNoResults
-                : hasFilter
-                ? SuriPose.adjustingFilters
-                : SuriPose.emptyList,
+            pose: SuriPose.searchNoResults,
             title: l10n.nothingHere,
             message: isSearching
                 ? l10n.nothingFoundFor(vm.filterQuery)

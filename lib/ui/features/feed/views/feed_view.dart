@@ -463,7 +463,7 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
                                       vm.loadMoreError == null)
                                     SliverToBoxAdapter(
                                       child: ErrorEmptyState(
-                                        pose: SuriPose.emptyFeed,
+                                        pose: SuriPose.searchNoResults,
                                         title: context.l10n.feedEmptyTitle,
                                         message: context.l10n.feedEmptyMessage,
                                       ),

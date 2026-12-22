@@ -176,7 +176,7 @@ List<Widget> buildProfileActivitySlivers({
     if (activities.isEmpty)
       SliverToBoxAdapter(
         child: ErrorEmptyState(
-          pose: SuriPose.emptyFeed,
+          pose: SuriPose.searchNoResults,
           title: context.l10n.noRecentActivities,
           message: context.l10n.noPublicActivityInFilter,
         ),

@@ -27,6 +27,10 @@ void main() {
       SuriPose.forError(const AniListException(AniListErrorCode.http)),
       SuriPose.tryAgain,
     );
+    expect(
+      SuriPose.forError(const AniListException(AniListErrorCode.userNotFound)),
+      SuriPose.searchNoResults,
+    );
     expect(SuriPose.forError(StateError('boom')), SuriPose.tryAgain);
   });
 

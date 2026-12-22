@@ -54,11 +54,7 @@ class _ImportMalPathChoiceState extends State<ImportMalPathChoice> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ImportMalSuriTip(
-          pose: !hasList
-              ? SuriPose.checklist
-              : vm.listNeedsSite
-              ? SuriPose.invite
-              : SuriPose.checklist,
+          pose: SuriPose.suggesting,
           message: !hasList
               ? l10n.suriAdviceNoList
               : vm.listNeedsSite

@@ -15,18 +15,15 @@ class PlayfulSuri extends StatefulWidget {
 
   /// Visited in order on tap: only happy poses, never error art.
   static const cheerfulPoses = [
-    SuriPose.invite,
+    SuriPose.suggesting,
     SuriPose.cheering,
     SuriPose.topScore,
     SuriPose.notebook,
     SuriPose.stats,
     SuriPose.saved,
-    SuriPose.duoShared,
     SuriPose.postSent,
     SuriPose.appearance,
-    SuriPose.importFinished,
     SuriPose.socialHeart,
-    SuriPose.checklist,
   ];
 
   @override

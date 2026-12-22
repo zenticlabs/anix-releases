@@ -75,7 +75,7 @@ List<Widget> _buildProfileStatsCards({
       )
     else if (stats.count == 0)
       ErrorEmptyState(
-        pose: SuriPose.stats,
+        pose: SuriPose.searchNoResults,
         title: statsType == MediaType.anime
             ? context.l10n.noAnimeStats
             : context.l10n.noMangaStats,

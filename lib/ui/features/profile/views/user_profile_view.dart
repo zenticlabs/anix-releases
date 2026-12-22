@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
@@ -224,7 +225,11 @@ class _UserProfileViewState extends State<UserProfileView> {
           );
         }
 
-        if (_viewModel.error != null && data == null) {
+        final error = _viewModel.error;
+        if (error != null && data == null) {
+          final notFound =
+              error is AniListException &&
+              error.code == AniListErrorCode.userNotFound;
           return Scaffold(
             backgroundColor: AppTheme.amoledBlack,
             appBar: AppBar(
@@ -232,9 +237,11 @@ class _UserProfileViewState extends State<UserProfileView> {
               title: Text('@${_viewModel.username}'),
             ),
             body: ErrorEmptyState(
-              pose: SuriPose.findingPeople,
-              title: context.l10n.profileNotFound,
-              message: context.l10n.errorText(_viewModel.error!),
+              pose: SuriPose.forError(error),
+              title: notFound
+                  ? context.l10n.profileNotFound
+                  : context.l10n.profileLoadError,
+              message: context.l10n.errorText(error),
               actionLabel: context.l10n.tryAgain,
               onAction: () => _viewModel.loadProfile(force: true),
             ),

@@ -137,12 +137,19 @@ class UserRepository with ActivityMethods {
     bool forceRefresh = false,
   }) async {
     final cleaned = _cleanUsername(userName);
-    final data = await _graphql.query(
-      UserQueries.userFullProfileQuery,
-      variables: {'name': cleaned},
-      cacheTtl: const Duration(minutes: 4),
-      forceRefresh: forceRefresh,
-    );
+    final Map<String, dynamic> data;
+    try {
+      data = await _graphql.query(
+        UserQueries.userFullProfileQuery,
+        variables: {'name': cleaned},
+        cacheTtl: const Duration(minutes: 4),
+        forceRefresh: forceRefresh,
+      );
+    } on AniListException catch (e) {
+      // AniList answers a name nobody has with a bare 404.
+      if (e.statusCode != 404) rethrow;
+      throw AniListException(AniListErrorCode.userNotFound, detail: cleaned);
+    }
     final userJson = _accountOptions.visible(data)['User'];
     if (userJson is! Map<String, dynamic>) {
       throw AniListException(AniListErrorCode.userNotFound, detail: cleaned);

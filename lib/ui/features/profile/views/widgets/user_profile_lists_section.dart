@@ -76,10 +76,7 @@ class UserProfileListsSection extends StatelessWidget {
         else if (filtered.isEmpty)
           SliverToBoxAdapter(
             child: ErrorEmptyState(
-              pose:
-                  viewModel.filterQuery.isNotEmpty || viewModel.hasActiveFilters
-                  ? SuriPose.adjustingFilters
-                  : SuriPose.emptyList,
+              pose: SuriPose.searchNoResults,
               title: context.l10n.emptyList,
               message:
                   viewModel.filterQuery.isNotEmpty || viewModel.hasActiveFilters

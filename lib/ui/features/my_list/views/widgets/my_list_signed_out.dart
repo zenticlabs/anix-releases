@@ -22,7 +22,7 @@ class MyListSignedOut extends StatelessWidget {
             AppTabHeader(title: context.l10n.myList),
             Expanded(
               child: ErrorEmptyState(
-                pose: SuriPose.checklist,
+                pose: SuriPose.emptyList,
                 title: context.l10n.myListGuestTitle,
                 message: context.l10n.myListGuestMessage,
                 actionLabel: context.l10n.signInWithAniList,
