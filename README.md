@@ -38,8 +38,7 @@ AniX is in closed beta on Google Play. Use the same Google account in both steps
 
 Then sign in with your AniList account, or look around as a guest.
 
-> **Google Play says the app isn't available?** Check that it is using the account that joined the group. The link also only starts
-> working once Google finishes its first review.
+> **Google Play says the app isn't available?** Check that it is using the account that joined the group.
 
 ## Privacy
 
