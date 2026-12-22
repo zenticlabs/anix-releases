@@ -21,6 +21,11 @@ import '../../../../helpers/fake_media_repository.dart';
 import '../../../../helpers/pump.dart';
 import '../../../../helpers/sample_entries.dart';
 
+class _DeletingMediaRepository extends FakeMediaRepository {
+  @override
+  Future<void> deleteEntry({required int entryId}) async {}
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -334,6 +339,83 @@ void main() {
       expect(mangaDetailsCalls, 0);
     },
   );
+
+  for (final (button, notice, pose) in [
+    ('Save Changes', 'Saved: Frieren', SuriPose.saved),
+    ('Remove', 'Removed from your list.', null),
+  ]) {
+    testWidgets('$button closes the sheet and says so on the page', (
+      tester,
+    ) async {
+      final authVm = AuthViewModel(
+        authRepository: FakeAuthRepository(),
+        enableDeepLinks: false,
+      );
+      addTearDown(authVm.dispose);
+      await authVm.signInWithToken(token: 'tok');
+      final listVm = MyListViewModel(
+        mediaRepository: _DeletingMediaRepository(),
+        authViewModel: authVm,
+      );
+      addTearDown(listVm.dispose);
+      const media = Media(
+        id: 1,
+        type: MediaType.anime,
+        title: MediaTitle(userPreferred: 'Frieren'),
+        episodes: 28,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showModalBottomSheet<bool>(
+                  context: context,
+                  isScrollControlled: true,
+                  useRootNavigator: true,
+                  builder: (_) => EditEntrySheet(
+                    media: media,
+                    existingEntry: const MediaListEntry(
+                      id: 5,
+                      mediaId: 1,
+                      status: MediaListStatus.current,
+                      score: 8,
+                      progress: 3,
+                      media: media,
+                    ),
+                    myListViewModel: listVm,
+                  ),
+                ),
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      if (pose == null) {
+        await tester.tap(find.byIcon(AppIcons.delete));
+        await tester.pumpAndSettle();
+      }
+      await tester.tap(find.text(button).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(find.byType(EditEntrySheet), findsNothing);
+      expect(find.text(notice), findsOneWidget);
+      expect(
+        tester
+            .widgetList<SuriIllustration>(find.byType(SuriIllustration))
+            .map((suri) => suri.pose),
+        [?pose],
+      );
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.text(notice), findsNothing);
+    });
+  }
 
   testWidgets('completing stamps empty dates, kept under More options', (
     tester,

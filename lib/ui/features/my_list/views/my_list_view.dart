@@ -269,7 +269,6 @@ class _MyListViewState extends State<MyListView> {
           widget.viewModel.selectedStatus != null) {
         final baseline = _undoBaselines[entry.mediaId] ?? entry;
         _clearInlineUndo(entry.mediaId);
-        final messenger = ScaffoldMessenger.of(context);
         showAppSnackBar(
           context,
           milestone?.message(context.l10n) ??
@@ -280,7 +279,6 @@ class _MyListViewState extends State<MyListView> {
           type: AppSnackBarType.success,
           actionLabel: context.l10n.undo,
           onAction: () => _undoEntry(baseline),
-          messenger: messenger,
           pose: milestone != null || updated.status == MediaListStatus.completed
               ? SuriPose.cheering
               : null,
@@ -319,7 +317,6 @@ class _MyListViewState extends State<MyListView> {
     try {
       final updated = await widget.viewModel.startEntry(entry);
       if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(context);
       showAppSnackBar(
         context,
         context.l10n.movedTo(
@@ -329,7 +326,6 @@ class _MyListViewState extends State<MyListView> {
         type: AppSnackBarType.success,
         actionLabel: context.l10n.undo,
         onAction: () => _undoEntry(entry),
-        messenger: messenger,
       );
     } catch (e) {
       if (mounted) {

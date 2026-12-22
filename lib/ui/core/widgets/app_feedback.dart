@@ -10,19 +10,17 @@ enum AppSnackBarType { info, success, error }
 
 OverlayEntry? _activeToastEntry;
 
+/// Shows a notice at the top, over every route. [context] must be below the
+/// Navigator and still mounted; the route it belongs to may be closing.
 void showAppSnackBar(
   BuildContext context,
   String message, {
   AppSnackBarType type = AppSnackBarType.info,
   String? actionLabel,
   VoidCallback? onAction,
-  ScaffoldMessengerState? messenger,
   SuriPose? pose,
 }) {
-  final hostContext = (messenger != null && messenger.mounted)
-      ? messenger.context
-      : context;
-  final overlay = Overlay.maybeOf(hostContext, rootOverlay: true);
+  final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
 
   final previous = _activeToastEntry;

@@ -193,6 +193,38 @@ void main() {
       expect(listVm.highlight?.status, MediaListStatus.current);
     });
 
+    testWidgets('a title under it says where it went and can come back', (
+      tester,
+    ) async {
+      await pumpList(tester, [
+        sampleEntry(),
+        sampleEntry(id: 102, progress: 12, score: 0),
+      ]);
+      final other = listVm.allEntries.firstWhere(
+        (e) => e.mediaId != listVm.highlight!.mediaId,
+      );
+      await listVm.saveEntry(
+        entryId: other.id,
+        mediaId: other.mediaId,
+        status: other.status,
+        progress: 12,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(AppIcons.add).last);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('moved to Completed.'), findsOneWidget);
+      expect(find.byType(SuriIllustration), findsOneWidget);
+
+      await tester.tap(find.text('Undo').last);
+      await tester.pumpAndSettle();
+      final back = listVm.allEntries.firstWhere((e) => e.id == other.id);
+      expect(back.status, MediaListStatus.current);
+      expect(back.progress, 12);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('a failed save brings the title back', (tester) async {
       await pumpList(tester, [sampleEntry(progress: 12, score: 0)]);
       repo.fails = true;

@@ -3,7 +3,7 @@ description: "AniX for AniList — Flutter client for the AniList API."
 publish_to: 'none'
 
 # Set by tool/release/publish.sh.
-version: 1.0.0-beta.7+19
+version: 1.0.0-beta.8+21
 
 environment:
   sdk: ^3.12.2

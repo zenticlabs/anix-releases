@@ -75,7 +75,6 @@ class _ImportMalSheetState extends State<ImportMalSheet> {
   Future<void> _saveSiteXml(MediaType type) async {
     final file = _viewModel.siteExportFile(type);
     if (file == null) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
     bool saved;
     try {
       final override = widget.saveXmlOverride;
@@ -93,7 +92,6 @@ class _ImportMalSheetState extends State<ImportMalSheet> {
         context,
         context.l10n.malXmlSaveFailed,
         type: AppSnackBarType.error,
-        messenger: messenger,
       );
       return;
     }
@@ -103,7 +101,6 @@ class _ImportMalSheetState extends State<ImportMalSheet> {
       context,
       context.l10n.malXmlSaved,
       type: AppSnackBarType.success,
-      messenger: messenger,
     );
   }
 

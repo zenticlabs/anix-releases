@@ -162,7 +162,6 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
 
   Future<void> _save() async {
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     setState(() {
       _isSaving = true;
       _error = null;
@@ -196,7 +195,6 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
           milestone?.message(context.l10n) ??
               context.l10n.savedTitle(widget.media.title.userPreferred),
           type: AppSnackBarType.success,
-          messenger: messenger,
           pose: milestone != null
               ? SuriPose.cheering
               : EditEntrySheet.savePose(
@@ -220,7 +218,6 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
     final entry = widget.existingEntry;
     if (entry == null) return;
     final navigator = Navigator.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -254,11 +251,7 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
       await widget.myListViewModel.deleteEntry(entry);
       if (mounted) {
         navigator.pop(true);
-        showAppSnackBar(
-          context,
-          context.l10n.removedFromList,
-          messenger: messenger,
-        );
+        showAppSnackBar(context, context.l10n.removedFromList);
       }
     } catch (e) {
       if (mounted) {

@@ -172,6 +172,10 @@ void main() {
     await tester.tap(find.text('Save').first);
     await tester.pump();
     expect(saved.keys, ['animelist_haruo.xml', 'mangalist_haruo.xml']);
+    expect(
+      find.text('XML saved. Upload it on the AniList site.'),
+      findsOneWidget,
+    );
     expect(saved['animelist_haruo.xml'], contains('Cowboy Bebop 69'));
     expect(saved['mangalist_haruo.xml'], contains('<manga_mangadb_id>2<'));
     expect(find.text('Saved'), findsNWidgets(2));
