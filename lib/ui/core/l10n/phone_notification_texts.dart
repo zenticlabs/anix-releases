@@ -1,0 +1,53 @@
+import 'dart:ui';
+
+import 'package:anix/data/repositories/phone_notification_texts.dart';
+import 'package:anix/domain/models/episode_alert.dart';
+import 'package:anix/domain/models/notification_models.dart';
+import 'package:anix/l10n/app_localizations.dart';
+import 'package:anix/ui/core/l10n/domain_labels.dart';
+
+/// Phone notification texts in the app's language.
+class L10nPhoneNotificationTexts implements PhoneNotificationTexts {
+  const L10nPhoneNotificationTexts(this.l10n);
+
+  final AppLocalizations l10n;
+
+  /// Texts for a stored language code (null = follow the device), for code
+  /// that runs without a `BuildContext` (e.g. the background check).
+  factory L10nPhoneNotificationTexts.forLanguage(String? code) {
+    final language = code ?? PlatformDispatcher.instance.locale.languageCode;
+    final supported = AppLocalizations.supportedLocales.any(
+      (l) => l.languageCode == language,
+    );
+    return L10nPhoneNotificationTexts(
+      lookupAppLocalizations(Locale(supported ? language : 'en')),
+    );
+  }
+
+  @override
+  String episodesChannelName() => l10n.episodeAlertsChannel;
+
+  @override
+  String episodesChannelDescription() => l10n.episodeAlertsChannelDescription;
+
+  @override
+  String activityChannelName() => l10n.activityAlertsChannel;
+
+  @override
+  String activityChannelDescription() => l10n.activityAlertsChannelDescription;
+
+  @override
+  String episodeTitle(EpisodeAlert alert) => alert.title;
+
+  @override
+  String episodeBody(EpisodeAlert alert) =>
+      l10n.episodeAlertBody(alert.episode);
+
+  @override
+  String inboxTitle(AppNotification n) =>
+      '${n.headlinePrefix(l10n)}${n.highlightText}${n.headlineSuffix(l10n)}'
+          .trim();
+
+  @override
+  String inboxBody(AppNotification n) => n.detail ?? '';
+}

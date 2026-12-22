@@ -1,0 +1,327 @@
+import 'dart:convert';
+
+import 'package:anix/data/repositories/media_repository.dart';
+import 'package:anix/data/repositories/notification_repository.dart';
+import 'package:anix/data/repositories/user_repository.dart';
+import 'package:anix/data/services/anilist_graphql_service.dart';
+import 'package:anix/data/services/queries/notification_queries.dart';
+import 'package:anix/data/services/queries/user_queries.dart';
+import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/stub_graphql_service.dart';
+
+/// A full page of titles being watched, [own] of them the viewer's, and a
+/// second page with one more.
+class _CurrentMediaGraphql extends AniListGraphqlService {
+  _CurrentMediaGraphql(this.own);
+
+  final int own;
+  int pages = 0;
+
+  @override
+  Future<Map<String, dynamic>> query(
+    String document, {
+    Map<String, dynamic> variables = const {},
+    String? accessToken,
+    Duration? cacheTtl,
+    bool forceRefresh = false,
+    bool optional = false,
+    bool publicData = false,
+    Duration maxWait = AniListGraphqlService.maxRateLimitWait,
+  }) async {
+    pages++;
+    final first = variables['page'] == 1;
+    return {
+      'Page': {
+        'mediaList': [
+          for (var id = first ? 1 : 99; id < (first ? 51 : 100); id++)
+            {
+              'id': id,
+              'status': 'CURRENT',
+              'progress': 1,
+              'updatedAt': 1,
+              'user': {'id': first && id <= own ? 1 : 2, 'name': 'U$id'},
+              'media': {'id': id, 'type': 'ANIME'},
+            },
+        ],
+      },
+    };
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test(
+    'UserRepository shows "Você e +1", drops viewer-only, keeps self feed',
+    () async {
+      final graphql = StubGraphqlService();
+      final repo = UserRepository(
+        graphqlService: graphql,
+        mediaRepository: MediaRepository(graphqlService: graphql),
+      );
+
+      final groups = await repo.getFollowingCurrentMedia(
+        excludeUserId: 1,
+        excludeUsername: 'animefan',
+      );
+      expect(groups.length, 1);
+      expect(groups.first.media.id, 500);
+      expect(groups.first.includesViewer, isTrue);
+      expect(groups.first.entries.length, 1);
+      expect(groups.first.entries.first.user.name, 'asteristicco');
+      expect(groups.first.watchersLabel(ptL10n), 'Você e asteristicco');
+
+      final activities = await repo.getFollowingActivities();
+      expect(activities.items.length, 2);
+
+      final onMedia = await repo.getFollowingOnMedia(
+        500,
+        excludeUserId: 1,
+        excludeUsername: 'animefan',
+      );
+      expect(onMedia.length, 1);
+      expect(onMedia.first.user.name, 'asteristicco');
+    },
+  );
+
+  for (final (own, pages) in [(12, 2), (3, 1)]) {
+    test('$own own titles in the first page read $pages', () async {
+      final graphql = _CurrentMediaGraphql(own);
+      final groups = await UserRepository(
+        graphqlService: graphql,
+        mediaRepository: MediaRepository(graphqlService: graphql),
+      ).getFollowingCurrentMedia(excludeUserId: 1);
+      expect(graphql.pages, pages);
+      expect(groups.length, 50 - own + (pages == 2 ? 1 : 0));
+    });
+  }
+
+  test(
+    'UserRepository fetches, posts, likes and deletes activity replies',
+    () async {
+      final graphql = StubGraphqlService();
+      final repo = UserRepository(
+        graphqlService: graphql,
+        mediaRepository: MediaRepository(graphqlService: graphql),
+      );
+
+      final page = await repo.getActivityReplies(10);
+      expect(page.items.length, 1);
+      expect(page.items.first.cleanText, 'Ótimo episódio!');
+      expect(page.items.first.user.name, 'asteristicco');
+
+      final created = await repo.postActivityReply(10, text: 'Concordo demais');
+      expect(created.id, 302);
+      expect(created.text, 'Concordo demais');
+
+      final liked = await repo.toggleActivityReplyLike(301);
+      expect(liked.isLiked, isTrue);
+      expect(liked.likeCount, 3);
+
+      await repo.deleteActivityReply(302);
+    },
+  );
+
+  test(
+    'UserRepository.getFollowingUsers paginates through hasNextPage and deduplicates',
+    () async {
+      final requestedPages = <int>[];
+      final client = MockClient((req) async {
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        final vars = body['variables'] as Map<String, dynamic>;
+        final page = vars['page'] as int;
+        requestedPages.add(page);
+        final hasNext = page < 3;
+        final users = List.generate(
+          2,
+          (i) => {
+            'id': page == 3 && i == 0 ? 100 : (page * 10 + i),
+            'name': 'User_${page}_$i',
+          },
+        );
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'Page': {
+                'pageInfo': {'hasNextPage': hasNext, 'currentPage': page},
+                'following': users,
+              },
+            },
+          }),
+          200,
+        );
+      });
+
+      final graphql = AniListGraphqlService(client: client);
+      final mediaRepo = MediaRepository(graphqlService: graphql);
+      final userRepo = UserRepository(
+        graphqlService: graphql,
+        mediaRepository: mediaRepo,
+      );
+
+      final users = await userRepo.getFollowingUsers(1);
+      expect(requestedPages, [1, 2, 3]);
+      // Page 1: 10, 11; Page 2: 20, 21; Page 3: 100, 31 => 6 unique users.
+      expect(users.length, 6);
+      expect(users.map((u) => u.id), containsAll([10, 11, 20, 21, 100, 31]));
+
+      graphql.close();
+    },
+  );
+
+  test(
+    'notificationsQuery avoids heavy nested activity fragments and getActivityById fetches activity details',
+    () async {
+      expect(
+        NotificationQueries.notificationsQuery.contains('... on ListActivity'),
+        isFalse,
+      );
+      expect(
+        NotificationQueries.notificationsQuery.contains('... on TextActivity'),
+        isFalse,
+      );
+      expect(
+        NotificationQueries.notificationsQuery.contains('meanScore'),
+        isFalse,
+      );
+
+      final gql = AniListGraphqlService(
+        client: MockClient((_) async {
+          return http.Response(
+            jsonEncode({
+              'data': {
+                'Activity': {
+                  '__typename': 'TextActivity',
+                  'id': 88,
+                  'text': 'Texto completo da atividade',
+                  'createdAt': 1700000000,
+                  'likeCount': 3,
+                  'isLiked': true,
+                  'isSubscribed': true,
+                  'replyCount': 1,
+                  'user': {'id': 7, 'name': 'animefan'},
+                },
+              },
+            }),
+            200,
+          );
+        }),
+      );
+      final repo = NotificationRepository(graphqlService: gql);
+
+      final item = await repo.getActivityById(88);
+      expect(item, isNotNull);
+      expect(item!.id, 88);
+      expect(item.cleanText, 'Texto completo da atividade');
+      expect(item.isSubscribed, isTrue);
+
+      gql.close();
+    },
+  );
+
+  test(
+    'UserRepository hides donatorBadge when donatorTier is 0 and shows when > 0',
+    () async {
+      var tier = 0;
+      final client = MockClient((req) async {
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        final query = body['query'] as String;
+        if (query.contains('User(name:')) {
+          return http.Response(
+            jsonEncode({
+              'data': {
+                'User': {
+                  'id': 42,
+                  'name': 'Haruo',
+                  'donatorTier': tier,
+                  'donatorBadge': 'Donator',
+                },
+              },
+            }),
+            200,
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'followersPage': {
+                'pageInfo': {'total': 0},
+                'followers': [],
+              },
+              'followingPage': {
+                'pageInfo': {'total': 0},
+                'following': [],
+              },
+              'activitiesPage': {
+                'pageInfo': {'hasNextPage': false, 'currentPage': 1},
+                'activities': [],
+              },
+            },
+          }),
+          200,
+        );
+      });
+
+      final gql = AniListGraphqlService(client: client);
+      final repo = UserRepository(
+        graphqlService: gql,
+        mediaRepository: MediaRepository(graphqlService: gql),
+      );
+
+      final nonDonator = await repo.getFullUserProfile(
+        'Haruo',
+        forceRefresh: true,
+      );
+      expect(nonDonator.donatorBadge, isNull);
+
+      tier = 3;
+      final donator = await repo.getFullUserProfile(
+        'Haruo',
+        forceRefresh: true,
+      );
+      expect(donator.donatorBadge, 'Donator');
+    },
+  );
+
+  test('the light profile is reused by the full one', () async {
+    final documents = <String>[];
+    final gql = AniListGraphqlService(
+      client: MockClient((req) async {
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        documents.add(body['query'] as String);
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'User': {'id': 42, 'name': 'Haruo'},
+            },
+          }),
+          200,
+        );
+      }),
+    );
+    addTearDown(gql.close);
+    final repo = UserRepository(
+      graphqlService: gql,
+      mediaRepository: MediaRepository(graphqlService: gql),
+    );
+
+    expect((await repo.getUserProfile('Haruo')).id, 42);
+    await repo.getFullUserProfile('Haruo');
+    expect(documents, [
+      UserQueries.userFullProfileQuery,
+      UserQueries.userSocialOverviewQuery,
+    ]);
+  });
+}
+
+final AppLocalizations ptL10n = lookupAppLocalizations(const Locale('pt'));

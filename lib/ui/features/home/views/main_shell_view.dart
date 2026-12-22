@@ -1,0 +1,319 @@
+import 'dart:async';
+
+import 'package:anix/domain/models/media.dart';
+import 'package:anix/routing/app_routes.dart';
+import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/theme/app_icons.dart';
+import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/app_feedback.dart';
+import 'package:anix/ui/core/widgets/manga_accent_scope.dart';
+import 'package:anix/ui/core/widgets/tab_cross_fade.dart';
+import 'package:anix/ui/features/app_update/view_models/app_update_view_model.dart';
+import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
+import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
+import 'package:anix/ui/features/discover/views/discover_view.dart';
+import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
+import 'package:anix/ui/features/feed/views/feed_view.dart';
+import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
+import 'package:anix/ui/features/my_list/views/my_list_view.dart';
+import 'package:anix/ui/features/notifications/view_models/notifications_view_model.dart';
+import 'package:anix/ui/features/notifications/view_models/phone_notifications_view_model.dart';
+import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
+import 'package:anix/ui/features/profile/views/profile_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+
+/// The signed-in/guest home: four tabs in a `TabCrossFade`, each loaded
+/// lazily. Its ViewModels come from `SessionScope`.
+class MainShellView extends StatefulWidget {
+  const MainShellView({super.key});
+
+  @override
+  State<MainShellView> createState() => _MainShellViewState();
+}
+
+class _MainShellViewState extends State<MainShellView> {
+  int _currentIndex = 0;
+
+  /// One per tab, to bring it back to its top.
+  final _scrollControllers = List.generate(4, (_) => ScrollController());
+  final _profileKey = GlobalKey<ProfileViewState>();
+
+  late final AuthViewModel _authViewModel;
+  late final MyListViewModel _myListViewModel;
+  late final DiscoverViewModel _discoverViewModel;
+  late final FeedViewModel _feedViewModel;
+  late final ProfileViewModel _profileViewModel;
+  late final NotificationsViewModel _notificationsViewModel;
+  late final PhoneNotificationsViewModel _episodeAlertsViewModel;
+  AppUpdateViewModel? _appUpdateViewModel;
+
+  /// Coming back to the app looks for a newer version (throttled).
+  late final AppLifecycleListener _lifecycle = AppLifecycleListener(
+    onResume: () => _appUpdateViewModel?.check(),
+  );
+
+  Object? _lastShownAuthError;
+
+  @override
+  void initState() {
+    super.initState();
+    _authViewModel = context.read<AuthViewModel>();
+    _myListViewModel = context.read<MyListViewModel>();
+    _discoverViewModel = context.read<DiscoverViewModel>();
+    _feedViewModel = context.read<FeedViewModel>();
+    _profileViewModel = context.read<ProfileViewModel>();
+    _notificationsViewModel = context.read<NotificationsViewModel>();
+    _episodeAlertsViewModel = context.read<PhoneNotificationsViewModel>();
+
+    _currentIndex = (_authViewModel.session.lastTabIndex ?? _homeIndex).clamp(
+      0,
+      3,
+    );
+
+    _authViewModel.addListener(_onAuthChanged);
+    _ensureTabDataLoaded(_currentIndex);
+
+    _appUpdateViewModel = context.read<AppUpdateViewModel?>();
+    _appUpdateViewModel?.addListener(_onUpdateChanged);
+    _lifecycle;
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _appUpdateViewModel?.check(),
+    );
+  }
+
+  /// A newer version comes up by itself once (unless put off recently).
+  void _onUpdateChanged() {
+    final vm = _appUpdateViewModel;
+    if (vm == null || !vm.promptPending || !mounted) return;
+    vm.markPrompted();
+    unawaited(AppRoutes.appUpdate(context));
+  }
+
+  void _onAuthChanged() {
+    if (!_authViewModel.session.isAuthenticated) {
+      unawaited(_episodeAlertsViewModel.signedOut());
+    }
+    if (!_authViewModel.session.isAuthenticated &&
+        (_notificationsViewModel.unreadCount > 0 ||
+            _notificationsViewModel.items.isNotEmpty)) {
+      _notificationsViewModel.clear();
+    }
+    final err = _authViewModel.error;
+    if (err != null && err != _lastShownAuthError && mounted) {
+      _lastShownAuthError = err;
+      showAppSnackBar(
+        context,
+        context.l10n.errorText(err),
+        type: AppSnackBarType.error,
+      );
+    } else if (err == null) {
+      _lastShownAuthError = null;
+    }
+  }
+
+  void _ensureTabDataLoaded(int index) {
+    final session = _authViewModel.session;
+    if (index == 1) {
+      _discoverViewModel.loadShowcase();
+    }
+    if (!session.isAuthenticated) return;
+    unawaited(_episodeAlertsViewModel.start());
+    if (!_myListViewModel.hasLoaded && !_myListViewModel.isLoading) {
+      _myListViewModel.loadLists(both: true);
+    }
+    // The full profile (4 rate-limit points) waits for its tab.
+    if (index != 3) unawaited(_profileViewModel.loadViewer());
+    _notificationsViewModel.refreshUnreadCount();
+    if (index == 2) {
+      _feedViewModel
+        ..loadFeed()
+        ..feedShown();
+      unawaited(_feedViewModel.refreshLatestIfStale());
+    } else if (index == 3) {
+      _profileViewModel.loadProfile();
+    }
+  }
+
+  void _selectTab(int index) {
+    if (_currentIndex == index) {
+      _scrollToTop(index);
+      return;
+    }
+    HapticFeedback.selectionClick();
+    if (_currentIndex == 2) _feedViewModel.feedHidden();
+    setState(() => _currentIndex = index);
+    _authViewModel.setLastTabIndex(index);
+    _ensureTabDataLoaded(index);
+  }
+
+  static const Duration _toTop = Duration(milliseconds: 320);
+
+  /// Scrolls the tab's content to its start. From far down it jumps near it
+  /// first, so a long list isn't built all the way up.
+  void _scrollToTop(int index) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    for (final position in _scrollControllers[index].positions.toList()) {
+      if (!position.hasContentDimensions || position.pixels <= 0) continue;
+      final near = position.viewportDimension * 2;
+      if (still || position.pixels > near) position.jumpTo(still ? 0 : near);
+      if (still) continue;
+      unawaited(
+        position.animateTo(0, duration: _toTop, curve: Curves.easeOutCubic),
+      );
+    }
+  }
+
+  /// Back goes to the first tab before leaving the app. The tab on screen
+  /// may be picking activities: its own `PopScope` ends that instead.
+  void _onBack(bool didPop, Object? _) {
+    if (didPop) return;
+    final isSelecting = switch (_currentIndex) {
+      2 => _feedViewModel.hasSelection,
+      3 => _profileKey.currentState?.isSelecting ?? false,
+      _ => false,
+    };
+    if (!isSelecting) _selectTab(_homeIndex);
+  }
+
+  /// The tab a new session opens on.
+  int get _homeIndex {
+    final session = _authViewModel.session;
+    return session.isGuest && !session.isAuthenticated ? 1 : 0;
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _scrollControllers) {
+      controller.dispose();
+    }
+    _appUpdateViewModel?.removeListener(_onUpdateChanged);
+    _lifecycle.dispose();
+    _authViewModel.removeListener(_onAuthChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      RepaintBoundary(
+        child: ListenableBuilder(
+          listenable: _myListViewModel,
+          builder: (context, child) => MangaAccentScope(
+            isManga: _myListViewModel.selectedType == MediaType.manga,
+            child: child!,
+          ),
+          child: MyListView(
+            viewModel: _myListViewModel,
+            authViewModel: _authViewModel,
+            onOpenExplore: () => _selectTab(1),
+          ),
+        ),
+      ),
+      RepaintBoundary(
+        child: ListenableBuilder(
+          listenable: _discoverViewModel,
+          builder: (context, child) => MangaAccentScope(
+            isManga: _discoverViewModel.filter.type == MediaType.manga,
+            child: child!,
+          ),
+          child: DiscoverView(
+            viewModel: _discoverViewModel,
+            myListViewModel: _myListViewModel,
+            profileViewModel: _profileViewModel,
+          ),
+        ),
+      ),
+      RepaintBoundary(
+        child: FeedView(
+          viewModel: _feedViewModel,
+          authViewModel: _authViewModel,
+          profileViewModel: _profileViewModel,
+          notificationsViewModel: _notificationsViewModel,
+          scrollController: _scrollControllers[2],
+        ),
+      ),
+      RepaintBoundary(
+        child: ProfileView(
+          key: _profileKey,
+          scrollController: _scrollControllers[3],
+          viewModel: _profileViewModel,
+          authViewModel: _authViewModel,
+          myListViewModel: _myListViewModel,
+        ),
+      ),
+    ];
+
+    final scheme = Theme.of(context).colorScheme;
+
+    return PopScope(
+      canPop: _currentIndex == _homeIndex,
+      onPopInvokedWithResult: _onBack,
+      child: Scaffold(
+        backgroundColor: AppTheme.amoledBlack,
+        body: TabCrossFade(
+          index: _currentIndex,
+          children: [
+            for (final (index, page) in pages.indexed)
+              // Lists without a controller of their own take this one.
+              PrimaryScrollController(
+                controller: _scrollControllers[index],
+                child: page,
+              ),
+          ],
+        ),
+        bottomNavigationBar: Container(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: AppTheme.borderSubtle)),
+          ),
+          child: ListenableBuilder(
+            listenable: _notificationsViewModel,
+            builder: (context, _) {
+              final unread = _notificationsViewModel.unreadCount;
+              final unreadLabel = unread > 99 ? '99+' : '$unread';
+              return NavigationBar(
+                selectedIndex: _currentIndex,
+                onDestinationSelected: _selectTab,
+                destinations: [
+                  NavigationDestination(
+                    icon: Icon(AppIcons.navListOutline),
+                    selectedIcon: Icon(AppIcons.navList),
+                    label: context.l10n.navList,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(AppIcons.navExploreOutline),
+                    selectedIcon: Icon(AppIcons.navExplore),
+                    label: context.l10n.navExplore,
+                  ),
+                  NavigationDestination(
+                    icon: Badge(
+                      isLabelVisible: unread > 0,
+                      backgroundColor: scheme.primary,
+                      textColor: scheme.onPrimary,
+                      label: Text(unreadLabel),
+                      child: const Icon(AppIcons.navFeedOutline),
+                    ),
+                    selectedIcon: Badge(
+                      isLabelVisible: unread > 0,
+                      backgroundColor: scheme.primary,
+                      textColor: scheme.onPrimary,
+                      label: Text(unreadLabel),
+                      child: const Icon(AppIcons.navFeed),
+                    ),
+                    label: context.l10n.navFeed,
+                  ),
+                  NavigationDestination(
+                    icon: Icon(AppIcons.person),
+                    selectedIcon: Icon(AppIcons.personFilled),
+                    label: context.l10n.navProfile,
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

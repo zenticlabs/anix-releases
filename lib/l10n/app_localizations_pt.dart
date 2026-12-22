@@ -1,0 +1,3518 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String timeAgoMinutes(int minutes) {
+    return 'há $minutes min';
+  }
+
+  @override
+  String timeAgoHours(int hours) {
+    return 'há ${hours}h';
+  }
+
+  @override
+  String timeAgoDays(int days) {
+    return 'há ${days}d';
+  }
+
+  @override
+  String deleteActivitiesQuestion(int count) {
+    return 'Excluir $count atividades?';
+  }
+
+  @override
+  String get deleteActivityQuestion => 'Excluir atividade?';
+
+  @override
+  String get deleteActivitiesExplanation =>
+      'Essa ação remove as atividades selecionadas no AniList.';
+
+  @override
+  String get deleteActivityExplanation =>
+      'Essa ação remove sua atividade no AniList.';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get delete => 'Excluir';
+
+  @override
+  String get deleteCommentQuestion => 'Excluir comentário?';
+
+  @override
+  String get deleteCommentExplanation =>
+      'Essa ação remove seu comentário no AniList.';
+
+  @override
+  String get tryAgain => 'Tentar novamente';
+
+  @override
+  String get repliesEmptyTitle => 'Nenhum comentário ainda';
+
+  @override
+  String get repliesEmptyMessage =>
+      'Seja o primeiro a responder nesta atividade.';
+
+  @override
+  String get loadMoreComments => 'Carregar mais comentários';
+
+  @override
+  String get repliesSignInPrompt =>
+      'Entre com sua conta AniList para comentar.';
+
+  @override
+  String get replyHint => 'Escreva um comentário...';
+
+  @override
+  String get sendComment => 'Enviar comentário';
+
+  @override
+  String get feedStatusPosted => 'Status publicado no AniList!';
+
+  @override
+  String get activityNotificationsOn => 'Notificações da atividade ativadas.';
+
+  @override
+  String get activityNotificationsOff =>
+      'Notificações da atividade desativadas.';
+
+  @override
+  String get deleteOneActivityFailed => 'Não foi possível excluir 1 atividade.';
+
+  @override
+  String deleteActivitiesFailed(int count) {
+    return 'Não foi possível excluir $count atividades.';
+  }
+
+  @override
+  String get feedTitle => 'Feed';
+
+  @override
+  String get feedGuestTitle => 'Feed Social';
+
+  @override
+  String get feedGuestMessage =>
+      'Entre com sua conta AniList para acompanhar o que seus amigos estão vendo e comparar perfis.';
+
+  @override
+  String get signInWithAniList => 'Entrar com AniList';
+
+  @override
+  String get feedLoadError => 'Erro ao carregar feed';
+
+  @override
+  String get feedEmptyTitle => 'Nenhuma atividade recente';
+
+  @override
+  String get feedEmptyMessage =>
+      'Quando quem você segue atualizar uma lista ou postar, aparece aqui.';
+
+  @override
+  String get searchUsersTitle => 'Procurar usuários';
+
+  @override
+  String get searchUsersHint => 'Digite um @username no AniList...';
+
+  @override
+  String get searchUsersIntro =>
+      'Busque pelo nome de usuário para visitar o perfil, seguir ou comparar gostos.';
+
+  @override
+  String get noUsersFound => 'Nenhum usuário encontrado.';
+
+  @override
+  String get you => 'Você';
+
+  @override
+  String get following => 'Seguindo';
+
+  @override
+  String animeOnListCount(int count) {
+    return '$count animes na lista';
+  }
+
+  @override
+  String get compare => 'Comparar';
+
+  @override
+  String get oneComment => '1 comentário';
+
+  @override
+  String commentsCount(int count) {
+    return '$count comentários';
+  }
+
+  @override
+  String get deleteActivity => 'Excluir atividade';
+
+  @override
+  String get deleteComment => 'Excluir comentário';
+
+  @override
+  String get findPeople => 'Procurar';
+
+  @override
+  String get activities => 'Atividades';
+
+  @override
+  String get close => 'Fechar';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get muteActivity => 'Silenciar atividade';
+
+  @override
+  String get followActivity => 'Receber notificações desta atividade';
+
+  @override
+  String feedDeckRowEp(String range) {
+    return 'Ep. $range';
+  }
+
+  @override
+  String feedDeckRowCh(String range) {
+    return 'Cap. $range';
+  }
+
+  @override
+  String feedDeckShowActivities(int count) {
+    return 'Mostrar $count atividades';
+  }
+
+  @override
+  String get collapse => 'Recolher';
+
+  @override
+  String get feedNoFollowing =>
+      'Você ainda não segue ninguém. Toque em + para buscar perfis no AniList.';
+
+  @override
+  String get watchingNow => 'Acompanhando agora';
+
+  @override
+  String get tryLoadMore => 'Tentar carregar mais';
+
+  @override
+  String get loadMore => 'Carregar mais';
+
+  @override
+  String get notifications => 'Notificações';
+
+  @override
+  String get cancelSelection => 'Cancelar seleção';
+
+  @override
+  String get oneSelected => '1 selecionada';
+
+  @override
+  String selectedCount(int count) {
+    return '$count selecionadas';
+  }
+
+  @override
+  String get statusHint => 'Escrever um status...';
+
+  @override
+  String get statusMinLength => 'Mín. 5 caracteres';
+
+  @override
+  String get publish => 'Publicar';
+
+  @override
+  String get signInToEditList =>
+      'Entre com sua conta AniList para adicionar ou editar títulos.';
+
+  @override
+  String get invalidLink => 'Link inválido.';
+
+  @override
+  String get openOnAniList => 'Abrir no AniList';
+
+  @override
+  String get favoriteAdd => 'Adicionar aos favoritos';
+
+  @override
+  String get favoriteRemove => 'Remover dos favoritos';
+
+  @override
+  String get signInToFavorite =>
+      'Entre com sua conta AniList para favoritar títulos.';
+
+  @override
+  String get whereToWatch => 'Onde assistir';
+
+  @override
+  String get whereToRead => 'Onde ler';
+
+  @override
+  String get linksAvailabilityNote => 'A disponibilidade pode variar por país.';
+
+  @override
+  String get linkLanguageArabic => 'Árabe';
+
+  @override
+  String get linkLanguageChinese => 'Chinês';
+
+  @override
+  String get linkLanguageEnglish => 'Inglês';
+
+  @override
+  String get linkLanguageFrench => 'Francês';
+
+  @override
+  String get linkLanguageGerman => 'Alemão';
+
+  @override
+  String get linkLanguageItalian => 'Italiano';
+
+  @override
+  String get linkLanguageJapanese => 'Japonês';
+
+  @override
+  String get linkLanguageKorean => 'Coreano';
+
+  @override
+  String get linkLanguagePortuguese => 'Português';
+
+  @override
+  String get linkLanguageSpanish => 'Espanhol';
+
+  @override
+  String get linkLanguageIndonesian => 'Indonésio';
+
+  @override
+  String get linkLanguageRussian => 'Russo';
+
+  @override
+  String get linkLanguageThai => 'Tailandês';
+
+  @override
+  String get linkLanguageVietnamese => 'Vietnamita';
+
+  @override
+  String get addToList => 'Adicionar à Lista';
+
+  @override
+  String get watchTrailer => 'Assistir Trailer';
+
+  @override
+  String get detailLoadError => 'Erro ao carregar detalhes';
+
+  @override
+  String get detailFollowingTitle => 'Quem você segue';
+
+  @override
+  String detailNextEpisode(int episode, String countdown) {
+    return 'Episódio $episode lança em $countdown';
+  }
+
+  @override
+  String get detailCharacters => 'Personagens & Vozes';
+
+  @override
+  String get staff => 'Staff';
+
+  @override
+  String get detailRelations => 'Relações';
+
+  @override
+  String get detailRecommendations => 'Recomendações';
+
+  @override
+  String get synopsis => 'Sinopse';
+
+  @override
+  String get seeLess => 'Ver menos';
+
+  @override
+  String get readMore => 'Ler tudo';
+
+  @override
+  String get navList => 'Lista';
+
+  @override
+  String get navExplore => 'Explorar';
+
+  @override
+  String get navFeed => 'Feed';
+
+  @override
+  String get navProfile => 'Perfil';
+
+  @override
+  String savedToYourList(String title) {
+    return '$title salvo na sua lista.';
+  }
+
+  @override
+  String addToListFailed(String error) {
+    return 'Erro ao adicionar à lista: $error';
+  }
+
+  @override
+  String get switchUser => 'Trocar usuário';
+
+  @override
+  String get duoLoadError => 'Erro ao carregar comparação';
+
+  @override
+  String get activity => 'Atividade';
+
+  @override
+  String duoTabShared(int count) {
+    return 'Em Comum ($count)';
+  }
+
+  @override
+  String duoTabExclusive(int count) {
+    return 'Exclusivos ($count)';
+  }
+
+  @override
+  String get onYourList => 'Na sua lista';
+
+  @override
+  String get duoNoExclusiveTitle => 'Nenhum título exclusivo';
+
+  @override
+  String get duoNoExclusiveMessage =>
+      'Todos os títulos deste usuário já estão na sua lista.';
+
+  @override
+  String duoSearchExclusiveHint(String name) {
+    return 'Buscar nos exclusivos de @$name...';
+  }
+
+  @override
+  String get duoFilterExclusive => 'Filtrar exclusivos';
+
+  @override
+  String get nothingFound => 'Nada encontrado';
+
+  @override
+  String get nothingFoundHint => 'Tente limpar os filtros ou ajustar a busca.';
+
+  @override
+  String get save => 'Salvar';
+
+  @override
+  String get sort => 'Ordenar';
+
+  @override
+  String duoAffinityTitle(int percent) {
+    return 'Afinidade: $percent%';
+  }
+
+  @override
+  String get duoAffinityExplanation =>
+      'Compara as notas de vocês (descontando quem é mais exigente), os gêneros, os títulos em comum e os favoritos.';
+
+  @override
+  String get duoScoreAlignment => 'Alinhamento nas notas (45%)';
+
+  @override
+  String duoScoreAlignmentDetail(int relative, int direct) {
+    return 'Relativo: $relative% • Direto: $direct%';
+  }
+
+  @override
+  String get duoGenreProfile => 'Perfil de gêneros (25%)';
+
+  @override
+  String get noData => 'Sem dados';
+
+  @override
+  String get duoActiveOverlap => 'Sobreposição ativa (20%)';
+
+  @override
+  String duoActiveOverlapDetail(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count títulos ativos em comum',
+      one: '1 título ativo em comum',
+      zero: '$count títulos ativos em comum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duoCommitmentFavorites => 'Compromisso & favoritos (10%)';
+
+  @override
+  String duoSharedFavorites(int count) {
+    return '$count favorito(s) em comum';
+  }
+
+  @override
+  String get duoClashes => 'Choques (nota alta vs dropou)';
+
+  @override
+  String get duoTitlesInCommon => 'Títulos em comum';
+
+  @override
+  String duoScoreAgreement(int count) {
+    return 'Concordância nas notas ($count avaliados)';
+  }
+
+  @override
+  String get duoNoSharedScores => 'Sem notas em comum';
+
+  @override
+  String get duoSharedMean => 'Média em comum (escala 0–10)';
+
+  @override
+  String scoreVsScore(String mine, String theirs) {
+    return '$mine vs $theirs';
+  }
+
+  @override
+  String get watchingTogether => 'Vendo juntos';
+
+  @override
+  String get readingTogether => 'Lendo juntos';
+
+  @override
+  String get affinity => 'Afinidade';
+
+  @override
+  String get inCommon => 'Em comum';
+
+  @override
+  String get inScores => 'Nas notas';
+
+  @override
+  String get duoMostWatchedTogether => 'Mais vistos juntos: ';
+
+  @override
+  String get clear => 'Limpar';
+
+  @override
+  String get format => 'Formato';
+
+  @override
+  String get all => 'Todos';
+
+  @override
+  String get genre => 'Gênero';
+
+  @override
+  String get duoNoFiltersAvailable =>
+      'Nenhum formato ou gênero disponível para esta lista.';
+
+  @override
+  String get applyFilters => 'Aplicar filtros';
+
+  @override
+  String get viewMode => 'Visualização';
+
+  @override
+  String get noScore => 'Sem nota';
+
+  @override
+  String duoCompletedWithTotal(int total, String unit) {
+    return 'Completou ($total $unit)';
+  }
+
+  @override
+  String get completed => 'Completou';
+
+  @override
+  String get planning => 'Planejando';
+
+  @override
+  String pausedProgress(int progress, String unit) {
+    return 'Pausado • $progress $unit';
+  }
+
+  @override
+  String droppedProgress(int progress, String unit) {
+    return 'Dropado • $progress $unit';
+  }
+
+  @override
+  String get duoNoSharedTitle => 'Nenhum título em comum';
+
+  @override
+  String get duoNoSharedMessage =>
+      'Nenhum título em comum encontrado entre as listas.';
+
+  @override
+  String get duoSearchSharedHint => 'Buscar em comum...';
+
+  @override
+  String get duoFilterShared => 'Filtrar em comum';
+
+  @override
+  String get today => 'Hoje';
+
+  @override
+  String get tomorrow => 'Amanhã';
+
+  @override
+  String get airingDateUnknown => 'Sem data';
+
+  @override
+  String get weekdayMonShort => 'Seg';
+
+  @override
+  String get weekdayTueShort => 'Ter';
+
+  @override
+  String get weekdayWedShort => 'Qua';
+
+  @override
+  String get weekdayThuShort => 'Qui';
+
+  @override
+  String get weekdayFriShort => 'Sex';
+
+  @override
+  String get weekdaySatShort => 'Sáb';
+
+  @override
+  String get weekdaySunShort => 'Dom';
+
+  @override
+  String get calendar => 'Calendário';
+
+  @override
+  String get myList => 'Minha Lista';
+
+  @override
+  String get calendarLoadError => 'Erro ao carregar calendário';
+
+  @override
+  String get calendarNoFilteredReleases => 'Sem lançamentos filtrados';
+
+  @override
+  String get calendarNothingFromList =>
+      'Nenhum anime da sua lista lança episódio neste dia.';
+
+  @override
+  String get calendarNothingScheduled =>
+      'Nenhum episódio programado para este dia.';
+
+  @override
+  String get refresh => 'Atualizar';
+
+  @override
+  String get exploreTitle => 'Explorar';
+
+  @override
+  String get searchAnimeHint => 'Buscar anime...';
+
+  @override
+  String get searchMangaHint => 'Buscar mangá...';
+
+  @override
+  String get filters => 'Filtros';
+
+  @override
+  String get clearSearch => 'Limpar busca';
+
+  @override
+  String get couldNotLoad => 'Não foi possível carregar';
+
+  @override
+  String get trendingNow => 'Em alta agora';
+
+  @override
+  String seasonTitle(String season, int year) {
+    return 'Temporada: $season $year';
+  }
+
+  @override
+  String becauseYouLiked(String title) {
+    return 'Porque você gostou de $title';
+  }
+
+  @override
+  String get previousSeason => 'Temporada anterior';
+
+  @override
+  String get nextSeason => 'Próxima temporada';
+
+  @override
+  String get searchThisList => 'Buscar nesta lista';
+
+  @override
+  String premieresOn(String date) {
+    return 'Estreia $date';
+  }
+
+  @override
+  String get topRated => 'Melhores avaliados';
+
+  @override
+  String get searchError => 'Erro na busca';
+
+  @override
+  String get noResults => 'Nenhum resultado';
+
+  @override
+  String get noResultsHint =>
+      'Tente mudar os termos de busca ou remover alguns filtros.';
+
+  @override
+  String episodeShort(int episode) {
+    return 'Ep $episode';
+  }
+
+  @override
+  String get sortBy => 'Ordenar por';
+
+  @override
+  String get genres => 'Gêneros';
+
+  @override
+  String get year => 'Ano';
+
+  @override
+  String get anyYear => 'Todos';
+
+  @override
+  String get applyFiltersTitle => 'Aplicar Filtros';
+
+  @override
+  String appearanceSetupTitle(String appName) {
+    return 'Personalize o $appName';
+  }
+
+  @override
+  String get appearanceSetupMessage =>
+      'Escolha seu tema de cores e o estilo das notas. Você pode mudar depois em Configurações.';
+
+  @override
+  String get colorThemeHeader => 'TEMA DE CORES';
+
+  @override
+  String get scoreStyleHeader => 'ESTILO DAS NOTAS';
+
+  @override
+  String get continueAction => 'Continuar';
+
+  @override
+  String get watching => 'Assistindo';
+
+  @override
+  String get onboardingDemoProgress => 'Ep 12 / 24';
+
+  @override
+  String get onboardingDemoFeedLabel => 'Feed · agora';
+
+  @override
+  String get onboardingDemoFeedText => 'Bia viu o ep 5';
+
+  @override
+  String get onboardingDemoDuoLabel => 'em comum no Duo';
+
+  @override
+  String get onboardingMascotLabel => 'Suri, a mascote do AniX, acenando';
+
+  @override
+  String get onboardingTagline =>
+      'Acompanhe seus animes e mangás, dê notas e compare seu gosto com o dos seus amigos.';
+
+  @override
+  String get onboardingNoAccount =>
+      'Ainda não tem conta? O AniList é gratuito e você pode criar a sua na hora do login.';
+
+  @override
+  String get onboardingJustBrowsing => 'Só quero dar uma olhada';
+
+  @override
+  String get favoriteInCommon => 'Favorito em comum';
+
+  @override
+  String favoritesCount(int count) {
+    return '$count favoritos';
+  }
+
+  @override
+  String get about => 'Sobre';
+
+  @override
+  String get mainWorks => 'Principais obras';
+
+  @override
+  String get importFromMal => 'Importar do MyAnimeList';
+
+  @override
+  String get malProfile => 'Perfil do MAL';
+
+  @override
+  String get xmlFile => 'Arquivo XML';
+
+  @override
+  String get malUserHint => 'Usuário ou link do MAL';
+
+  @override
+  String get search => 'Buscar';
+
+  @override
+  String get overwriteExisting => 'Sobrescrever existentes';
+
+  @override
+  String get approximateDates => 'Datas aproximadas quando vazias';
+
+  @override
+  String importCountTo(int count, String username) {
+    return 'Importar $count para @$username';
+  }
+
+  @override
+  String get selectXmlFile => 'Selecionar .xml ou .xml.gz';
+
+  @override
+  String get importSectionList => 'Lista';
+
+  @override
+  String importFavoritesButton(int count) {
+    return 'Importar $count favoritos';
+  }
+
+  @override
+  String get back => 'Voltar';
+
+  @override
+  String malProfileSummary(int anime, int manga, int favorites) {
+    return '$anime animes • $manga mangás • $favorites favoritos';
+  }
+
+  @override
+  String get changeMalProfile => 'Trocar perfil';
+
+  @override
+  String get suriAdviceBigList =>
+      'Lista grande! Vai pelo site, que entra tudo de uma vez.';
+
+  @override
+  String get suriAdviceSmallList =>
+      'Lista pequena: dá para importar aqui mesmo.';
+
+  @override
+  String get importHowLabel => 'Como importar a lista';
+
+  @override
+  String get importPathSiteTitle => 'Pelo site do AniList';
+
+  @override
+  String get importPathSiteBody =>
+      'Entra tudo de uma vez. Você salva os arquivos e envia no site.';
+
+  @override
+  String get importPathRecommended => 'Recomendado';
+
+  @override
+  String get importPathAppTitle => 'Pelo app';
+
+  @override
+  String get importPathAppBody => 'Importa aqui mesmo, sem sair do app.';
+
+  @override
+  String importPathAppLimit(int limit, int count) {
+    return 'Só para listas de até $limit itens. Esta tem $count.';
+  }
+
+  @override
+  String get approximateDatesHint => 'Usa quando você adicionou no MAL';
+
+  @override
+  String get favoritesImportedHere => 'Importados aqui pelo app';
+
+  @override
+  String get continueOnSite => 'Continuar no site';
+
+  @override
+  String suriSiteFavoritesDone(int count) {
+    return '$count favoritos importados! Agora é só enviar os arquivos no site.';
+  }
+
+  @override
+  String get suriSiteReady => 'Agora é só enviar os arquivos no site.';
+
+  @override
+  String get siteStepSaveFiles => '1. Salve os arquivos';
+
+  @override
+  String get siteStepUpload => '2. Envie no importador';
+
+  @override
+  String get siteStepUploadHint =>
+      'Entre na conta e escolha o arquivo de animes em Anime e o de mangás em Manga.';
+
+  @override
+  String get siteFileAnime => 'XML de animes';
+
+  @override
+  String get siteFileManga => 'XML de mangás';
+
+  @override
+  String siteFileEntries(int count) {
+    return '$count itens';
+  }
+
+  @override
+  String get xmlSaved => 'Salvo';
+
+  @override
+  String favoritesNewSelected(int selected, int total) {
+    return '$selected de $total novos';
+  }
+
+  @override
+  String get favoritesNoneNew => 'Nenhum novo';
+
+  @override
+  String suriAdviceApi(int count) {
+    return '$count itens: dá para importar aqui mesmo.';
+  }
+
+  @override
+  String suriAdviceXmlSite(int count) {
+    return '$count itens! Envie este arquivo no site do AniList: entra tudo de uma vez.';
+  }
+
+  @override
+  String get suriAdviceNoList =>
+      'Nenhuma lista pública aqui, mas eu trago seus favoritos.';
+
+  @override
+  String get malSiteOpenImporter => 'Abrir importador do AniList';
+
+  @override
+  String get malXmlSaved => 'XML salvo. Envie-o no site do AniList.';
+
+  @override
+  String get malXmlSaveFailed => 'Não foi possível salvar o arquivo XML.';
+
+  @override
+  String importAnimeLabel(int count) {
+    return 'Animes: $count';
+  }
+
+  @override
+  String importMangaLabel(int count) {
+    return 'Mangás: $count';
+  }
+
+  @override
+  String importMalUser(String username) {
+    return 'MAL: $username';
+  }
+
+  @override
+  String get imported => 'Importados';
+
+  @override
+  String get skipped => 'Pulados';
+
+  @override
+  String get noMatch => 'Sem match';
+
+  @override
+  String get failures => 'Falhas';
+
+  @override
+  String get importCancelled => 'Importação cancelada';
+
+  @override
+  String get importInterrupted => 'Importação interrompida';
+
+  @override
+  String get importFinished => 'Importação concluída';
+
+  @override
+  String get lists => 'Listas';
+
+  @override
+  String get favorites => 'Favoritos';
+
+  @override
+  String detailsCount(int count) {
+    return 'Detalhes ($count)';
+  }
+
+  @override
+  String importNoMatchItem(String name) {
+    return '• Sem match: $name';
+  }
+
+  @override
+  String importFailedItem(String name) {
+    return '• Falhou: $name';
+  }
+
+  @override
+  String get newImport => 'Nova importação';
+
+  @override
+  String get done => 'Concluir';
+
+  @override
+  String favoriteAlreadySaved(String label) {
+    return '$label • Já salvo';
+  }
+
+  @override
+  String favoriteNoMatch(String label) {
+    return '$label • Sem match';
+  }
+
+  @override
+  String get anime => 'Animes';
+
+  @override
+  String get manga => 'Mangás';
+
+  @override
+  String get characters => 'Personagens';
+
+  @override
+  String get studios => 'Estúdios';
+
+  @override
+  String get noRecentActivities => 'Sem atividades recentes';
+
+  @override
+  String get noPublicActivityInFilter =>
+      'Nenhuma atividade pública neste filtro.';
+
+  @override
+  String get noAnimeStats => 'Sem estatísticas de anime';
+
+  @override
+  String get noMangaStats => 'Sem estatísticas de mangá';
+
+  @override
+  String get noAnimeStatsMessage =>
+      'Adicione animes à sua lista para ver suas estatísticas.';
+
+  @override
+  String get noMangaStatsMessage =>
+      'Adicione mangás à sua lista para ver suas estatísticas.';
+
+  @override
+  String get malImportSynced => 'Importação do MAL sincronizada!';
+
+  @override
+  String get couldNotOpenBrowser => 'Não foi possível abrir no navegador.';
+
+  @override
+  String get profileTitle => 'Perfil';
+
+  @override
+  String get settings => 'Configurações';
+
+  @override
+  String get profileLoadError => 'Erro ao carregar perfil';
+
+  @override
+  String get overview => 'Visão Geral';
+
+  @override
+  String activityCountTab(int count) {
+    return 'Atividade ($count)';
+  }
+
+  @override
+  String get stats => 'Stats';
+
+  @override
+  String get appearance => 'Aparência';
+
+  @override
+  String get importFromMalSubtitle => 'Listas, datas, favoritos e XML';
+
+  @override
+  String aboutApp(String appName) {
+    return 'Sobre o $appName';
+  }
+
+  @override
+  String versionLabel(String version) {
+    return 'Versão $version';
+  }
+
+  @override
+  String get signOut => 'Sair da Conta';
+
+  @override
+  String get leaveGuestMode => 'Sair do modo visitante';
+
+  @override
+  String get guestMode => 'Modo Visitante';
+
+  @override
+  String get dynamicCoverColor => 'Cor dinâmica por capa';
+
+  @override
+  String get dynamicCoverColorSubtitle =>
+      'Adapta as cores da tela do anime à capa';
+
+  @override
+  String get unofficialClient => 'Cliente não oficial para AniList.';
+
+  @override
+  String get openAniListInBrowser => 'Abrir AniList no navegador';
+
+  @override
+  String connectionsTitle(String username) {
+    return 'Conexões de @$username';
+  }
+
+  @override
+  String followersCount(int count) {
+    return 'Seguidores ($count)';
+  }
+
+  @override
+  String followingCount(int count) {
+    return 'Seguindo ($count)';
+  }
+
+  @override
+  String get profileNotFound => 'Perfil não encontrado';
+
+  @override
+  String get monthJanShort => 'Jan';
+
+  @override
+  String get monthFebShort => 'Fev';
+
+  @override
+  String get monthMarShort => 'Mar';
+
+  @override
+  String get monthAprShort => 'Abr';
+
+  @override
+  String get monthMayShort => 'Mai';
+
+  @override
+  String get monthJunShort => 'Jun';
+
+  @override
+  String get monthJulShort => 'Jul';
+
+  @override
+  String get monthAugShort => 'Ago';
+
+  @override
+  String get monthSepShort => 'Set';
+
+  @override
+  String get monthOctShort => 'Out';
+
+  @override
+  String get monthNovShort => 'Nov';
+
+  @override
+  String get monthDecShort => 'Dez';
+
+  @override
+  String get yesterday => 'Ontem';
+
+  @override
+  String get noActivity => 'sem atividade';
+
+  @override
+  String get oneActivity => '1 atividade';
+
+  @override
+  String activitiesCount(int count) {
+    return '$count atividades';
+  }
+
+  @override
+  String get activityHistory => 'Histórico de Atividades';
+
+  @override
+  String recentActionsCount(int count) {
+    return '$count ações recentes';
+  }
+
+  @override
+  String get less => 'Menos';
+
+  @override
+  String get more => 'Mais';
+
+  @override
+  String get common => 'Comum';
+
+  @override
+  String get topGenres => 'Gêneros Principais';
+
+  @override
+  String get viewStats => 'Ver stats';
+
+  @override
+  String get guest => 'Visitante';
+
+  @override
+  String get profileGuestMessage =>
+      'Entre com sua conta AniList para ver seu perfil, estatísticas e sincronizar suas listas.';
+
+  @override
+  String get followsYou => 'Segue você';
+
+  @override
+  String get blockUser => 'Bloquear';
+
+  @override
+  String get unblockUser => 'Desbloquear';
+
+  @override
+  String get blocked => 'Bloqueado';
+
+  @override
+  String blockUserQuestion(String name) {
+    return 'Bloquear $name?';
+  }
+
+  @override
+  String unblockUserQuestion(String name) {
+    return 'Desbloquear $name?';
+  }
+
+  @override
+  String get blockOnSiteExplanation =>
+      'Isso é feito no site do AniList, com sua conta conectada lá: no perfil da pessoa, toque na setinha no canto superior esquerdo da capa.';
+
+  @override
+  String sinceYear(int year) {
+    return 'Desde $year';
+  }
+
+  @override
+  String get follow => 'Seguir';
+
+  @override
+  String get showLess => 'Mostrar menos';
+
+  @override
+  String get readFullBio => 'Ler bio completa';
+
+  @override
+  String get noStatsYet => 'Sem estatísticas registradas ainda.';
+
+  @override
+  String titlesUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'títulos',
+      one: 'título',
+      zero: 'títulos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chaptersUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'capítulos',
+      one: 'capítulo',
+      zero: 'capítulos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get titlesLower => 'títulos';
+
+  @override
+  String daysWithEpisodes(String count) {
+    return 'dias ($count eps)';
+  }
+
+  @override
+  String chaptersWithVolumes(String count) {
+    return 'caps. ($count vols)';
+  }
+
+  @override
+  String get meanScoreLower => 'nota média';
+
+  @override
+  String searchUserAnimeHint(String username) {
+    return 'Buscar anime de @$username...';
+  }
+
+  @override
+  String searchUserMangaHint(String username) {
+    return 'Buscar mangá de @$username...';
+  }
+
+  @override
+  String get viewModeTooltip => 'Modo de visualização';
+
+  @override
+  String get friendScore => 'Nota do amigo';
+
+  @override
+  String get score => 'Nota';
+
+  @override
+  String get clearAll => 'Limpar tudo';
+
+  @override
+  String get listLoadError => 'Erro ao carregar lista';
+
+  @override
+  String get emptyList => 'Lista vazia';
+
+  @override
+  String get noTitlesMatchFilters =>
+      'Nenhum título corresponde aos filtros atuais.';
+
+  @override
+  String get noTitlesInStatus => 'Nenhum título neste status.';
+
+  @override
+  String get clearFilters => 'Limpar filtros';
+
+  @override
+  String get formats => 'Formatos';
+
+  @override
+  String get iLikedMore => 'Eu gostei mais';
+
+  @override
+  String get mostLikedMore => 'Maioria gostou mais';
+
+  @override
+  String youScore(String score) {
+    return 'Você $score';
+  }
+
+  @override
+  String avgScore(String score) {
+    return 'Méd $score';
+  }
+
+  @override
+  String get releaseYears => 'Anos de Lançamento';
+
+  @override
+  String get meanScore => 'Nota média';
+
+  @override
+  String get scoreDistribution => 'Distribuição de Notas';
+
+  @override
+  String get details => 'Detalhes';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String titlesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count títulos',
+      one: '1 título',
+      zero: '$count títulos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysWatched(String count) {
+    return '$count dias assistidos';
+  }
+
+  @override
+  String chaptersRead(String count) {
+    return '$count capítulos lidos';
+  }
+
+  @override
+  String hoursAndEpisodes(String hours, String episodes) {
+    return '$hours horas • $episodes episódios';
+  }
+
+  @override
+  String volumesCompleted(String count) {
+    return '$count volumes concluídos';
+  }
+
+  @override
+  String get meanPerAnime => 'Média / anime';
+
+  @override
+  String get meanPerManga => 'Média / mangá';
+
+  @override
+  String get listStatus => 'Status da Lista';
+
+  @override
+  String get chapters => 'Capítulos';
+
+  @override
+  String showMoreCount(int count) {
+    return 'Ver mais (+$count)';
+  }
+
+  @override
+  String savedTitle(String title) {
+    return 'Salvo: $title';
+  }
+
+  @override
+  String get removeFromListQuestion => 'Remover da lista?';
+
+  @override
+  String removeFromListConfirm(String title) {
+    return 'Deseja remover \"$title\" da sua lista do AniList?';
+  }
+
+  @override
+  String get remove => 'Remover';
+
+  @override
+  String get removedFromList => 'Removido da sua lista.';
+
+  @override
+  String get episodesWatched => 'Episódios assistidos';
+
+  @override
+  String get chaptersReadLabel => 'Capítulos lidos';
+
+  @override
+  String get setEpisode => 'Definir episódio';
+
+  @override
+  String get setChapter => 'Definir capítulo';
+
+  @override
+  String get volumesRead => 'Volumes lidos';
+
+  @override
+  String get setVolume => 'Definir volume';
+
+  @override
+  String get rewatches => 'Rewatches';
+
+  @override
+  String get rereads => 'Releituras';
+
+  @override
+  String get personalNotesHint => 'Anotações pessoais (opcional)';
+
+  @override
+  String get privateEntry => 'Entrada privada (não aparece no feed)';
+
+  @override
+  String get removeFromList => 'Remover da lista';
+
+  @override
+  String get saveChanges => 'Salvar Alterações';
+
+  @override
+  String get ascending => 'Crescente';
+
+  @override
+  String get descending => 'Decrescente';
+
+  @override
+  String get showOneTitle => 'Mostrar 1 título';
+
+  @override
+  String showTitlesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mostrar $count títulos',
+      one: 'Mostrar 1 título',
+      zero: 'Mostrar $count títulos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listOfStatus(String status) {
+    return 'Lista de $status';
+  }
+
+  @override
+  String movedTo(String title, String status) {
+    return '$title movido para $status.';
+  }
+
+  @override
+  String get undo => 'Desfazer';
+
+  @override
+  String get myListGuestTitle => 'Suas Listas';
+
+  @override
+  String get myListGuestMessage =>
+      'Entre com sua conta AniList para acompanhar e gerenciar suas listas de animes e mangás.';
+
+  @override
+  String get nothingHere => 'Nenhum título aqui';
+
+  @override
+  String nothingFoundFor(String query) {
+    return 'Nada encontrado para \"$query\".';
+  }
+
+  @override
+  String get noItemsMatchFilters =>
+      'Nenhum item corresponde aos filtros selecionados.';
+
+  @override
+  String myListEmptyStatus(String status) {
+    return 'Você ainda não tem itens em \"$status\". Abra a aba Explorar para adicionar títulos!';
+  }
+
+  @override
+  String get viewAnimePage => 'Ver página do anime';
+
+  @override
+  String get viewMangaPage => 'Ver página do mangá';
+
+  @override
+  String get releasing => 'Em lançamento';
+
+  @override
+  String get finished => 'Finalizado';
+
+  @override
+  String get comingSoon => 'Em breve';
+
+  @override
+  String get hiatus => 'Hiato';
+
+  @override
+  String get cancelled => 'Cancelado';
+
+  @override
+  String volumesSuffix(int count) {
+    return ' • $count vol';
+  }
+
+  @override
+  String get premieresSoon => 'Estreia em breve';
+
+  @override
+  String get enterValue => 'Informe um valor.';
+
+  @override
+  String get invalidNumber => 'Valor numérico inválido.';
+
+  @override
+  String maxAllowed(int max) {
+    return 'Máximo permitido: $max.';
+  }
+
+  @override
+  String get set => 'Definir';
+
+  @override
+  String get start => 'Iniciar';
+
+  @override
+  String get notificationPreferencesTitle => 'Preferências de Notificações';
+
+  @override
+  String get preferencesLoadError => 'Erro ao carregar preferências';
+
+  @override
+  String get animeAndMangaHeader => 'ANIMES E MANGÁS';
+
+  @override
+  String get notifNewEpisodes => 'Novos episódios no ar';
+
+  @override
+  String get notifNewEpisodesSubtitle =>
+      'Avisar quando sair episódio de anime da sua lista';
+
+  @override
+  String get notifRelated => 'Novas temporadas e relacionados';
+
+  @override
+  String get notifRelatedSubtitle =>
+      'Avisar quando anunciarem continuação, filme ou OVA de algo da sua lista';
+
+  @override
+  String get notifReplies => 'Respostas nas suas atividades';
+
+  @override
+  String get notifSubscribed => 'Atividades que você acompanha';
+
+  @override
+  String get notifSubscribedSubtitle => 'Atividades com o sino ativado no Feed';
+
+  @override
+  String get notifLikes => 'Curtidas';
+
+  @override
+  String get notifMentions => 'Menções (@você)';
+
+  @override
+  String get notifNewFollowers => 'Novos seguidores';
+
+  @override
+  String get allNotificationsRead =>
+      'Todas as notificações marcadas como lidas.';
+
+  @override
+  String get markAllRead => 'Marcar todas como lidas';
+
+  @override
+  String get notificationPreferences => 'Preferências de notificações';
+
+  @override
+  String get notificationsLoadError => 'Erro ao carregar notificações';
+
+  @override
+  String get allCaughtUp => 'Tudo em dia';
+
+  @override
+  String get notificationsEmptyMessage =>
+      'Quando houver novos episódios, respostas, curtidas ou seguidores, tudo aparece aqui.';
+
+  @override
+  String get retryShort => 'Tentar';
+
+  @override
+  String get timeAgoNow => 'agora';
+
+  @override
+  String errorRateLimited(int seconds) {
+    return 'Limite de requisições do AniList atingido. Aguarde ${seconds}s.';
+  }
+
+  @override
+  String rateLimitWaiting(int seconds) {
+    return 'O AniList limita os acessos por minuto. Continuando em ${seconds}s…';
+  }
+
+  @override
+  String get offlineShowingSaved => 'Sem internet. Mostrando dados salvos.';
+
+  @override
+  String get errorOffline =>
+      'Sem conexão com a internet. Verifique sua rede e tente novamente.';
+
+  @override
+  String get errorTimeout =>
+      'O AniList demorou muito para responder. Tente novamente.';
+
+  @override
+  String get errorUnreachable =>
+      'Não foi possível conectar ao AniList no momento.';
+
+  @override
+  String get errorSessionExpired =>
+      'Sessão expirada ou token inválido. Faça login novamente nas configurações.';
+
+  @override
+  String errorUnexpectedResponse(int status) {
+    return 'Resposta inesperada do servidor (HTTP $status).';
+  }
+
+  @override
+  String errorHttp(int status) {
+    return 'Erro HTTP $status ao consultar o AniList.';
+  }
+
+  @override
+  String get errorEmptyData => 'O AniList retornou dados vazios.';
+
+  @override
+  String errorApi(String detail) {
+    return 'Erro na API do AniList: $detail';
+  }
+
+  @override
+  String get errorApiGeneric => 'Erro na API do AniList.';
+
+  @override
+  String get errorEmailNotVerified =>
+      'Verifique o e-mail da sua conta no AniList para publicar status.';
+
+  @override
+  String get errorPostingTooFast =>
+      'Aguarde um pouco antes de publicar outro status.';
+
+  @override
+  String get errorSecureStorage =>
+      'Não foi possível salvar suas credenciais com segurança no dispositivo.';
+
+  @override
+  String get errorSignOut =>
+      'Não foi possível encerrar a sessão com segurança.';
+
+  @override
+  String get errorInvalidToken => 'Cole um token válido do AniList.';
+
+  @override
+  String get errorTokenAuth => 'Não foi possível autenticar esse token.';
+
+  @override
+  String get errorInvalidAccount => 'Conta AniList inválida.';
+
+  @override
+  String get errorSignInRequired =>
+      'Entre com sua conta AniList para continuar.';
+
+  @override
+  String get errorAuthBrowser =>
+      'Não foi possível abrir o navegador para login.';
+
+  @override
+  String get errorAuthInvalidResponse =>
+      'Resposta de autenticação inválida do AniList.';
+
+  @override
+  String errorAuthDenied(String reason) {
+    return 'Login cancelado ou recusado: $reason';
+  }
+
+  @override
+  String get errorSaveEntry => 'Falha ao salvar entrada no AniList.';
+
+  @override
+  String get errorRemoveEntry => 'Não foi possível remover este título.';
+
+  @override
+  String get errorMediaNotFound => 'Título não encontrado no AniList.';
+
+  @override
+  String get errorRequestFailed => 'Falha inesperada na requisição ao AniList.';
+
+  @override
+  String errorUserNotFound(String username) {
+    return 'Usuário \"$username\" não encontrado.';
+  }
+
+  @override
+  String get errorFollow => 'Não foi possível atualizar follow.';
+
+  @override
+  String get errorStatusEmpty => 'Escreva algo antes de publicar.';
+
+  @override
+  String errorStatusTooShort(String min) {
+    return 'O status precisa ter pelo menos $min caracteres.';
+  }
+
+  @override
+  String get errorStatusPost => 'Não foi possível publicar o status.';
+
+  @override
+  String get errorDeleteActivity => 'Não foi possível excluir a atividade.';
+
+  @override
+  String get errorLikeActivity => 'Não foi possível curtir a atividade.';
+
+  @override
+  String get errorSubscribe =>
+      'Não foi possível atualizar a inscrição da atividade.';
+
+  @override
+  String get errorReplyEmpty => 'Digite um comentário antes de enviar.';
+
+  @override
+  String get errorReplyPost => 'Não foi possível publicar o comentário.';
+
+  @override
+  String get errorDeleteReply => 'Não foi possível excluir o comentário.';
+
+  @override
+  String get errorLikeReply => 'Não foi possível curtir o comentário.';
+
+  @override
+  String get errorCharacterNotFound => 'Personagem não encontrado.';
+
+  @override
+  String get errorUnexpected => 'Algo deu errado. Tente novamente.';
+
+  @override
+  String get malErrorEmptyXml => 'Arquivo XML vazio.';
+
+  @override
+  String get malErrorGzip => 'Não foi possível descompactar o arquivo .xml.gz.';
+
+  @override
+  String get malErrorInvalidXml =>
+      'Arquivo XML inválido. Selecione uma exportação oficial do MyAnimeList.';
+
+  @override
+  String get malErrorUnrecognizedXml =>
+      'Formato XML não reconhecido como exportação do MyAnimeList.';
+
+  @override
+  String get malErrorNoXmlEntries =>
+      'Nenhuma entrada de anime ou mangá encontrada no arquivo XML.';
+
+  @override
+  String get malErrorOffline =>
+      'Sem conexão com a internet ao acessar o MyAnimeList.';
+
+  @override
+  String get malErrorTimeout => 'O MyAnimeList demorou muito para responder.';
+
+  @override
+  String get malErrorPrivateOrNotFound =>
+      'Lista privada ou usuário não encontrado no MyAnimeList.';
+
+  @override
+  String get malErrorPrivateList => 'Lista privada ou inválida no MyAnimeList.';
+
+  @override
+  String get malErrorProfileNotFound => 'Perfil não encontrado no MyAnimeList.';
+
+  @override
+  String get malErrorRateLimited =>
+      'Limite de requisições do MyAnimeList atingido. Tente novamente em instantes.';
+
+  @override
+  String malErrorHttp(int status) {
+    return 'Erro HTTP $status ao buscar lista no MyAnimeList.';
+  }
+
+  @override
+  String get malErrorUnexpectedResponse =>
+      'Resposta inesperada do MyAnimeList.';
+
+  @override
+  String get malErrorFavoritesUnavailable =>
+      'Favoritos indisponíveis ou perfil não encontrado.';
+
+  @override
+  String malErrorFavoritesHttp(int status) {
+    return 'Não foi possível carregar os favoritos do MyAnimeList (HTTP $status).';
+  }
+
+  @override
+  String get malErrorInvalidUsername =>
+      'Informe um usuário ou link válido do MyAnimeList.';
+
+  @override
+  String malErrorNothingAccessible(String username) {
+    return 'Não foi possível acessar as listas nem os favoritos de \"$username\".';
+  }
+
+  @override
+  String get malErrorNothingSelected =>
+      'Selecione ao menos um item para importar.';
+
+  @override
+  String get mediaTypeAnime => 'Anime';
+
+  @override
+  String get mediaTypeManga => 'Mangá';
+
+  @override
+  String get seasonWinter => 'Inverno';
+
+  @override
+  String get seasonSpring => 'Primavera';
+
+  @override
+  String get seasonSummer => 'Verão';
+
+  @override
+  String get seasonFall => 'Outono';
+
+  @override
+  String get airingNow => 'Disponível';
+
+  @override
+  String get roleMain => 'Principal';
+
+  @override
+  String get roleSupporting => 'Secundário';
+
+  @override
+  String get roleBackground => 'Figurante';
+
+  @override
+  String get relationSequel => 'Sequência';
+
+  @override
+  String get relationPrequel => 'Prequel';
+
+  @override
+  String get relationAdaptation => 'Adaptação';
+
+  @override
+  String get relationSource => 'Obra Original';
+
+  @override
+  String get relationSideStory => 'História Paralela';
+
+  @override
+  String get relationSpinOff => 'Spin-off';
+
+  @override
+  String get relationAlternative => 'Alternativo';
+
+  @override
+  String get relationParent => 'Principal';
+
+  @override
+  String get relationSummary => 'Resumo';
+
+  @override
+  String get relationCharacter => 'Personagem';
+
+  @override
+  String get relationOther => 'Outro';
+
+  @override
+  String get relationCompilation => 'Compilação';
+
+  @override
+  String get relationContains => 'Contém';
+
+  @override
+  String get unitEpisodeShort => 'ep';
+
+  @override
+  String get unitChapterShort => 'cap';
+
+  @override
+  String get noSynopsis => 'Sem sinopse disponível.';
+
+  @override
+  String get formatTvShort => 'Curta';
+
+  @override
+  String get formatMovie => 'Filme';
+
+  @override
+  String get formatSpecial => 'Especial';
+
+  @override
+  String get formatMusic => 'Música';
+
+  @override
+  String get formatNovel => 'Light Novel';
+
+  @override
+  String get formatOneShot => 'One-shot';
+
+  @override
+  String get sourceOriginal => 'Original';
+
+  @override
+  String get sourceWebNovel => 'Web Novel';
+
+  @override
+  String get sourceVisualNovel => 'Visual Novel';
+
+  @override
+  String get sourceGame => 'Game';
+
+  @override
+  String get sourceNovel => 'Novel';
+
+  @override
+  String get sourceComic => 'HQ';
+
+  @override
+  String get sourceDoujinshi => 'Doujinshi';
+
+  @override
+  String get sourceLiveAction => 'Live Action';
+
+  @override
+  String get sourceMultimedia => 'Multimídia';
+
+  @override
+  String get sourcePictureBook => 'Ilustrado';
+
+  @override
+  String get sourceGameVn => 'Game / VN';
+
+  @override
+  String get otherPlural => 'Outros';
+
+  @override
+  String get mediaStatusFinished => 'Finalizado';
+
+  @override
+  String get mediaStatusReleasing => 'Em lançamento';
+
+  @override
+  String get mediaStatusNotYetReleased => 'Não Lançado';
+
+  @override
+  String get mediaStatusCancelled => 'Cancelado';
+
+  @override
+  String get mediaStatusHiatus => 'Em Hiato';
+
+  @override
+  String get unknown => 'Desconhecido';
+
+  @override
+  String get listStatusWatching => 'Assistindo';
+
+  @override
+  String get listStatusReading => 'Lendo';
+
+  @override
+  String get listStatusPlanning => 'Planejando';
+
+  @override
+  String get listStatusCompleted => 'Completos';
+
+  @override
+  String get listStatusPaused => 'Pausados';
+
+  @override
+  String get listStatusDropped => 'Dropados';
+
+  @override
+  String get listStatusRewatching => 'Reassistindo';
+
+  @override
+  String get listStatusRereading => 'Relendo';
+
+  @override
+  String get sortRecommended => 'Recomendados';
+
+  @override
+  String get sortCompletion => 'Conclusão';
+
+  @override
+  String get sortRemaining => 'Restantes';
+
+  @override
+  String get sortNewestFirst => 'recentes';
+
+  @override
+  String get sortOldestFirst => 'antigos';
+
+  @override
+  String get onThisDeviceHeader => 'NESTE APARELHO';
+
+  @override
+  String get aniListAccountHeader => 'SUA CONTA ANILIST';
+
+  @override
+  String get dataHeader => 'DADOS';
+
+  @override
+  String get aboutHeader => 'SOBRE';
+
+  @override
+  String get orderHeader => 'ORDEM';
+
+  @override
+  String get appLanguage => 'Idioma do app';
+
+  @override
+  String get defaultOrderAppValue => 'Padrão do app';
+
+  @override
+  String get defaultOrderCustomValue => 'Personalizada';
+
+  @override
+  String get scoresHeader => 'NOTAS';
+
+  @override
+  String get scoringSystem => 'Sistema de notas';
+
+  @override
+  String get scoreFormat100 => '100 pontos (75/100)';
+
+  @override
+  String get scoreFormat10Decimal => '10 pontos decimais (7.5/10)';
+
+  @override
+  String get scoreFormat10 => '10 pontos (7/10)';
+
+  @override
+  String get scoreFormat5 => '5 estrelas';
+
+  @override
+  String get scoreFormat3 => '3 carinhas';
+
+  @override
+  String get savedInAniListNote =>
+      'Fica salvo na sua conta e vale também no site do AniList.';
+
+  @override
+  String get animeMangaSettings => 'Anime e mangá';
+
+  @override
+  String get titlesHeader => 'TÍTULOS';
+
+  @override
+  String get titleLanguage => 'Idioma dos títulos';
+
+  @override
+  String get titleLanguageRomaji => 'Romaji (Shingeki no Kyojin)';
+
+  @override
+  String get titleLanguageEnglish => 'Inglês (Attack on Titan)';
+
+  @override
+  String get titleLanguageNative => 'Japonês (進撃の巨人)';
+
+  @override
+  String get staffNames => 'Nomes de pessoas';
+
+  @override
+  String get staffNameRomajiWestern => 'Nome e sobrenome (Eren Yeager)';
+
+  @override
+  String get staffNameRomaji => 'Sobrenome e nome (Yeager Eren)';
+
+  @override
+  String get staffNameNative => 'Japonês (エレン・イェーガー)';
+
+  @override
+  String get contentHeader => 'CONTEÚDO';
+
+  @override
+  String get adultContent => 'Conteúdo adulto';
+
+  @override
+  String get adultContentSubtitle =>
+      'Mostra títulos 18+ em todo o app. Suas listas sempre os incluem';
+
+  @override
+  String get advancedScoring => 'Notas avançadas';
+
+  @override
+  String get advancedScoringSubtitle =>
+      'Uma nota por categoria; a geral é a média delas';
+
+  @override
+  String get advancedScoringUnsupported =>
+      'Não funciona com estrelas nem carinhas';
+
+  @override
+  String get scoringCategories => 'Categorias';
+
+  @override
+  String get addCategory => 'Adicionar categoria';
+
+  @override
+  String get categoryName => 'Nome da categoria';
+
+  @override
+  String removeCategory(String name) {
+    return 'Remover $name';
+  }
+
+  @override
+  String get scoreByCategory => 'NOTA POR CATEGORIA';
+
+  @override
+  String categoriesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count categorias',
+      one: '1 categoria',
+      zero: 'Nenhuma categoria',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get savedOnDeviceNote => 'Fica salvo neste aparelho.';
+
+  @override
+  String get appearanceSubtitle => 'Tema, estilo das notas';
+
+  @override
+  String get notificationsSubtitle => 'Episódios, temporadas, social';
+
+  @override
+  String get listsSubtitle => 'Sistema de notas, ordem';
+
+  @override
+  String get animeMangaSubtitle => 'Idioma dos títulos, nomes, etc.';
+
+  @override
+  String get listsSettings => 'Listas';
+
+  @override
+  String get defaultOrder => 'Ordem padrão';
+
+  @override
+  String get sortUpdated => 'Atualizado';
+
+  @override
+  String get sortYourScore => 'Sua nota';
+
+  @override
+  String get sortScore => 'Nota';
+
+  @override
+  String get sortAniListScore => 'Nota AniList';
+
+  @override
+  String get sortTitle => 'Título';
+
+  @override
+  String get filterAll => 'Todos';
+
+  @override
+  String get filterNewEpisodes => 'Com ep novo';
+
+  @override
+  String get filterReleasing => 'Em lançamento';
+
+  @override
+  String get filterFinished => 'Finalizados';
+
+  @override
+  String get filterNotYetReleased => 'Em breve';
+
+  @override
+  String get filterHiatus => 'Em hiato';
+
+  @override
+  String get viewModeList => 'Lista';
+
+  @override
+  String get viewModeGrid => 'Grade';
+
+  @override
+  String get accentBlue => 'Azul';
+
+  @override
+  String get accentBlueSubtitle => 'Padrão';
+
+  @override
+  String get accentWhite => 'Branco';
+
+  @override
+  String get accentWhiteSubtitle => 'Monocromático';
+
+  @override
+  String get accentRed => 'Vermelho';
+
+  @override
+  String get accentRedSubtitle => 'Carmim';
+
+  @override
+  String get accentAmber => 'Âmbar';
+
+  @override
+  String get accentAmberSubtitle => 'Dourado';
+
+  @override
+  String get scoreStyleMinimal => 'Minimalista';
+
+  @override
+  String get scoreStyleCompact => 'Compacto';
+
+  @override
+  String get scoreStyleFraction => 'Fração';
+
+  @override
+  String get scoreStyleRank => 'Rank';
+
+  @override
+  String get notifCategoryAll => 'Todas';
+
+  @override
+  String get notifCategoryActivity => 'Atividades';
+
+  @override
+  String get notifCategoryAiring => 'Episódios';
+
+  @override
+  String get notifCategoryFollows => 'Seguidores';
+
+  @override
+  String get notifCategoryMedia => 'Catálogo';
+
+  @override
+  String get duoFilterBothWatching => 'Assistindo juntos';
+
+  @override
+  String get duoFilterBothCompleted => 'Completos juntos';
+
+  @override
+  String get duoSortAgreement => 'Maior afinidade';
+
+  @override
+  String get duoSortDisagreement => 'Maior divergência';
+
+  @override
+  String get duoSortFriendScore => 'Nota do amigo';
+
+  @override
+  String get duoFilterCompleted => 'Completos';
+
+  @override
+  String get duoFilterHighScore => 'Nota ≥ 8';
+
+  @override
+  String get duoFilterCurrent => 'Em andamento';
+
+  @override
+  String get duoSortTopScore => 'Maior nota';
+
+  @override
+  String duoConfidenceHigh(int count) {
+    return 'Alta confiança ($count notas em comum)';
+  }
+
+  @override
+  String duoConfidenceMedium(int count) {
+    return 'Confiança média ($count notas em comum)';
+  }
+
+  @override
+  String get duoConfidenceLowOne => 'Estimativa inicial (1 nota em comum)';
+
+  @override
+  String duoConfidenceLow(int count) {
+    return 'Estimativa inicial ($count notas em comum)';
+  }
+
+  @override
+  String activityWatchedEp(String range) {
+    return 'Assistiu ep. $range de ';
+  }
+
+  @override
+  String activityWatchedEps(String range) {
+    return 'Assistiu eps. $range de ';
+  }
+
+  @override
+  String get activityWatched => 'Assistiu ';
+
+  @override
+  String activityReadCh(String range) {
+    return 'Leu cap. $range de ';
+  }
+
+  @override
+  String activityReadChs(String range) {
+    return 'Leu caps. $range de ';
+  }
+
+  @override
+  String get activityRead => 'Leu ';
+
+  @override
+  String get activityCompleted => 'Completou ';
+
+  @override
+  String get activityPlansToRead => 'Planeja ler ';
+
+  @override
+  String get activityPlansToWatch => 'Planeja ver ';
+
+  @override
+  String get activityDropped => 'Dropou ';
+
+  @override
+  String get activityPaused => 'Pausou ';
+
+  @override
+  String youAndFriend(String name) {
+    return 'Você e $name';
+  }
+
+  @override
+  String get notStartedYet => 'Vai começar';
+
+  @override
+  String youAndCount(int count) {
+    return 'Você e mais $count';
+  }
+
+  @override
+  String friendsCount(int count) {
+    return '$count amigos';
+  }
+
+  @override
+  String get feedFilterAll => 'Tudo';
+
+  @override
+  String get feedFilterLists => 'Listas';
+
+  @override
+  String get feedFilterPosts => 'Posts';
+
+  @override
+  String notifEpisodeOf(int episode) {
+    return 'Episódio $episode de ';
+  }
+
+  @override
+  String get notifNewEpisodeOf => 'Novo episódio de ';
+
+  @override
+  String get notifAired => ' já foi ao ar.';
+
+  @override
+  String get notifFollowing => ' começou a seguir você.';
+
+  @override
+  String get notifFollowRequest => ' enviou um pedido para seguir você.';
+
+  @override
+  String get notifFollowAccepted => ' aceitou seu pedido para seguir.';
+
+  @override
+  String get notifActivityReply => ' comentou na sua atividade.';
+
+  @override
+  String get notifActivityReplySubscribed =>
+      ' comentou em uma atividade que você acompanha.';
+
+  @override
+  String get notifActivityLike => ' curtiu sua atividade.';
+
+  @override
+  String get notifActivityReplyLike => ' curtiu seu comentário.';
+
+  @override
+  String get notifActivityMention => ' mencionou você em uma atividade.';
+
+  @override
+  String get notifActivityMessage => ' enviou uma mensagem no seu perfil.';
+
+  @override
+  String get notifThreadMention => ' mencionou você no fórum.';
+
+  @override
+  String get notifThreadReply => ' respondeu você no fórum.';
+
+  @override
+  String get notifThreadSubscribed => ' comentou em um tópico que você segue.';
+
+  @override
+  String get notifThreadCommentLike => ' curtiu seu comentário no fórum.';
+
+  @override
+  String get notifThreadLike => ' curtiu seu tópico no fórum.';
+
+  @override
+  String get notifRelatedAdded => ' foi adicionado como obra relacionada.';
+
+  @override
+  String get notifDataChanged => ' teve dados atualizados no AniList.';
+
+  @override
+  String get notifMerged => ' recebeu uma mesclagem no catálogo.';
+
+  @override
+  String get notifDeleted => ' foi removido do catálogo do AniList.';
+
+  @override
+  String get notifGeneric => ' gerou uma notificação.';
+
+  @override
+  String get sortTrending => 'Em Alta';
+
+  @override
+  String get sortPopularity => 'Mais Populares';
+
+  @override
+  String get sortTopScore => 'Melhor Nota';
+
+  @override
+  String get sortNewest => 'Mais Recentes';
+
+  @override
+  String get oneActiveDayHint => '1 dia ativo • toque em um dia';
+
+  @override
+  String activeDaysHint(int count) {
+    return '$count dias ativos • toque em um dia';
+  }
+
+  @override
+  String get oneTitleIn => '1 título em ';
+
+  @override
+  String titlesIn(int count) {
+    return '$count títulos em ';
+  }
+
+  @override
+  String episodesShortValue(String value) {
+    return '$value eps';
+  }
+
+  @override
+  String chaptersShortValue(String value) {
+    return '$value caps';
+  }
+
+  @override
+  String get malStepQueryingMal => 'Consultando MyAnimeList...';
+
+  @override
+  String malStepFetchingAnimeList(String username) {
+    return 'Buscando lista de animes de $username...';
+  }
+
+  @override
+  String malStepFetchingMangaList(String username) {
+    return 'Buscando lista de mangás de $username...';
+  }
+
+  @override
+  String malStepFetchingAnimeCount(int count) {
+    return 'Buscando animes ($count carregados)...';
+  }
+
+  @override
+  String malStepFetchingMangaCount(int count) {
+    return 'Buscando mangás ($count carregados)...';
+  }
+
+  @override
+  String malStepFetchingFavorites(String username) {
+    return 'Buscando favoritos de $username...';
+  }
+
+  @override
+  String get malStepMatchingFavorites =>
+      'Correlacionando favoritos no AniList...';
+
+  @override
+  String get malStepStarting => 'Iniciando importação...';
+
+  @override
+  String get malStepCheckingAnime => 'Verificando lista atual de animes...';
+
+  @override
+  String get malStepCheckingManga => 'Verificando lista atual de mangás...';
+
+  @override
+  String malStepWaitingRateLimit(int seconds) {
+    return 'Aguardando limite do AniList (${seconds}s)...';
+  }
+
+  @override
+  String malStepMappingAnime(int count) {
+    return 'Mapeando $count IDs de animes...';
+  }
+
+  @override
+  String malStepMappingManga(int count) {
+    return 'Mapeando $count IDs de mangás...';
+  }
+
+  @override
+  String get malStepImportingAnime => 'Importando animes...';
+
+  @override
+  String get malStepImportingManga => 'Importando mangás...';
+
+  @override
+  String malStepImportingAnimeCount(int count, int total) {
+    return 'Importando animes ($count/$total)...';
+  }
+
+  @override
+  String malStepImportingMangaCount(int count, int total) {
+    return 'Importando mangás ($count/$total)...';
+  }
+
+  @override
+  String malStepImportingFavoritesCount(int count, int total) {
+    return 'Importando favoritos ($count/$total)...';
+  }
+
+  @override
+  String zeroToMax(int max) {
+    return '0 a $max';
+  }
+
+  @override
+  String get followerSingular => 'seguidor';
+
+  @override
+  String get followersPlural => 'seguidores';
+
+  @override
+  String get followingLower => 'seguindo';
+
+  @override
+  String get detailsSectionHeader => 'DETALHES';
+
+  @override
+  String get socialSectionHeader => 'SOCIAL';
+
+  @override
+  String get signingInTitle => 'Vinculando sua conta';
+
+  @override
+  String get signingInMessage =>
+      'Buscando seu perfil e suas listas no AniList.';
+
+  @override
+  String get myListShortTitle => 'Sua lista tá curtinha';
+
+  @override
+  String get myListShortMessage => 'Ache o próximo no que está em alta.';
+
+  @override
+  String get goToExplore => 'Ir para Explorar';
+
+  @override
+  String get suggestFromPlanned => 'Dos seus Planejados';
+
+  @override
+  String suggestTitle(String title) {
+    return 'Que tal $title?';
+  }
+
+  @override
+  String get suggestNoneCaught => 'Nenhuma te animou?';
+
+  @override
+  String get suggestSeePlanned => 'Veja todos os Planejados';
+
+  @override
+  String get suggestSee => 'Ver';
+
+  @override
+  String get suggestAnother => 'Outra sugestão';
+
+  @override
+  String get suggestYourPlanned => 'Seus Planejados';
+
+  @override
+  String suggestReadyCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count prontos pra começar',
+      one: '1 pronto pra começar',
+      zero: '$count prontos pra começar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get suggestSeeAllPlanned => 'Ver todos';
+
+  @override
+  String get sectionCaughtUp => 'Em dia';
+
+  @override
+  String get sectionUnreleased => 'Ainda não lançou';
+
+  @override
+  String nextEpisodeIn(int episode, String countdown) {
+    return 'Ep. $episode em $countdown';
+  }
+
+  @override
+  String nextEpisodeInDays(int days, int episode) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Ep. $episode em $days dias',
+      one: 'Ep. $episode em 1 dia',
+      zero: 'Ep. $episode em $days dias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String episodesToWatch(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episódios para ver',
+      one: '1 episódio para ver',
+      zero: '$count episódios para ver',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String episodeReached(int number) {
+    return 'Ep. $number';
+  }
+
+  @override
+  String chapterReached(int number) {
+    return 'Cap. $number';
+  }
+
+  @override
+  String get watchedShort => 'Visto';
+
+  @override
+  String get readShort => 'Lido';
+
+  @override
+  String airsInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'em $days dias',
+      one: 'em 1 dia',
+      zero: 'em $days dias',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String airsIn(String countdown) {
+    return 'em $countdown';
+  }
+
+  @override
+  String trendingRank(int rank) {
+    return '#$rank em alta';
+  }
+
+  @override
+  String seasonSpotlightRank(int rank) {
+    return '#$rank da temporada';
+  }
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get languageSystem => 'Sistema';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languagePortuguese => 'Português (Brasil)';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get recentSearches => 'Buscas recentes';
+
+  @override
+  String get removeRecentSearch => 'Remover do histórico';
+
+  @override
+  String seeAllResultsFor(String query) {
+    return 'Ver todos os resultados para \"$query\"';
+  }
+
+  @override
+  String get noSuggestionsHint =>
+      'Nenhuma sugestão ainda: o AniList busca palavras inteiras, então termine a palavra ou veja todos os resultados.';
+
+  @override
+  String get episodeAlertsChannel => 'Episódios novos';
+
+  @override
+  String get episodeAlertsChannelDescription =>
+      'Quando sai episódio de um anime que você está assistindo.';
+
+  @override
+  String episodeAlertBody(int episode) {
+    return 'Episódio $episode saiu';
+  }
+
+  @override
+  String get activityAlertsChannel => 'Atividade do AniList';
+
+  @override
+  String get activityAlertsChannelDescription =>
+      'Respostas, curtidas, menções, seguidores e lançamentos da sua conta AniList.';
+
+  @override
+  String get phoneNotificationsBlocked =>
+      'As notificações do AniX estão desligadas neste celular, então nenhuma destas chega nele.';
+
+  @override
+  String get phoneNotificationsAllow => 'Permitir';
+
+  @override
+  String get phoneNotificationsBattery =>
+      'O Android pode segurar ou descartar esses avisos para economizar bateria. Libere o AniX em segundo plano para que eles sempre cheguem.';
+
+  @override
+  String get updateAvailableTitle => 'Atualização disponível';
+
+  @override
+  String updateVersion(String version) {
+    return 'Versão $version';
+  }
+
+  @override
+  String updateVersionWithSize(String version, String sizeMb) {
+    return 'Versão $version · $sizeMb MB';
+  }
+
+  @override
+  String updateDownloading(int percent) {
+    return 'Baixando… $percent%';
+  }
+
+  @override
+  String get updateLater => 'Depois';
+
+  @override
+  String get updateNow => 'Atualizar';
+
+  @override
+  String get updateErrorDownload =>
+      'Não foi possível baixar a atualização. Tente de novo daqui a pouco.';
+
+  @override
+  String get updateErrorCorrupt => 'O download veio corrompido. Tente de novo.';
+
+  @override
+  String get moreOptions => 'Mais opções';
+
+  @override
+  String get season => 'Temporada';
+
+  @override
+  String get anySeason => 'Todas';
+
+  @override
+  String get decrease => 'Diminuir';
+
+  @override
+  String get increase => 'Aumentar';
+
+  @override
+  String get startDate => 'Data de início';
+
+  @override
+  String get endDate => 'Data de término';
+
+  @override
+  String get clearDate => 'Limpar data';
+
+  @override
+  String get sortOrder => 'Ordem';
+
+  @override
+  String get listEndMessage => 'Você chegou ao fim';
+
+  @override
+  String milestoneAnimeCompleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString animes concluídos!';
+  }
+
+  @override
+  String milestoneMangaCompleted(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString mangás concluídos!';
+  }
+
+  @override
+  String milestoneEpisodesWatched(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString episódios assistidos!';
+  }
+
+  @override
+  String milestoneChaptersRead(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString capítulos lidos!';
+  }
+
+  @override
+  String get editProfileImagesTitle => 'Avatar e banner';
+
+  @override
+  String get editProfileImagesBody =>
+      'O AniList só permite trocar essas imagens pelo site. Salve por lá e volte ao app: seu perfil se atualiza sozinho.';
+
+  @override
+  String get editProfileImagesAction => 'Abrir configurações do AniList';
+
+  @override
+  String get activityThisWeek => 'Esta semana';
+
+  @override
+  String get activityLastWeek => 'Semana passada';
+
+  @override
+  String get activityEarlier => 'Antes';
+
+  @override
+  String activityUpdatesCount(int count) {
+    return '$count atualizações';
+  }
+
+  @override
+  String get duoSameScore => 'Mesma nota';
+
+  @override
+  String duoScoresApart(String gap) {
+    return 'Discordam por $gap';
+  }
+
+  @override
+  String duoScoreGap(String gap) {
+    return 'Diferença de $gap';
+  }
+
+  @override
+  String duoYouAnd(String name) {
+    return 'Você e $name';
+  }
+
+  @override
+  String get duoAffinityLabel => 'de afinidade';
+
+  @override
+  String get duoHowCalculated => 'Como é calculado';
+
+  @override
+  String get duoHoldToSave => 'segure um para salvar';
+
+  @override
+  String notifEpisodeRange(int first, int last) {
+    return 'Episódios $first a $last';
+  }
+
+  @override
+  String notifEpisodeCount(int count) {
+    return '$count episódios';
+  }
+
+  @override
+  String get notifEpisodesOfJoin => ' de ';
+
+  @override
+  String get notifAiredMany => ' já foram ao ar.';
+
+  @override
+  String notifCount(int count) {
+    return '$count avisos';
+  }
+
+  @override
+  String get notifUnread => 'Não lida';
+
+  @override
+  String notifEpisodeNumber(int episode) {
+    return 'Episódio $episode';
+  }
+
+  @override
+  String calendarEpisodeIn(int episode, String time) {
+    return 'Ep. $episode · em $time';
+  }
+
+  @override
+  String calendarEpisodeAired(int episode) {
+    return 'Ep. $episode · já saiu';
+  }
+
+  @override
+  String get calendarOnMyList => 'Na minha lista';
+
+  @override
+  String get statsMostWatched => 'O que você mais vê';
+
+  @override
+  String get statsMostRead => 'O que você mais lê';
+
+  @override
+  String get statsMostSeenOther => 'O que mais aparece';
+
+  @override
+  String get statsYouVsMost => 'Você × a maioria';
+
+  @override
+  String statsNameVsMost(String name) {
+    return '$name × a maioria';
+  }
+
+  @override
+  String get statsLikedMore => 'Gostou mais';
+
+  @override
+  String get statsLikedLess => 'Gostou menos';
+
+  @override
+  String get statsStudios => 'Estúdios';
+
+  @override
+  String get statsSource => 'Origem';
+
+  @override
+  String get statsLegendWatched => 'Quanto você vê';
+
+  @override
+  String get statsLegendRead => 'Quanto você lê';
+
+  @override
+  String get statsLegendLiked => 'Quanto você gosta';
+
+  @override
+  String get statsShareOfTotal => 'Parte de cada um no total';
+
+  @override
+  String get statsBubbleSize => 'Tamanho: títulos';
+
+  @override
+  String get statsHighestMean => 'A maior nota média';
+
+  @override
+  String get statsLowestMean => 'A menor nota média';
+
+  @override
+  String statsRankByTitles(int rank) {
+    return '$rankº em títulos';
+  }
+
+  @override
+  String get duoTasteTitle => 'Gosto de vocês';
+
+  @override
+  String get duoTasteCaption => '% da lista de cada um';
+
+  @override
+  String get duoTasteSimilar => 'Parecidos aqui';
+
+  @override
+  String get duoTasteMoreYours => 'Mais presente na sua lista';
+
+  @override
+  String duoTasteMoreTheirs(String name) {
+    return 'Mais presente na lista de $name';
+  }
+
+  @override
+  String get duoSideBySide => 'Lado a lado';
+
+  @override
+  String get duoHoursWatched => 'Horas assistidas';
+
+  @override
+  String get duoEpisodes => 'Episódios';
+
+  @override
+  String get duoVolumes => 'Volumes';
+
+  @override
+  String get duoTitles => 'Títulos';
+
+  @override
+  String get duoScoresTitle => 'Como vocês dão notas';
+
+  @override
+  String get duoScoresCaption => '% das notas de cada um';
+
+  @override
+  String duoScoreName(int score) {
+    return 'Nota $score';
+  }
+
+  @override
+  String duoYouStricter(String mine, String name, String theirs) {
+    return 'Você é mais exigente: sua média é $mine, a de $name é $theirs';
+  }
+
+  @override
+  String duoNameStricter(String name, String theirs, String mine) {
+    return '$name é mais exigente: média $theirs, a sua é $mine';
+  }
+
+  @override
+  String duoSimilarStrictness(String mine, String name, String theirs) {
+    return 'Exigência parecida: sua média é $mine, a de $name é $theirs';
+  }
+
+  @override
+  String get duoDisagreeTitle => 'Onde vocês discordam';
+
+  @override
+  String get duoYouLikedMore => 'Você gostou mais';
+
+  @override
+  String duoNameLikedMore(String name) {
+    return '$name gostou mais';
+  }
+
+  @override
+  String statsShareOfList(int percent) {
+    return '$percent% da lista';
+  }
+
+  @override
+  String statsShareOfScores(int percent) {
+    return '$percent% das notas';
+  }
+
+  @override
+  String get statsPeakYear => 'O ano com mais títulos';
+
+  @override
+  String get statsHoursLower => 'horas';
+
+  @override
+  String get seeAll => 'Ver tudo';
+
+  @override
+  String get statsHours => 'Horas';
+
+  @override
+  String timeAgoDaysRange(int from, int to) {
+    return 'há $from–${to}d';
+  }
+
+  @override
+  String timeAgoHoursRange(int from, int to) {
+    return 'há $from–${to}h';
+  }
+
+  @override
+  String feedDeckAnimeCount(int count) {
+    return '$count animes';
+  }
+
+  @override
+  String feedDeckMangaCount(int count) {
+    return '$count mangás';
+  }
+
+  @override
+  String feedDeckTitleCount(int count) {
+    return '$count títulos';
+  }
+
+  @override
+  String feedDeckTitles(String first, String second, int count) {
+    return '$first, $second e mais $count';
+  }
+
+  @override
+  String get feedTabAll => 'Todos';
+
+  @override
+  String get feedTabFriends => 'Amigos';
+
+  @override
+  String get feedDeckWatched => 'Assistiu episódios de ';
+
+  @override
+  String get feedDeckRead => 'Leu capítulos de ';
+
+  @override
+  String get highlightContinue => 'Continue';
+
+  @override
+  String get highlightFinished => 'Concluído';
+
+  @override
+  String get giveScore => 'Dar nota';
+
+  @override
+  String get highlightCaughtUp => 'Tudo em dia';
+
+  @override
+  String get highlightPlanned => 'Que tal este?';
+
+  @override
+  String get highlightResume => 'Retome';
+
+  @override
+  String countToWatch(int count) {
+    return '$count para ver';
+  }
+
+  @override
+  String watchedOn(String date) {
+    return 'Visto em $date';
+  }
+
+  @override
+  String readOn(String date) {
+    return 'Lido em $date';
+  }
+
+  @override
+  String rewatchedTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'revisto $count vezes',
+      one: 'revisto 1 vez',
+      zero: 'revisto $count vezes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rereadTimes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'relido $count vezes',
+      one: 'relido 1 vez',
+      zero: 'relido $count vezes',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get markNextEpisode => 'Marcar o próximo episódio como visto';
+
+  @override
+  String get markNextChapter => 'Marcar o próximo capítulo como lido';
+
+  @override
+  String get viewModeSection => 'Exibição';
+
+  @override
+  String get pickTapHint => 'Toque para incluir, de novo para esconder';
+
+  @override
+  String get searchGenresHint => 'Buscar gênero';
+
+  @override
+  String withoutGenre(String genre) {
+    return 'sem $genre';
+  }
+
+  @override
+  String get yourLists => 'Suas listas';
+
+  @override
+  String get sortFlipHint => 'Toque de novo na escolhida para inverter';
+
+  @override
+  String get sortHighFirst => 'maior';
+
+  @override
+  String get sortLowFirst => 'menor';
+
+  @override
+  String get sortAToZ => 'A–Z';
+
+  @override
+  String get sortZToA => 'Z–A';
+
+  @override
+  String get yearSingle => 'Um ano';
+
+  @override
+  String get yearSince => 'Desde';
+
+  @override
+  String get yearBetween => 'Entre';
+
+  @override
+  String get postingRulesTitle => 'Antes de publicar';
+
+  @override
+  String get postingRulesMessage =>
+      'O que você escreve vai para o AniList e qualquer pessoa pode ver. Nada de assédio, ódio, ameaças, conteúdo sexual, spam ou algo ilegal.';
+
+  @override
+  String get acceptTerms => 'Aceitar os termos e continuar';
+
+  @override
+  String get termsOfUse => 'Termos de uso';
+
+  @override
+  String get privacyPolicy => 'Política de privacidade';
+
+  @override
+  String get contactDeveloper => 'Contato';
+
+  @override
+  String get malExportHint =>
+      'Exporte sua lista no MyAnimeList (Settings > Export) e escolha o arquivo aqui.';
+
+  @override
+  String get duoShare => 'Compartilhar comparação';
+
+  @override
+  String get duoCardStyleSuri => 'Com a Suri';
+
+  @override
+  String get duoCardStyleFaces => 'Fotos';
+
+  @override
+  String get duoCardStyleCover => 'Capa';
+
+  @override
+  String get duoCardStyleScoreboard => 'Placar';
+
+  @override
+  String get shareImage => 'Compartilhar imagem';
+
+  @override
+  String get shareImageFailed =>
+      'Não deu para compartilhar a imagem. Tente de novo.';
+
+  @override
+  String duoCardImageLabel(String me, String friend, int percent) {
+    return '$me e $friend: $percent% de afinidade';
+  }
+
+  @override
+  String duoCardNames(String me, String friend) {
+    return '$me e $friend';
+  }
+
+  @override
+  String duoCardInCommon(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count títulos em comum',
+      one: '1 título em comum',
+      zero: '$count títulos em comum',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get duoCardAffinity => 'Afinidade';
+
+  @override
+  String get duoTierSoulmates => 'Almas gêmeas';
+
+  @override
+  String get duoTierNearlySame => 'Gosto quase igual';
+
+  @override
+  String get duoTierGoodMatch => 'Combinam bem';
+
+  @override
+  String get duoTierHalfway => 'Meio a meio';
+
+  @override
+  String get duoTierApartAnime => 'Cada um no seu anime';
+
+  @override
+  String get duoTierApartManga => 'Cada um no seu mangá';
+
+  @override
+  String get duoCardLoved => 'Os dois amam';
+
+  @override
+  String get duoCardAgreed => 'Pelo menos nisto concordam';
+
+  @override
+  String get duoCardShared => 'Na lista dos dois';
+
+  @override
+  String duoCardSameScore(String score) {
+    return 'Nota $score dos dois';
+  }
+
+  @override
+  String duoCardScores(String mine, String friend) {
+    return 'Notas $mine e $friend';
+  }
+
+  @override
+  String get duoCardFight => 'Aqui dá briga';
+
+  @override
+  String duoCardGave(String me, String mine, String friend, String theirs) {
+    return '$me deu $mine, $friend deu $theirs';
+  }
+
+  @override
+  String get duoCardNoFight => 'Nenhuma nota para brigar';
+
+  @override
+  String get duoCardTagline => 'Comparação do AniList';
+
+  @override
+  String yearCardOpen(String year) {
+    return 'Seu $year em imagens';
+  }
+
+  @override
+  String get yearCardOpenHint => 'Veja e compartilhe o que você terminou';
+
+  @override
+  String get yearCardStylePoster => 'Pôster';
+
+  @override
+  String get yearCardStylePodium => 'Pódio';
+
+  @override
+  String get yearCardStyleMonths => 'Meses';
+
+  @override
+  String get yearCardStyleNumbers => 'Números';
+
+  @override
+  String yearCardMine(String year) {
+    return 'Meu $year';
+  }
+
+  @override
+  String yearCardPodium(String year) {
+    return 'Meu pódio\nde $year';
+  }
+
+  @override
+  String yearCardCovers(String year) {
+    return '$year em capas';
+  }
+
+  @override
+  String yearCardOf(String name, String year) {
+    return 'O $year de $name';
+  }
+
+  @override
+  String yearCardFinished(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'títulos terminados',
+      one: 'título terminado',
+      zero: 'títulos terminados',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearCardTitles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'títulos',
+      one: 'título',
+      zero: 'títulos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get yearCardOfAnime => 'de anime';
+
+  @override
+  String yearCardHoursOfAnime(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'horas de anime',
+      one: 'hora de anime',
+      zero: 'horas de anime',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearCardChapters(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'capítulos',
+      one: 'capítulo',
+      zero: 'capítulos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearCardInMonth(String month) {
+    return 'em $month';
+  }
+
+  @override
+  String yearCardAboutDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'cerca de $count dias',
+      one: 'cerca de um dia inteiro',
+      zero: 'menos de um dia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearCardAnimeAndManga(int anime, int manga) {
+    return '$anime de anime, $manga de mangá';
+  }
+
+  @override
+  String get yearCardOnlyAnime => 'tudo anime';
+
+  @override
+  String get yearCardOnlyManga => 'tudo mangá';
+
+  @override
+  String get yearCardFavorite => 'O favorito do ano';
+
+  @override
+  String get yearCardHighlight => 'Um destaque do ano';
+
+  @override
+  String yearCardScore(String score) {
+    return 'Nota $score';
+  }
+
+  @override
+  String yearCardGenre(String genre) {
+    return 'Gênero do ano: $genre';
+  }
+
+  @override
+  String yearCardBusiest(String month) {
+    return 'O mês mais cheio: $month';
+  }
+
+  @override
+  String yearCardMoreChapters(String count) {
+    return 'E mais $count capítulos lidos';
+  }
+
+  @override
+  String yearCardNext(String year) {
+    return 'Que venha $year';
+  }
+
+  @override
+  String yearCardImageLabel(String name, int count, String year) {
+    return '$name: $count títulos terminados em $year';
+  }
+
+  @override
+  String get yearCardShowSuri => 'Mostrar a Suri';
+}

@@ -1,0 +1,28 @@
+# Static analysis for AniX. `flutter analyze` must report zero issues.
+# Most style rules below are auto-fixable: `dart fix --apply`.
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    # Imports: `package:anix/...` everywhere (greppable, survive file moves).
+    - always_use_package_imports
+    - directives_ordering
+    # Async bugs: fire-and-forget futures must be explicit (`unawaited(...)`).
+    - unawaited_futures
+    - avoid_void_async
+    - unnecessary_await_in_return
+    # Resource leaks.
+    - cancel_subscriptions
+    - close_sinks
+    # Type safety on untyped JSON.
+    - avoid_dynamic_calls
+    - only_throw_errors
+    - always_declare_return_types
+    # Consistency (auto-fixable).
+    - prefer_final_locals
+    - prefer_final_in_for_each
+    - prefer_const_declarations
+    - prefer_single_quotes
+    - avoid_redundant_argument_values
+    - use_super_parameters
+    - unnecessary_parenthesis

@@ -1,0 +1,52 @@
+import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:flutter/material.dart';
+
+/// Comments or likes of a feed activity: the icon, with its number only when
+/// there is one to show. Not tappable without [onTap].
+class FeedAction extends StatelessWidget {
+  const FeedAction({
+    super.key,
+    required this.icon,
+    required this.count,
+    this.color = AppTheme.textSecondary,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final int count;
+  final Color color;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(10),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 17, color: color),
+              if (count > 0) ...[
+                const SizedBox(width: 4),
+                Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                    fontFeatures: AppTheme.tabularFigures,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,20 @@
+Última atualização: 19 de dezembro de 2026
+Ao usar o AniX for AniList (AniX), você concorda com estes termos. O AniX é um aplicativo não oficial: não é feito, endossado nem operado pelo AniList.
+## Sua conta
+Sua conta pertence ao AniList, e os termos do AniList também valem para tudo o que você faz lá pelo AniX.
+## O que você publica
+Publicações e comentários vão para o AniList com o seu nome. Você responde por eles. É proibido publicar:
+- Assédio, bullying, ameaças ou dados privados de outras pessoas.
+- Ódio ou discriminação contra pessoas ou grupos.
+- Conteúdo sexual ou pornográfico. Qualquer conteúdo que sexualize ou ponha em risco menores de idade é estritamente proibido.
+- Apologia à violência, à automutilação ou ao terrorismo.
+- Spam, golpes, falsidade de identidade ou qualquer coisa ilegal.
+- Conteúdo que viole direitos de alguém.
+## Moderação
+A moderação é do AniList: só ele pode remover conteúdo ou contas do site, e quem desenvolve o AniX não tem poder sobre isso. Para bloquear ou denunciar alguém, use o site do AniList, que você abre pelo perfil da pessoa no AniX.
+## O aplicativo
+O AniX é gratuito e oferecido como está, sem garantias. O AniList, as datas de episódios e outras informações podem estar errados ou fora do ar. Até onde a lei permitir, quem desenvolve o aplicativo não responde por perdas causadas pelo uso dele.
+Capas, nomes e marcas pertencem aos seus donos.
+## Mudanças e contato
+Se estes termos mudarem, a nova versão aparece aqui com a data.
+Contato: github.com/zenticlabs/anix-releases/issues

@@ -1,0 +1,70 @@
+name: anix
+description: "AniX for AniList — Flutter client for the AniList API."
+publish_to: 'none'
+
+# Set by tool/release/publish.sh.
+version: 1.0.0+16
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  http: ^1.6.0
+  shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
+  flutter_secure_storage: ^11.2.0
+  cached_network_image: ^4.0.3
+  intl: ^0.20.2
+  app_links: ^7.2.2
+  file_picker: ^13.6.1
+  xml: ^7.0.1
+  provider: ^6.1.6
+  flutter_local_notifications: ^22.0.0
+  timezone: ^0.11.2
+  workmanager: ^0.10.10
+  solar_icons_flutter: ^1.0.0
+  sentry_flutter: ^10.8.0
+  path_provider: ^2.1.6
+  flutter_cache_manager: ^3.6.0
+  share_plus: ^13.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+  url_launcher_platform_interface: ^2.3.2
+
+flutter:
+  generate: true
+
+  # Built when no --flavor is given (android/app/build.gradle.kts).
+  default-flavor: github
+
+  # The icons Flutter's own widgets draw; the app's come from AppIcons.
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/images/suri/
+    - assets/images/share_card/
+    - assets/legal/
+
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-ExtraBold.ttf
+          weight: 800

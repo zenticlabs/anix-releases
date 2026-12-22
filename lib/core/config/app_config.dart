@@ -1,0 +1,51 @@
+/// Application-wide constants for AniX for AniList.
+class AppConfig {
+  AppConfig._();
+
+  static const String appName = 'AniX';
+  static const String appSubtitle = 'for AniList';
+  static const String appFullTitle = 'AniX for AniList';
+
+  static const String aniListClientId = '59351';
+  static const String aniListRedirectUri = 'anix://oauth/callback';
+
+  static Uri get aniListAuthorizeUri => Uri.parse(
+    'https://anilist.co/api/v2/oauth/authorize'
+    '?client_id=$aniListClientId&response_type=token',
+  );
+
+  /// AniList's own list importer: it reads MyAnimeList export XML on its
+  /// servers, far faster than importing through the rate-limited API.
+  static const String aniListImportUrl = 'https://anilist.co/settings/import';
+
+  /// AniList's account settings: the only place to change the avatar and
+  /// banner (the API has no upload).
+  static const String aniListSettingsUrl = 'https://anilist.co/settings';
+
+  /// Public GitHub repository ("owner/name") whose releases hold the APKs
+  /// that installs from outside a store update to (tool/release/publish.sh).
+  static const String updateRepository = 'zenticlabs/anix-releases';
+
+  /// The newest release's manifest (`AppUpdate`).
+  static String get updateManifestUrl =>
+      'https://github.com/$updateRepository/releases/latest/download/latest.json';
+
+  /// Sentry project key (public by design: it only lets the app send
+  /// reports); empty turns crash reporting off.
+  static const String sentryDsn =
+      'https://6db9eb5b3ab8d08cd6be41911a2d6ca8@o4512601066700800.ingest.de.sentry.io/4512601079349328';
+
+  /// Whether this is the Google Play build (`--flavor play`). It leaves out
+  /// what Play forbids: updating itself, reading MyAnimeList pages and
+  /// showing adult titles.
+  static const bool isPlayStore =
+      String.fromEnvironment('FLUTTER_APP_FLAVOR') == 'play';
+
+  /// Where anyone can ask about the app or its privacy.
+  static const String contactUrl =
+      'https://github.com/$updateRepository/issues';
+
+  /// For testing: shows the appearance setup on every launch instead of once
+  /// after the first sign-in. Must be false in a release.
+  static const bool forceAppearanceSetupOnLaunch = false;
+}
