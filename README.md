@@ -4,15 +4,14 @@
 
 # AniX for AniList
 
-An unofficial Android app for [AniList](https://anilist.co). Track your anime and manga, find what to watch next and see what your friends are following.
+Track your anime and manga, know when the next episode comes out and see what your friends are watching.<br>
+A free, unofficial Android app for [AniList](https://anilist.co).
 
 [![Latest version](https://img.shields.io/github/v/release/zenticlabs/anix-releases?label=version&color=3DB4F2)](https://github.com/zenticlabs/anix-releases/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/zenticlabs/anix-releases/anix.apk?label=downloads&color=3DB4F2)](https://github.com/zenticlabs/anix-releases/releases)
 ![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-3DB4F2)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-3DB4F2)](LICENSE)
 
-**[Download](https://github.com/zenticlabs/anix-releases/releases/latest)** · **[Website](https://zenticlabs.github.io/anix-releases/)** · **[Report a problem](https://github.com/zenticlabs/anix-releases/issues)**
-
-English · [Português](README.pt.md) · [Español](README.es.md)
+**[Install](#install)** · **[Website](https://zenticlabs.github.io/anix-releases/)** · **[Report a problem](https://github.com/zenticlabs/anix-releases/issues)**
 
 <img src="docs/img/en/1-list.webp" width="185" alt="My list"> <img src="docs/img/en/2-explore.webp" width="185" alt="Explore"> <img src="docs/img/en/3-detail.webp" width="185" alt="Title details"> <img src="docs/img/en/4-calendar.webp" width="185" alt="Airing calendar">
 
@@ -20,55 +19,33 @@ English · [Português](README.pt.md) · [Español](README.es.md)
 
 ## Features
 
-- Mark an episode or chapter with one tap, and undo it just as easily.
-- Trending, seasonal and top rated titles, with search and filters.
-- Airing calendar in your local time, and a notification when an episode comes out.
-- A feed of what the people you follow watch and read.
-- Compare your list with a friend's.
-- Stats on genres, studios and scores.
-- Import your list from MyAnimeList.
-- English, Portuguese and Spanish. No ads.
+- **One-tap tracking:** mark an episode or chapter, and undo it just as easily.
+- **Episode alerts:** an airing calendar in your local time, and a notification when an episode comes out.
+- **Discovery:** trending, seasonal and top rated titles, with search and filters.
+- **Friends:** see, like and comment on what the people you follow watch and read.
+- **Compare lists:** how well you match with a friend, what you both love and where you disagree.
+- **Stats:** your hours, genres, studios and scores in charts.
+- **MyAnimeList import:** bring your list from an XML file.
+
+No ads. In English, Portuguese and Spanish.
 
 ## Install
 
-1. On your phone, open the [latest version](https://github.com/zenticlabs/anix-releases/releases/latest) and download `anix.apk` under *Assets*.
-2. Open the file. If Android asks, allow your browser or file manager to install unknown apps, then tap *Install*.
-3. Sign in with your AniList account, or look around as a guest.
+AniX is in closed beta on Google Play. Use the same Google account in both steps:
 
-It needs Android 7.0 or newer on a 64-bit phone (nearly every phone from 2017 on). New versions are offered inside the app.
+1. **[Join the test group](https://groups.google.com/g/anix-beta).** It unlocks the app for you.
+2. **[Open the test page on Google Play](https://play.google.com/apps/testing/app.anix.anilist)**, accept the invitation and install the app.
+
+Then sign in with your AniList account, or look around as a guest.
+
+> **Google Play says the app isn't available?** Check that it is using the account that joined the group. The link also only starts
+> working once Google finishes its first review.
 
 ## Privacy
 
+Your list goes straight from your phone to AniList: AniX has no server of its own. If the app crashes, it sends an error report.
+
 [Privacy policy](https://zenticlabs.github.io/anix-releases/privacy.html) · [Terms of use](https://zenticlabs.github.io/anix-releases/terms.html)
-
-AniX isn't made, endorsed or run by AniList.
-
-## Build
-
-You need the [Flutter SDK](https://docs.flutter.dev/get-started/install) with Dart 3.12 or newer, and the Android SDK.
-
-```bash
-flutter pub get
-flutter analyze
-flutter test
-flutter run --flavor github
-```
-
-There are two flavors: `github` (default, updates itself from GitHub releases) and `play` (Google Play).
-
-Building a fork? Set your own AniList client id, crash-reporting key and update repository in `lib/core/config/app_config.dart`, and
-change the application id, name and artwork (see [ASSETS-LICENSE.md](ASSETS-LICENSE.md)).
-
-## Code layout
-
-MVVM, with dependencies going `ui → data → domain`:
-
-- `lib/domain/`: models and pure Dart logic.
-- `lib/data/`: services (network, storage, notifications) and the repositories on top of them.
-- `lib/ui/`: shared widgets and theme in `core/`, one folder per feature in `features/`.
-- `lib/routing/`: opens the screens and creates their view models.
-- `lib/l10n/`: texts of the app (ARB files); run `flutter gen-l10n` after changing them.
-- `test/`: mirrors `lib/`.
 
 ## License
 
@@ -79,3 +56,5 @@ that are distributed, or offered over a network, must make their source availabl
 
 The AniX name, icons and the Suri artwork are **all rights reserved** and not covered by it; forks must replace them.
 See [ASSETS-LICENSE.md](ASSETS-LICENSE.md), which also lists third-party material.
+
+AniX isn't made, endorsed or run by AniList.
