@@ -6,7 +6,9 @@ import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/fuzzy_date.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
+import 'package:anix/domain/models/series_group.dart';
 import 'package:anix/domain/models/year_range.dart';
+import 'package:anix/domain/utils/tag_filter.dart';
 
 class FakeMediaRepository extends MediaRepository {
   FakeMediaRepository() : super(graphqlService: AniListGraphqlService());
@@ -40,6 +42,30 @@ class FakeMediaRepository extends MediaRepository {
       return Future.value(userListBuilder!(userName, type));
     }
     return Future.value(const []);
+  }
+
+  /// What [getListTags] answers; null fails.
+  Map<int, Set<String>>? listTags = const {};
+
+  @override
+  Future<Map<int, Set<String>>> getListTags({
+    required String userName,
+    required MediaType type,
+  }) async =>
+      listTags ?? (throw const AniListException(AniListErrorCode.offline));
+
+  /// What [getSeriesLinks] answers; none by default.
+  SeriesLinks seriesLinks = const SeriesLinks(pairs: [], asked: {});
+  int seriesLinksCalls = 0;
+
+  @override
+  Future<SeriesLinks> getSeriesLinks({
+    required String userName,
+    required MediaType type,
+    bool forceRefresh = false,
+  }) async {
+    seriesLinksCalls++;
+    return seriesLinks;
   }
 
   @override
@@ -88,6 +114,7 @@ class FakeMediaRepository extends MediaRepository {
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
+    TagFilter tags = TagFilter.none,
     List<String>? formats,
     String? status,
     MediaSeason? season,
@@ -188,6 +215,7 @@ class RaceFakeMediaRepository extends MediaRepository {
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
+    TagFilter tags = TagFilter.none,
     List<String>? formats,
     String? status,
     MediaSeason? season,

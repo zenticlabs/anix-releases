@@ -90,7 +90,8 @@ class _PickSheetFrameState extends State<PickSheetFrame> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 8, 0),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  // As tall as the action, which comes and goes.
+                  constraints: const BoxConstraints(minHeight: 48),
                   child: Row(
                     children: [
                       Expanded(
@@ -146,7 +147,11 @@ class _PickSheetFrameState extends State<PickSheetFrame> {
                         controller: _scroll,
                         padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
                         itemCount: itemCount,
-                        itemBuilder: itemBuilder,
+                        // Picked rows side by side don't touch.
+                        itemBuilder: (context, index) => Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 1),
+                          child: itemBuilder(context, index),
+                        ),
                       ),
               ),
               if (bottom != null)

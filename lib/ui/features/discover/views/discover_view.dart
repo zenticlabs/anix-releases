@@ -164,7 +164,7 @@ class _DiscoverViewState extends State<DiscoverView> {
 
   void _openCharacter(UserCharacterFavourite character) {
     _searchFocus.unfocus();
-    AppRoutes.searchedCharacter(context, character);
+    AppRoutes.character(context, character);
   }
 
   void _seeAll(DiscoverBrowseKind kind, List<Media> shown) {
@@ -182,6 +182,7 @@ class _DiscoverViewState extends State<DiscoverView> {
       isScrollControlled: true,
       builder: (_) => SearchFilterSheet(
         initialFilter: widget.viewModel.filter,
+        loadTags: widget.viewModel.loadTags,
         onApply: (newFilter) => widget.viewModel.updateFilter(newFilter),
       ),
     );
@@ -436,7 +437,7 @@ class _DiscoverViewState extends State<DiscoverView> {
                       : () => _seeAll(kind, switch (kind) {
                           DiscoverBrowseKind.trending => vm.trending,
                           DiscoverBrowseKind.season => vm.seasonal,
-                          DiscoverBrowseKind.topRated => vm.topRated,
+                          _ => vm.topRated,
                         }),
                 ),
               ),

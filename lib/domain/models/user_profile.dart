@@ -286,12 +286,27 @@ class UserProfile {
   final Set<int> favouriteCharacterIds;
 
   UserProfile withFavourite(Media media, {required bool favourite}) {
-    Set<int> edited(Set<int> ids, MediaType type) => media.type != type
-        ? ids
-        : favourite
-        ? {...ids, media.id}
-        : ids.difference({media.id});
+    Set<int> edited(Set<int> ids, MediaType type) =>
+        media.type == type ? _edited(ids, media.id, favourite) : ids;
+    return _withFavourites(
+      anime: edited(favouriteAnimeIds, MediaType.anime),
+      manga: edited(favouriteMangaIds, MediaType.manga),
+    );
+  }
 
+  UserProfile withFavouriteCharacter(int id, {required bool favourite}) =>
+      _withFavourites(
+        characters: _edited(favouriteCharacterIds, id, favourite),
+      );
+
+  static Set<int> _edited(Set<int> ids, int id, bool favourite) =>
+      favourite ? {...ids, id} : ids.difference({id});
+
+  UserProfile _withFavourites({
+    Set<int>? anime,
+    Set<int>? manga,
+    Set<int>? characters,
+  }) {
     return UserProfile(
       id: id,
       name: name,
@@ -302,9 +317,9 @@ class UserProfile {
       animeStats: animeStats,
       mangaStats: mangaStats,
       activityHistory: activityHistory,
-      favouriteAnimeIds: edited(favouriteAnimeIds, MediaType.anime),
-      favouriteMangaIds: edited(favouriteMangaIds, MediaType.manga),
-      favouriteCharacterIds: favouriteCharacterIds,
+      favouriteAnimeIds: anime ?? favouriteAnimeIds,
+      favouriteMangaIds: manga ?? favouriteMangaIds,
+      favouriteCharacterIds: characters ?? favouriteCharacterIds,
     );
   }
 

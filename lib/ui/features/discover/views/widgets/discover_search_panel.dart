@@ -127,7 +127,9 @@ class DiscoverSearchPanel extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           child: Text(
-            l10n.noSuggestionsHint,
+            viewModel.suggestionsPaused
+                ? l10n.suggestionsPausedHint
+                : l10n.noSuggestionsHint,
             style: const TextStyle(
               fontSize: 12.5,
               color: AppTheme.textSecondary,

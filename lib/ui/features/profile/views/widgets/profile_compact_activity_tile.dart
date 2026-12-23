@@ -4,7 +4,9 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/collapsible_box.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
+import 'package:anix/ui/features/reviews/views/widgets/post_text.dart';
 import 'package:flutter/material.dart';
 
 /// One row of a profile's Activity tab. Consecutive updates of the same title
@@ -103,14 +105,11 @@ class ProfileCompactActivityTile extends StatelessWidget {
                   const SizedBox(height: 6),
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: Text(
-                      item.cleanText,
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.45,
-                        color: AppTheme.textPrimary,
+                    child: IgnorePointer(
+                      ignoring: selectionMode,
+                      child: CollapsibleBox(
+                        maxHeight: 240,
+                        child: PostText(html: item.text),
                       ),
                     ),
                   ),

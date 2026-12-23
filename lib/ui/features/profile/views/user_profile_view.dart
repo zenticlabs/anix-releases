@@ -362,7 +362,7 @@ class _UserProfileViewState extends State<UserProfileView> {
                   delegate: ProfileStickyTabBarDelegate(
                     tabs: [
                       context.l10n.overview,
-                      context.l10n.activityCountTab(data.activities.length),
+                      context.l10n.activity,
                       context.l10n.lists,
                       context.l10n.stats,
                     ],
@@ -402,16 +402,15 @@ class _UserProfileViewState extends State<UserProfileView> {
                                     widget.myListViewModel.findEntry(id) !=
                                     null,
                                 onTapMedia: _openDetails,
-                                onTapCharacter: (ch) =>
-                                    AppRoutes.characterDetail(
-                                      context,
-                                      character: ch,
-                                      isSharedFavourite: myFavCharIds.contains(
-                                        ch.id,
-                                      ),
-                                      onSelectMedia: _openDetails,
-                                      onOpenUrl: _openExternalUrl,
-                                    ),
+                                onTapCharacter: (ch) => AppRoutes.character(
+                                  context,
+                                  ch,
+                                  isSharedFavourite: myFavCharIds.contains(
+                                    ch.id,
+                                  ),
+                                ),
+                                onTapStaff: (person) =>
+                                    AppRoutes.staff(context, person),
                                 onTapSeeStats: () => _selectTab(3),
                                 onOpenUrl: _openExternalUrl,
                                 animeEntries: _viewModel.listFor(

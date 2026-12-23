@@ -2,8 +2,10 @@ import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/collapsible_box.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_action.dart';
+import 'package:anix/ui/features/reviews/views/widgets/post_text.dart';
 import 'package:flutter/material.dart';
 
 /// One comment of an opened activity, flat on the sheet (hairlines between).
@@ -104,13 +106,9 @@ class ActivityReplyTile extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: Text(
-              reply.cleanText,
-              style: const TextStyle(
-                fontSize: 13.5,
-                color: AppTheme.textPrimary,
-                height: 1.4,
-              ),
+            child: CollapsibleBox(
+              maxHeight: 420,
+              child: PostText(html: reply.text),
             ),
           ),
         ],

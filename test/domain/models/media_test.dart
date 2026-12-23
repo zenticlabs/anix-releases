@@ -39,6 +39,27 @@ void main() {
     expect(media.formatLabel(ptL10n), 'TV');
     expect(media.statusLabel(ptL10n), 'Finalizado');
   });
+
+  test('relations put the original work and the next parts first', () {
+    MediaRelation relation(int id, String type, String name) => MediaRelation(
+      relationType: type,
+      media: Media.fromJson({
+        'id': id,
+        'title': {'userPreferred': name},
+      }),
+    );
+    final sorted = MediaRelation.sorted([
+      relation(1, 'CHARACTER', 'Toriko'),
+      relation(2, 'SIDE_STORY', 'Special A'),
+      relation(3, 'SIDE_STORY', 'Special B'),
+      relation(4, 'NEW_TYPE', 'Unknown'),
+      relation(5, 'SOURCE', 'Loguetown'),
+      relation(6, 'SOURCE', 'One Piece'),
+      relation(7, 'PREQUEL', 'Monsters'),
+      relation(8, 'SEQUEL', 'Next'),
+    ], const MediaTitle(userPreferred: 'ONE PIECE'));
+    expect(sorted.map((r) => r.media.id), [6, 5, 8, 7, 2, 3, 1, 4]);
+  });
 }
 
 final AppLocalizations ptL10n = lookupAppLocalizations(const Locale('pt'));

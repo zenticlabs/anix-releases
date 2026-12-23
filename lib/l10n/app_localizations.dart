@@ -511,7 +511,7 @@ abstract class AppLocalizations {
   /// No description provided for @signInToFavorite.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with your AniList account to favorite titles.'**
+  /// **'Sign in with your AniList account to save favorites.'**
   String get signInToFavorite;
 
   /// No description provided for @whereToWatch.
@@ -1390,6 +1390,18 @@ abstract class AppLocalizations {
   /// **'Main works'**
   String get mainWorks;
 
+  /// No description provided for @voicedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Voiced by'**
+  String get voicedBy;
+
+  /// No description provided for @voiceRoles.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice roles'**
+  String get voiceRoles;
+
   /// No description provided for @importFromMal.
   ///
   /// In en, this message translates to:
@@ -1857,12 +1869,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overview'**
   String get overview;
-
-  /// No description provided for @activityCountTab.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity ({count})'**
-  String activityCountTab(int count);
 
   /// No description provided for @stats.
   ///
@@ -3033,6 +3039,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Character not found.'**
   String get errorCharacterNotFound;
+
+  /// No description provided for @errorStaffNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Person not found.'**
+  String get errorStaffNotFound;
 
   /// No description provided for @errorUnexpected.
   ///
@@ -4714,6 +4726,18 @@ abstract class AppLocalizations {
   /// **'No suggestions yet: AniList matches whole words, so finish the word or see all results.'**
   String get noSuggestionsHint;
 
+  /// No description provided for @suggestionsPausedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions are paused for a moment, to spare AniList\'s request limit. See all results to search now.'**
+  String get suggestionsPausedHint;
+
+  /// No description provided for @addedToList.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} added to {status}.'**
+  String addedToList(String title, String status);
+
   /// No description provided for @episodeAlertsChannel.
   ///
   /// In en, this message translates to:
@@ -5440,6 +5464,18 @@ abstract class AppLocalizations {
   /// **'Tap to include, again to hide'**
   String get pickTapHint;
 
+  /// No description provided for @searchTagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tags'**
+  String get searchTagsHint;
+
+  /// No description provided for @loadingTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loadingTags;
+
   /// No description provided for @searchGenresHint.
   ///
   /// In en, this message translates to:
@@ -5877,6 +5913,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show Suri'**
   String get yearCardShowSuri;
+
+  /// No description provided for @seriesSeasons.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 season} other{{count} seasons}}'**
+  String seriesSeasons(int count);
+
+  /// No description provided for @seriesEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 episode} other{{count} episodes}}'**
+  String seriesEpisodes(int count);
+
+  /// No description provided for @seriesSeason.
+  ///
+  /// In en, this message translates to:
+  /// **'Season {number}'**
+  String seriesSeason(int number);
+
+  /// No description provided for @seriesSeasonPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Season {number}, part {part}'**
+  String seriesSeasonPart(int number, int part);
+
+  /// No description provided for @seriesFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Your top pick'**
+  String get seriesFavorite;
+
+  /// No description provided for @seriesYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String seriesYears(int from, int to);
+
+  /// No description provided for @seriesNotOnList.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on your list'**
+  String get seriesNotOnList;
+
+  /// No description provided for @seriesPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get seriesPlan;
+
+  /// No description provided for @seriesExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'More of this series'**
+  String get seriesExtras;
+
+  /// No description provided for @seriesSeasonsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} seasons'**
+  String seriesSeasonsOf(int count, int total);
+
+  /// No description provided for @seriesTitlesOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total} titles'**
+  String seriesTitlesOf(int count, int total);
+
+  /// No description provided for @reviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Reviews'**
+  String get reviews;
+
+  /// No description provided for @reviewLikes.
+  ///
+  /// In en, this message translates to:
+  /// **'{likes} of {total} liked it'**
+  String reviewLikes(int likes, int total);
+
+  /// No description provided for @reviewSpoiler.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiler, tap to show'**
+  String get reviewSpoiler;
+
+  /// No description provided for @reviewImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open image'**
+  String get reviewImage;
+
+  /// No description provided for @reviewVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open video'**
+  String get reviewVideo;
+
+  /// No description provided for @reviewSortMostLiked.
+  ///
+  /// In en, this message translates to:
+  /// **'Most liked'**
+  String get reviewSortMostLiked;
+
+  /// No description provided for @reviewSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get reviewSortNewest;
+
+  /// No description provided for @reviewQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you like this review?'**
+  String get reviewQuestion;
+
+  /// No description provided for @reviewLike.
+  ///
+  /// In en, this message translates to:
+  /// **'I liked it'**
+  String get reviewLike;
+
+  /// No description provided for @reviewDislike.
+  ///
+  /// In en, this message translates to:
+  /// **'I didn\'t like it'**
+  String get reviewDislike;
+
+  /// No description provided for @signInToVote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your AniList account to vote on reviews.'**
+  String get signInToVote;
+
+  /// No description provided for @reviewsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the reviews'**
+  String get reviewsLoadError;
+
+  /// No description provided for @reviewLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the review'**
+  String get reviewLoadError;
+
+  /// No description provided for @reviewsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No reviews yet'**
+  String get reviewsEmptyTitle;
+
+  /// No description provided for @reviewsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has reviewed this title on AniList.'**
+  String get reviewsEmptyMessage;
+
+  /// No description provided for @discussions.
+  ///
+  /// In en, this message translates to:
+  /// **'Discussions'**
+  String get discussions;
+
+  /// No description provided for @discussion.
+  ///
+  /// In en, this message translates to:
+  /// **'Discussion'**
+  String get discussion;
+
+  /// No description provided for @threadSortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get threadSortRecent;
+
+  /// No description provided for @threadSortMostReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Most discussed'**
+  String get threadSortMostReplied;
+
+  /// No description provided for @threadLastReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Last comment {when}'**
+  String threadLastReply(String when);
+
+  /// No description provided for @threadsLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the discussions'**
+  String get threadsLoadError;
+
+  /// No description provided for @threadsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No discussions yet'**
+  String get threadsEmptyTitle;
+
+  /// No description provided for @threadsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has started a discussion about this title on AniList.'**
+  String get threadsEmptyMessage;
+
+  /// No description provided for @errorThreadNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Discussion not found.'**
+  String get errorThreadNotFound;
+
+  /// No description provided for @errorActivityNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity not found. It may have been deleted.'**
+  String get errorActivityNotFound;
+
+  /// No description provided for @activityLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the activity'**
+  String get activityLoadError;
+
+  /// No description provided for @threadLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the discussion'**
+  String get threadLoadError;
+
+  /// No description provided for @seeAllComments.
+  ///
+  /// In en, this message translates to:
+  /// **'See all comments'**
+  String get seeAllComments;
+
+  /// No description provided for @like.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get like;
+
+  /// No description provided for @openInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get openInBrowser;
+
+  /// No description provided for @signInToLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your AniList account to like posts.'**
+  String get signInToLike;
+
+  /// No description provided for @comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get comments;
+
+  /// No description provided for @mediaTabCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community'**
+  String get mediaTabCommunity;
+
+  /// No description provided for @mediaGenresAndTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Genres and tags'**
+  String get mediaGenresAndTags;
+
+  /// No description provided for @mediaTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get mediaTags;
+
+  /// No description provided for @mediaTagSpoilersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoilers'**
+  String get mediaTagSpoilersTitle;
+
+  /// No description provided for @mediaTagSpoilers.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Show 1 spoiler} other{Show {count} spoilers}}'**
+  String mediaTagSpoilers(int count);
+
+  /// No description provided for @mediaRankings.
+  ///
+  /// In en, this message translates to:
+  /// **'Ranking'**
+  String get mediaRankings;
+
+  /// No description provided for @mediaRankingPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get mediaRankingPeriod;
+
+  /// No description provided for @mediaRankingAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get mediaRankingAllTime;
+
+  /// No description provided for @mediaHighestRated.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest rated'**
+  String get mediaHighestRated;
+
+  /// No description provided for @mediaMostPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Most popular'**
+  String get mediaMostPopular;
+
+  /// No description provided for @mediaOnLists.
+  ///
+  /// In en, this message translates to:
+  /// **'On people\'s lists'**
+  String get mediaOnLists;
+
+  /// No description provided for @mediaPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{person} other{people}}'**
+  String mediaPeople(int count);
+
+  /// No description provided for @mediaPeopleHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get mediaPeopleHeader;
+
+  /// No description provided for @mediaShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get mediaShare;
+
+  /// No description provided for @mediaShareOfScores.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of the scores'**
+  String mediaShareOfScores(String percent);
+
+  /// No description provided for @mediaShareOfLists.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} of the lists'**
+  String mediaShareOfLists(String percent);
+
+  /// No description provided for @mediaStatsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No stats yet'**
+  String get mediaStatsEmptyTitle;
+
+  /// No description provided for @mediaStatsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody has this title on their list on AniList.'**
+  String get mediaStatsEmptyMessage;
+
+  /// No description provided for @mediaScoreName.
+  ///
+  /// In en, this message translates to:
+  /// **'Score {score}'**
+  String mediaScoreName(String score);
 }
 
 class _AppLocalizationsDelegate

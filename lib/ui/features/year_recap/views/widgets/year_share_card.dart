@@ -17,7 +17,7 @@ class YearShareCard extends StatelessWidget {
     required this.recap,
     required this.profile,
     required this.style,
-    this.showsSuri = true,
+    this.showsSuri = false,
     this.boundaryKey,
   });
 
@@ -25,7 +25,7 @@ class YearShareCard extends StatelessWidget {
   final UserProfile profile;
   final YearCardStyle style;
 
-  /// Whether she is on the looks that have her.
+  /// Whether Suri is on the looks that can have her.
   final bool showsSuri;
   final GlobalKey? boundaryKey;
 
@@ -44,11 +44,7 @@ class YearShareCard extends StatelessWidget {
         profile: profile,
         showsSuri: showsSuri,
       ),
-      YearCardStyle.podium => YearCardPodium(
-        recap: recap,
-        profile: profile,
-        showsSuri: showsSuri,
-      ),
+      YearCardStyle.podium => YearCardPodium(recap: recap, profile: profile),
       YearCardStyle.months => YearCardMonths(recap: recap, profile: profile),
       YearCardStyle.numbers => YearCardNumbers(recap: recap, profile: profile),
     },

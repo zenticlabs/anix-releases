@@ -52,6 +52,10 @@ abstract final class AppIcons {
   static const IconData follow = SolarIconsLinear.userPlus;
   static const IconData follow2 = SolarIconsLinear.userPlus;
   static const IconData happy = SolarIconsLinear.smileCircle;
+  static const IconData like = SolarIconsLinear.like;
+  static const IconData likeFilled = SolarIconsBold.like;
+  static const IconData dislike = SolarIconsLinear.dislike;
+  static const IconData dislikeFilled = SolarIconsBold.dislike;
   static const IconData heart = SolarIconsBold.heart;
   static const IconData heartOutline = SolarIconsLinear.heart;
   static const IconData history = SolarIconsLinear.history;

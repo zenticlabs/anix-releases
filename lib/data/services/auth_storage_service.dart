@@ -23,6 +23,7 @@ class AuthStorageService {
   static const _showAdultContentKey = 'anix_show_adult_content';
   static const _scoreFormatKey = 'anix_score_format';
   static const _suggestionSwipeLearnedKey = 'anix_suggestion_swipe_learned';
+  static const _openedSeriesKey = 'anix_opened_series';
   static const _watchingSeenKey = 'anix_watching_seen';
   static const _watchingRotationKey = 'anix_watching_rotation';
   static const _termsAcceptedKey = 'anix_terms_accepted';
@@ -221,6 +222,13 @@ class AuthStorageService {
     await (await _prefs).setBool(_showAdultContentKey, value);
   }
 
+  Future<List<String>> getOpenedSeries() async =>
+      (await _prefs).getStringList(_openedSeriesKey) ?? const [];
+
+  Future<void> saveOpenedSeries(List<String> ids) async {
+    await (await _prefs).setStringList(_openedSeriesKey, ids);
+  }
+
   Future<bool> getSuggestionSwipeLearned() async {
     final prefs = await _prefs;
     return prefs.getBool(_suggestionSwipeLearnedKey) ?? false;
@@ -239,9 +247,10 @@ class AuthStorageService {
     await (await _prefs).setString('share_card_style_$kind', style);
   }
 
-  /// Whether Suri is on the shared pictures that can go without her.
+  /// Whether Suri is on the shared pictures that can have her: only if
+  /// the user asks.
   Future<bool> getShareCardSuri() async =>
-      (await _prefs).getBool(_shareCardSuriKey) ?? true;
+      (await _prefs).getBool(_shareCardSuriKey) ?? false;
 
   Future<void> saveShareCardSuri(bool isShown) async {
     await (await _prefs).setBool(_shareCardSuriKey, isShown);

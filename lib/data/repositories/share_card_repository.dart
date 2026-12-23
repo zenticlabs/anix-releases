@@ -19,7 +19,7 @@ class ShareCardRepository {
   Future<void> saveStyle(ShareCardKind kind, String style) =>
       _storage.saveShareCardStyle(kind.name, style);
 
-  /// Whether the user wants Suri on the pictures that can go without her.
+  /// Whether the user wants Suri on the pictures that can have her.
   Future<bool> loadShowsSuri() => _storage.getShareCardSuri();
 
   Future<void> saveShowsSuri(bool isShown) =>

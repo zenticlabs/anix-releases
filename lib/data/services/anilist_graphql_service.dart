@@ -66,6 +66,9 @@ class AniListGraphqlService {
   /// `accessToken` is given, so repositories never handle tokens themselves.
   set sessionToken(String? token) => _sessionToken = token?.trim() ?? '';
 
+  /// Tells one account's session from another's.
+  int get session => _sessionToken.hashCode;
+
   bool get hasSessionToken => _sessionToken.isNotEmpty;
 
   /// Drops cached reads after a mutation. Catalogue data (`publicData`

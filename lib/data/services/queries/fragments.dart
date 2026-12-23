@@ -150,7 +150,7 @@ abstract final class AniListFragments {
     }
     ... on TextActivity {
       id
-      text(asHtml: false)
+      text(asHtml: true)
       createdAt
       likeCount
       isLiked
@@ -170,7 +170,7 @@ abstract final class AniListFragments {
   static const String activityReplyFields = '''
     id
     activityId
-    text(asHtml: false)
+    text(asHtml: true)
     createdAt
     likeCount
     isLiked

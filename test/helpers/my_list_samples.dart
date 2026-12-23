@@ -11,13 +11,16 @@ import 'sample_entries.dart';
 
 /// A signed-in My List with three anime: two watched (one with Horror),
 /// one rewatched in the user's own list "Classics". Run it in `runAsync`.
-Future<MyListViewModel> myListWithThreeEntries() async {
+Future<MyListViewModel> myListWithThreeEntries({
+  Map<int, Set<String>>? tags = const {},
+}) async {
   final authVm = AuthViewModel(
     authRepository: FakeAuthRepository(),
     enableDeepLinks: false,
   );
   await authVm.signInWithToken(token: 'tok');
   final repo = FakeMediaRepository()
+    ..listTags = tags
     ..userListBuilder = (_, type) => type == MediaType.anime
         ? [
             sampleEntry(id: 1, genres: const ['Action', 'Horror']),

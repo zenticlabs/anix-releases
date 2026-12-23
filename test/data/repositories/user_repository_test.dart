@@ -7,6 +7,8 @@ import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/queries/notification_queries.dart';
 import 'package:anix/data/services/queries/user_queries.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
+import 'package:anix/domain/models/feed_models.dart';
+import 'package:anix/domain/models/social_change.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -161,7 +163,7 @@ void main() {
 
       final page = await repo.getActivityReplies(10);
       expect(page.items.length, 1);
-      expect(page.items.first.cleanText, 'Ótimo episódio!');
+      expect(page.items.first.text, '<b>Ótimo</b> episódio!');
       expect(page.items.first.user.name, 'asteristicco');
 
       final created = await repo.postActivityReply(10, text: 'Concordo demais');
@@ -266,7 +268,7 @@ void main() {
       final item = await repo.getActivityById(88);
       expect(item, isNotNull);
       expect(item!.id, 88);
-      expect(item.cleanText, 'Texto completo da atividade');
+      expect(item.text, 'Texto completo da atividade');
       expect(item.isSubscribed, isTrue);
 
       gql.close();
@@ -364,6 +366,63 @@ void main() {
     expect(documents, [
       UserQueries.userFullProfileQuery,
       UserQueries.userSocialOverviewQuery,
+    ]);
+  });
+
+  test('setFavouriteCharacter toggles only what differs, then tells', () async {
+    var isFavourite = true;
+    final toggled = <Object?>[];
+    var detailReads = 0;
+    final graphql = AniListGraphqlService(
+      client: MockClient((req) async {
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        final document = body['query'] as String;
+        if (document.contains('ToggleFavourite')) {
+          isFavourite = !isFavourite;
+          toggled.add(body['variables']);
+          return http.Response('{"data":{"ToggleFavourite":{}}}', 200);
+        }
+        if (document.contains('description')) detailReads++;
+        return http.Response(
+          jsonEncode({
+            'data': {
+              for (final kind in ['Character', 'Staff'])
+                kind: {'id': 40, 'isFavourite': isFavourite},
+            },
+          }),
+          200,
+        );
+      }),
+    );
+    addTearDown(graphql.close);
+    final repo = UserRepository(
+      graphqlService: graphql,
+      mediaRepository: MediaRepository(graphqlService: graphql),
+    );
+    final told = <bool>[];
+    final changes = repo.changes.listen((change) {
+      if (change is CharacterFavouriteChanged) told.add(change.isFavourite);
+    });
+    addTearDown(changes.cancel);
+    const luffy = UserCharacterFavourite(id: 40, name: 'Luffy');
+
+    expect((await repo.getCharacterDetail(40)).isFavourite, isTrue);
+    await repo.setFavouriteCharacter(luffy, favourite: true);
+    expect(toggled, isEmpty);
+    await repo.setFavouriteCharacter(luffy, favourite: false);
+    expect(toggled, [
+      {'characterId': 40},
+    ]);
+    expect((await repo.getCharacterDetail(40)).isFavourite, isFalse);
+    expect(detailReads, 2);
+    await pumpEventQueue();
+    expect(told, [true, false]);
+
+    toggled.clear();
+    const oda = UserStaffFavourite(id: 96881, name: 'Oda');
+    await repo.setFavouriteStaff(oda, favourite: true);
+    expect(toggled, [
+      {'staffId': 96881},
     ]);
   });
 }

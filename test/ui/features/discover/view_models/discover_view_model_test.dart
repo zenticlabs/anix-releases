@@ -241,6 +241,11 @@ void main() {
       expect(vm.suggestions, isEmpty);
       expect(vm.suggestionsError, isNull);
       expect(vm.isLoadingSuggestions, isFalse);
+      expect(vm.suggestionsPaused, isTrue);
+
+      mediaRepo.throwRateLimit = false;
+      await vm.fetchSuggestions('frieren 2');
+      expect(vm.suggestionsPaused, isFalse);
     });
 
     test('submitting runs the search and records it', () async {

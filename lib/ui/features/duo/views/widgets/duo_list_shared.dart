@@ -3,10 +3,12 @@ import 'package:anix/domain/utils/attribute_filter.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/active_filter_row.dart';
 import 'package:anix/ui/core/widgets/filter_sheet_scaffold.dart';
 import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/core/widgets/multi_pick_field.dart';
 import 'package:anix/ui/core/widgets/staggered_entrance.dart';
+import 'package:anix/ui/core/widgets/tags_field.dart';
 import 'package:anix/ui/features/duo/view_models/duo_view_model.dart';
 import 'package:flutter/material.dart';
 
@@ -29,52 +31,64 @@ NullableIndexedWidgetBuilder duoStaggered(
   };
 }
 
-/// Removable chips for the active format/genre filters.
-Widget buildDuoActiveFilterChips(
+/// The format, genre and tag filters in use.
+Widget buildDuoActiveFilters(
   BuildContext context, {
   required MediaType mediaType,
   required AttributeFilter filter,
   required ValueChanged<AttributeFilter> onChanged,
 }) {
   final l10n = context.l10n;
-  return Wrap(
-    spacing: 8,
-    runSpacing: 6,
-    children: [
+  final ColorScheme(:primary, :secondary) = Theme.of(context).colorScheme;
+  Set<String> without(Set<String> values, String value) =>
+      {...values}..remove(value);
+  ActiveFilter pill(String label, Color color, AttributeFilter next) =>
+      (label: label, color: color, onRemove: () => onChanged(next));
+  return ActiveFilterRow(
+    // The side padding of both tabs.
+    pageInset: 16,
+    onClear: () => onChanged(AttributeFilter.none),
+    filters: [
       for (final format in filter.formats)
-        InputChip(
-          label: Text(mediaFormatLabel(l10n, format, fallbackType: mediaType)),
-          onDeleted: () => onChanged(
-            filter.copyWith(formats: {...filter.formats}..remove(format)),
-          ),
+        pill(
+          mediaFormatLabel(l10n, format, fallbackType: mediaType),
+          primary,
+          filter.copyWith(formats: without(filter.formats, format)),
         ),
       for (final genre in filter.genres)
-        InputChip(
-          label: Text(genre),
-          onDeleted: () => onChanged(
-            filter.copyWith(genres: {...filter.genres}..remove(genre)),
+        pill(
+          genre,
+          secondary,
+          filter.copyWith(genres: without(filter.genres, genre)),
+        ),
+      for (final tag in filter.tags.included)
+        pill(tag, secondary, filter.copyWith(tags: filter.tags.without(tag))),
+      for (final genre in filter.excludedGenres)
+        pill(
+          l10n.withoutGenre(genre),
+          secondary,
+          filter.copyWith(
+            excludedGenres: without(filter.excludedGenres, genre),
           ),
         ),
-      for (final genre in filter.excludedGenres)
-        InputChip(
-          label: Text(l10n.withoutGenre(genre)),
-          onDeleted: () => onChanged(
-            filter.copyWith(
-              excludedGenres: {...filter.excludedGenres}..remove(genre),
-            ),
-          ),
+      for (final tag in filter.tags.excluded)
+        pill(
+          l10n.withoutGenre(tag),
+          secondary,
+          filter.copyWith(tags: filter.tags.without(tag)),
         ),
     ],
   );
 }
 
-/// Format/genre filters of a Duo list; calls [onApply] with the choice.
+/// Format, genre and tag filters of a Duo list; calls [onApply] with the choice.
 Future<void> showDuoAttributeFilterSheet(
   BuildContext context, {
   required String title,
   required MediaType mediaType,
   required List<String> availableFormats,
   required Map<String, int> genreCounts,
+  required Future<Map<String, int>> Function() loadTagCounts,
   required AttributeFilter initial,
   required ValueChanged<AttributeFilter> onApply,
 }) async {
@@ -152,6 +166,15 @@ Future<void> showDuoAttributeFilterSheet(
               LabeledFieldRow(left: formatField, right: genreField)
             else
               ?formatField ?? genreField,
+            if (formatField != null || genreField != null) ...[
+              const SizedBox(height: 16),
+              TagsField(
+                load: () async => MultiPickField.byCount(await loadTagCounts()),
+                picks: draft.tags,
+                onChanged: (tags) =>
+                    setSheetState(() => draft = draft.copyWith(tags: tags)),
+              ),
+            ],
           ],
         );
       },

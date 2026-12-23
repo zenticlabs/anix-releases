@@ -1,8 +1,8 @@
 import 'package:anix/data/repositories/account_options_repository.dart';
 import 'package:anix/data/repositories/activity_methods.dart';
 import 'package:anix/data/repositories/media_repository.dart';
+import 'package:anix/data/repositories/person_methods.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
-import 'package:anix/data/services/queries/media_queries.dart';
 import 'package:anix/data/services/queries/user_queries.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/duo_comparison.dart';
@@ -13,7 +13,7 @@ import 'package:anix/domain/models/social_change.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/domain/utils/json_reading.dart';
 
-class UserRepository with ActivityMethods {
+class UserRepository with ActivityMethods, PersonMethods {
   UserRepository({
     required AniListGraphqlService graphqlService,
     required this._mediaRepository,
@@ -389,20 +389,6 @@ class UserRepository with ActivityMethods {
       field: field,
       page: page,
     );
-  }
-
-  Future<CharacterDetail> getCharacterDetail(int characterId) async {
-    final data = await _graphql.query(
-      MediaQueries.characterDetailQuery,
-      variables: {'id': characterId},
-      cacheTtl: const Duration(minutes: 10),
-      publicData: true,
-    );
-    final raw = _accountOptions.visible(data)['Character'];
-    if (raw is! Map<String, dynamic>) {
-      throw const AniListException(AniListErrorCode.characterNotFound);
-    }
-    return CharacterDetail.fromJson(raw);
   }
 
   Future<DuoComparison> loadDuoComparison({

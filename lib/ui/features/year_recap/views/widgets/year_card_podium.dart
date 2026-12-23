@@ -6,19 +6,12 @@ import 'package:anix/ui/core/widgets/share_card_parts.dart';
 import 'package:anix/ui/features/year_recap/views/widgets/year_card_shared.dart';
 import 'package:flutter/material.dart';
 
-/// The three best titles on their steps, Suri lying on the first cover.
-/// Without her the podium grows to where she was, with room for the scores.
+/// The three best titles on their steps.
 class YearCardPodium extends StatelessWidget {
-  const YearCardPodium({
-    super.key,
-    required this.recap,
-    required this.profile,
-    this.showsSuri = true,
-  });
+  const YearCardPodium({super.key, required this.recap, required this.profile});
 
   final YearRecap recap;
   final UserProfile profile;
-  final bool showsSuri;
 
   static const double _footerTop = 1610;
 
@@ -50,39 +43,10 @@ class YearCardPodium extends StatelessWidget {
           ),
         ),
         if (ranked.length > 1)
-          _Step(
-            place: 2,
-            title: ranked[1],
-            left: 40,
-            top: showsSuri ? 1296 : 1230,
-            cover: showsSuri ? 264 : 306,
-            showsScore: !showsSuri,
-          ),
+          _Step(place: 2, title: ranked[1], left: 40, top: 1230, cover: 306),
         if (ranked.length > 2)
-          _Step(
-            place: 3,
-            title: ranked[2],
-            left: 718,
-            top: showsSuri ? 1362 : 1284,
-            cover: showsSuri ? 248 : 290,
-            showsScore: !showsSuri,
-          ),
-        _Step(
-          place: 1,
-          title: ranked[0],
-          left: 362,
-          top: showsSuri ? 1236 : 1150,
-          cover: showsSuri ? 296 : 344,
-          showsScore: !showsSuri,
-        ),
-        // On the first cover's top, over its outline.
-        if (showsSuri)
-          Positioned(
-            left: 345,
-            top: 1236 - 296 * ShareCardCover.heightRatio - 252,
-            width: 390,
-            child: Image(image: shareCardAsset('suri_lying')),
-          ),
+          _Step(place: 3, title: ranked[2], left: 718, top: 1284, cover: 290),
+        _Step(place: 1, title: ranked[0], left: 362, top: 1150, cover: 344),
         Positioned(
           left: 0,
           right: 0,
@@ -110,7 +74,6 @@ class _Step extends StatelessWidget {
     required this.left,
     required this.top,
     required this.cover,
-    required this.showsScore,
   });
 
   final int place;
@@ -120,7 +83,6 @@ class _Step extends StatelessWidget {
   /// Where the step starts; the cover stands on it.
   final double top;
   final double cover;
-  final bool showsScore;
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +120,7 @@ class _Step extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: shareCardTitle(isFirst ? 40 : 33),
                   ),
-                  if (showsScore && title.score > 0) ...[
+                  if (title.score > 0) ...[
                     const SizedBox(height: 12),
                     ShareCardLine(
                       context.l10n.yearCardScore(shareCardScore(title.score)),

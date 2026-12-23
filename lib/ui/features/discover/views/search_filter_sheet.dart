@@ -5,6 +5,7 @@ import 'package:anix/ui/core/widgets/choice_field.dart';
 import 'package:anix/ui/core/widgets/filter_sheet_scaffold.dart';
 import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/core/widgets/multi_pick_field.dart';
+import 'package:anix/ui/core/widgets/tags_field.dart';
 import 'package:anix/ui/core/widgets/year_range_field.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:flutter/material.dart';
@@ -13,11 +14,15 @@ class SearchFilterSheet extends StatefulWidget {
   const SearchFilterSheet({
     super.key,
     required this.initialFilter,
+    required this.loadTags,
     required this.onApply,
     this.resetFilter,
   });
 
   final DiscoverFilter initialFilter;
+
+  /// The names of the tags to pick from.
+  final Future<List<String>> Function() loadTags;
 
   /// What "Clear" goes back to (the search text is kept); by default no
   /// filters and the trending order.
@@ -92,6 +97,48 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
       ),
     );
 
+    final formatField = MultiPickField(
+      label: l10n.format,
+      options: [
+        for (final fmt in formats)
+          (
+            value: fmt,
+            label: mediaFormatLabel(l10n, fmt, fallbackType: _draft.type),
+            count: null,
+          ),
+      ],
+      picks: (included: _draft.formats.toSet(), excluded: const {}),
+      onChanged: (picks) => setState(
+        () => _draft = _draft.copyWith(formats: picks.included.toList()),
+      ),
+    );
+    final genresField = MultiPickField(
+      label: l10n.genres,
+      options: [
+        for (final genre in _genres) (value: genre, label: genre, count: null),
+      ],
+      picks: (
+        included: _draft.genres.toSet(),
+        excluded: _draft.excludedGenres.toSet(),
+      ),
+      allowExclude: true,
+      searchHint: l10n.searchGenresHint,
+      onChanged: (picks) => setState(
+        () => _draft = _draft.copyWith(
+          genres: picks.included.toList(),
+          excludedGenres: picks.excluded.toList(),
+        ),
+      ),
+    );
+    final tagsField = TagsField(
+      load: () async => [
+        for (final tag in await widget.loadTags())
+          (value: tag, label: tag, count: null),
+      ],
+      picks: _draft.tags,
+      onChanged: (tags) => setState(() => _draft = _draft.copyWith(tags: tags)),
+    );
+
     return FilterSheetScaffold(
       title: l10n.filters,
       onClear: _draft.hasActiveFilters || _draft.sort != 'TRENDING_DESC'
@@ -149,47 +196,16 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
             ),
             right: yearField,
           ),
+          const SizedBox(height: 16),
+          LabeledFieldRow(left: formatField, right: genresField),
+          const SizedBox(height: 16),
+          tagsField,
         ] else ...[
           const SizedBox(height: 16),
-          LabeledFieldRow(left: yearField),
+          LabeledFieldRow(left: yearField, right: formatField),
+          const SizedBox(height: 16),
+          LabeledFieldRow(left: genresField, right: tagsField),
         ],
-        const SizedBox(height: 16),
-        LabeledFieldRow(
-          left: MultiPickField(
-            label: l10n.format,
-            options: [
-              for (final fmt in formats)
-                (
-                  value: fmt,
-                  label: mediaFormatLabel(l10n, fmt, fallbackType: _draft.type),
-                  count: null,
-                ),
-            ],
-            picks: (included: _draft.formats.toSet(), excluded: const {}),
-            onChanged: (picks) => setState(
-              () => _draft = _draft.copyWith(formats: picks.included.toList()),
-            ),
-          ),
-          right: MultiPickField(
-            label: l10n.genres,
-            options: [
-              for (final genre in _genres)
-                (value: genre, label: genre, count: null),
-            ],
-            picks: (
-              included: _draft.genres.toSet(),
-              excluded: _draft.excludedGenres.toSet(),
-            ),
-            allowExclude: true,
-            searchHint: l10n.searchGenresHint,
-            onChanged: (picks) => setState(
-              () => _draft = _draft.copyWith(
-                genres: picks.included.toList(),
-                excludedGenres: picks.excluded.toList(),
-              ),
-            ),
-          ),
-        ),
       ],
     );
   }

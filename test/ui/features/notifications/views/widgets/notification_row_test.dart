@@ -41,6 +41,8 @@ void main() {
     await tester.tap(headline);
     await tester.pumpAndSettle();
     expect(tapped, isNull);
+    await tester.ensureVisible(find.text('Episode 4'));
+    await tester.pump();
     await tester.tap(find.text('Episode 4'));
     expect(tapped?.episode, 4);
     expect(tester.takeException(), isNull);

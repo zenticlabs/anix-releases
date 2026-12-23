@@ -304,7 +304,7 @@ class FeedDeckHeader extends StatelessWidget {
     final oldest = group.oldest.createdDate;
     final from = now.difference(latest);
     final to = now.difference(oldest);
-    if (from.inDays >= 1 && from.inDays != to.inDays) {
+    if (from.inDays >= 1 && to.inDays < 30 && from.inDays != to.inDays) {
       return l10n.timeAgoDaysRange(from.inDays, to.inDays);
     }
     if (from.inHours >= 1 && to.inHours < 24 && from.inHours != to.inHours) {

@@ -31,6 +31,9 @@ android {
     defaultConfig {
         // Permanent once installed by others: never change it.
         applicationId = "app.anix.anilist"
+        // Lets a local build live beside the store's app on the same phone.
+        // Published builds never set it.
+        (findProperty("anixIdSuffix") as String?)?.let { applicationIdSuffix = it }
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

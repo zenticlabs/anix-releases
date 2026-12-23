@@ -7,6 +7,7 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/domain/utils/attribute_filter.dart';
+import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/duo/view_models/duo_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,6 +43,7 @@ void main() {
 
       final vm = DuoViewModel(
         userRepository: userRepo,
+        mediaRepository: mediaRepo,
         authViewModel: authVm,
         targetUsername: 'FriendUser',
       );
@@ -181,6 +183,7 @@ void main() {
 
       final vm = DuoViewModel(
         userRepository: userRepo,
+        mediaRepository: mediaRepo,
         authViewModel: authVm,
         targetUsername: 'Friend',
       );
@@ -276,6 +279,7 @@ void main() {
 
       final vm = DuoViewModel(
         userRepository: userRepo,
+        mediaRepository: mediaRepo,
         authViewModel: authVm,
         targetUsername: 'Friend',
       );
@@ -294,6 +298,17 @@ void main() {
       expect(vm.filteredShared.map((s) => s.media.id), isNot(contains(2)));
       vm.setSharedAttributes(AttributeFilter.none);
       expect(vm.filteredShared.length, 2);
+
+      mediaRepo.listTags = {
+        1: {'Super Power'},
+        2: {'Bullying'},
+        9: {'Not shared'},
+      };
+      expect(await vm.loadSharedTagCounts(), {'Super Power': 1, 'Bullying': 1});
+      vm.setSharedAttributes(
+        const AttributeFilter(tags: TagFilter(excluded: {'Bullying'})),
+      );
+      expect(vm.filteredShared.map((s) => s.media.id), [1]);
     },
   );
 
@@ -315,6 +330,7 @@ void main() {
 
       final vm = DuoViewModel(
         userRepository: userRepo,
+        mediaRepository: mediaRepo,
         authViewModel: authVm,
         targetUsername: 'FriendA',
       );

@@ -2,8 +2,8 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/favourite_button.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
-import 'package:anix/ui/features/media_detail/views/widgets/media_favourite_button.dart';
 import 'package:flutter/material.dart';
 
 /// The title's banner behind the favourite and "open on AniList" buttons.
@@ -17,6 +17,11 @@ class MediaDetailAppBar extends StatelessWidget {
     required this.onOpenUrl,
   });
 
+  static const double _expandedHeight = 235;
+
+  /// How much of it scrolls away before only the buttons' row is left.
+  static const double collapsibleHeight = _expandedHeight - kToolbarHeight;
+
   final Media media;
   final Color accent;
   final bool? isFavourite;
@@ -26,14 +31,11 @@ class MediaDetailAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverAppBar(
-      expandedHeight: 235,
+      expandedHeight: _expandedHeight,
       pinned: true,
       backgroundColor: AppTheme.amoledBlack,
       actions: [
-        MediaFavouriteButton(
-          isFavourite: isFavourite,
-          onPressed: onToggleFavourite,
-        ),
+        FavouriteButton(isFavourite: isFavourite, onPressed: onToggleFavourite),
         if (media.siteUrl != null && media.siteUrl!.isNotEmpty)
           IconButton(
             onPressed: () => onOpenUrl(media.siteUrl!),
@@ -71,11 +73,13 @@ class MediaDetailAppBar extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.black.withValues(alpha: 0.25),
+                    // Dark behind the buttons: a bright banner hid them.
+                    Colors.black.withValues(alpha: 0.6),
+                    Colors.black.withValues(alpha: 0.5),
                     accent.withValues(alpha: 0.22),
                     AppTheme.amoledBlack,
                   ],
-                  stops: const [0.0, 0.55, 1.0],
+                  stops: const [0.0, 0.26, 0.6, 1.0],
                 ),
               ),
             ),

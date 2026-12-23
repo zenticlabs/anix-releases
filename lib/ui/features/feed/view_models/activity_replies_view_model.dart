@@ -83,9 +83,12 @@ class ActivityRepliesViewModel extends ChangeNotifier with SafeChangeNotifier {
       _currentPage = page.currentPage;
       _isLoading = false;
       notifyListeners();
-      final syncedCount = page.hasNextPage ? page.total : page.items.length;
-      if (syncedCount != _activity.replyCount) {
-        _setReplyCount(syncedCount);
+      // AniList's own total of the pages is made up (always 5000).
+      final count = page.items.length;
+      if (page.hasNextPage
+          ? count > _activity.replyCount
+          : count != _activity.replyCount) {
+        _setReplyCount(count);
       }
     } catch (e) {
       if (silent) return;

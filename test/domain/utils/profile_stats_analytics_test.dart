@@ -232,4 +232,62 @@ void main() {
       expect(resolvedFullFallback.releaseYears.first.releaseYear, 2021);
     },
   );
+
+  group('statistics AniList has not worked out again yet', () {
+    List<MediaListEntry> list(int completed) => [
+      for (var i = 1; i <= completed; i++)
+        MediaListEntry(
+          id: i,
+          mediaId: i,
+          status: MediaListStatus.completed,
+          score: 8,
+          progress: 12,
+          media: Media.fromJson({
+            'id': i,
+            'type': 'ANIME',
+            'format': 'TV',
+            'duration': 20,
+            'genres': ['Drama'],
+          }),
+        ),
+      MediaListEntry(
+        id: 900,
+        mediaId: 900,
+        status: MediaListStatus.planning,
+        score: 0,
+        progress: 0,
+        media: Media.fromJson({'id': 900, 'type': 'ANIME'}),
+      ),
+    ];
+    MediaStatsSummary resolve(MediaStatsSummary api, int completed) =>
+        ProfileStatsAnalytics.resolveStats(
+          apiStats: api,
+          entries: list(completed),
+          scoreFormat: 'POINT_10',
+          mediaType: MediaType.anime,
+        );
+
+    test('after an import, the list itself is counted', () {
+      const old = MediaStatsSummary(
+        count: 2,
+        episodesWatched: 2,
+        minutesWatched: 52,
+        genres: [GenreStat(genre: 'Action', count: 2)],
+      );
+      final stats = resolve(old, 30);
+      expect(stats.count, 30);
+      expect(stats.episodesWatched, 360);
+      expect(stats.minutesWatched, 7200);
+      expect(stats.meanScore, 80);
+      expect(stats.genres.single.genre, 'Drama');
+      expect(stats.statuses.map((s) => s.status), ['COMPLETED', 'PLANNING']);
+    });
+
+    test('a title or two more leave the numbers to AniList', () {
+      const api = MediaStatsSummary(count: 29, episodesWatched: 400);
+      final stats = resolve(api, 30);
+      expect(stats.count, 29);
+      expect(stats.episodesWatched, 400);
+    });
+  });
 }

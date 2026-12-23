@@ -46,6 +46,9 @@ enum AniListErrorCode {
   deleteReplyFailed,
   likeReplyFailed,
   characterNotFound,
+  staffNotFound,
+  threadNotFound,
+  activityNotFound,
 }
 
 class AniListException implements Exception {

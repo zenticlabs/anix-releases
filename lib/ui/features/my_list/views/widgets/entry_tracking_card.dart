@@ -93,7 +93,8 @@ class EntryTrackingCard extends StatelessWidget {
                           child: InkWell(onTap: onCoverTap ?? onTap),
                         ),
                       ),
-                      if (showListStatusBadge)
+                      // The foot of a finished title already says it.
+                      if (showListStatusBadge && finishedText == null)
                         Positioned(
                           top: 6,
                           left: 6,
@@ -261,7 +262,7 @@ class EntryTrackingCard extends StatelessWidget {
                               ],
                             ),
                             if (finishedText != null && onUndoPlusOne == null)
-                              _FinishedLine(text: finishedText)
+                              EntryFinishedLine(text: finishedText)
                             else if (!isSettled || onUndoPlusOne != null)
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -327,34 +328,4 @@ class EntryTrackingCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The foot of a completed card: when it was finished.
-class _FinishedLine extends StatelessWidget {
-  const _FinishedLine({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 10, bottom: 3),
-    child: Row(
-      children: [
-        const Icon(AppIcons.check, size: 15, color: AppTheme.textSecondary),
-        const SizedBox(width: 5),
-        Expanded(
-          child: Text(
-            text,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: AppTheme.textSecondary,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }

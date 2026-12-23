@@ -3,18 +3,22 @@ import 'package:anix/data/repositories/account_options_repository.dart';
 import 'package:anix/data/repositories/app_update_repository.dart';
 import 'package:anix/data/repositories/auth_repository.dart';
 import 'package:anix/data/repositories/feed_preferences_repository.dart';
+import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/data/repositories/list_preferences_repository.dart';
 import 'package:anix/data/repositories/mal_import_repository.dart';
 import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/data/repositories/notification_repository.dart';
 import 'package:anix/data/repositories/phone_notification_repository.dart';
+import 'package:anix/data/repositories/review_repository.dart';
 import 'package:anix/data/repositories/search_history_repository.dart';
 import 'package:anix/data/repositories/share_card_repository.dart';
+import 'package:anix/data/repositories/streaming_link_repository.dart';
 import 'package:anix/data/repositories/user_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/app_update_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/data/services/image_share_service.dart';
+import 'package:anix/data/services/link_redirect_service.dart';
 import 'package:anix/data/services/saved_response_store.dart';
 import 'package:anix/phone_notifications_background.dart';
 import 'package:anix/routing/app_routes.dart';
@@ -61,6 +65,9 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
   late final AuthRepository _authRepository;
   late final MediaRepository _mediaRepository;
   late final UserRepository _userRepository;
+  late final ReviewRepository _reviewRepository;
+  late final ForumRepository _forumRepository;
+  late final StreamingLinkRepository _streamingLinkRepository;
   late final AccountOptionsRepository _accountOptionsRepository;
   late final NotificationRepository _notificationRepository;
   late final MalImportRepository _malImportRepository;
@@ -104,6 +111,14 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
           mediaRepository: _mediaRepository,
           accountOptions: _accountOptionsRepository,
         );
+    _reviewRepository = ReviewRepository(graphqlService: _graphqlService);
+    _forumRepository = ForumRepository(
+      graphqlService: _graphqlService,
+      accountOptions: _accountOptionsRepository,
+    );
+    _streamingLinkRepository = StreamingLinkRepository(
+      service: LinkRedirectService(),
+    );
     _notificationRepository =
         widget.notificationRepositoryOverride ??
         NotificationRepository(
@@ -174,6 +189,7 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
     if (widget.malImportRepositoryOverride == null) {
       _malImportRepository.close();
     }
+    _streamingLinkRepository.close();
     _graphqlService.close();
     super.dispose();
   }
@@ -200,6 +216,11 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
         Provider<AuthRepository>.value(value: _authRepository),
         Provider<MediaRepository>.value(value: _mediaRepository),
         Provider<UserRepository>.value(value: _userRepository),
+        Provider<ReviewRepository>.value(value: _reviewRepository),
+        Provider<ForumRepository>.value(value: _forumRepository),
+        Provider<StreamingLinkRepository>.value(
+          value: _streamingLinkRepository,
+        ),
         Provider<AccountOptionsRepository>.value(
           value: _accountOptionsRepository,
         ),

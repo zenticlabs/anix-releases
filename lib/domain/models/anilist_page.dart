@@ -6,7 +6,6 @@ class AniListPage<T extends Object> {
     required this.items,
     required this.hasNextPage,
     required this.currentPage,
-    this.total = 0,
   });
 
   /// Reads the [field] items of a `Page` answer, leaving out the ones [parse]
@@ -24,16 +23,12 @@ class AniListPage<T extends Object> {
       items: items,
       hasNextPage: info.flag('hasNextPage'),
       currentPage: info.integer('currentPage', page),
-      total: info.integer('total', items.length),
     );
   }
 
   final List<T> items;
   final bool hasNextPage;
   final int currentPage;
-
-  /// How many items all the pages have, when the query asks for it.
-  final int total;
 
   /// [shown] followed by this page's items, without the ones already there:
   /// items move to another page when new ones arrive.

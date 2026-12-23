@@ -5,6 +5,7 @@ import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
 import 'package:anix/ui/core/widgets/solid_block.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_action.dart';
+import 'package:anix/ui/features/reviews/views/widgets/post_text.dart';
 import 'package:flutter/material.dart';
 
 class ActivityContextHeader extends StatelessWidget {
@@ -175,17 +176,10 @@ class ActivityContextHeader extends StatelessWidget {
             )
           else
             ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 120),
+              constraints: const BoxConstraints(maxHeight: 220),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.only(right: 10),
-                child: Text(
-                  activity.cleanText,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    color: AppTheme.textPrimary,
-                    height: 1.4,
-                  ),
-                ),
+                child: PostText(html: activity.text),
               ),
             ),
           if (activity.replyCount > 0) ...[

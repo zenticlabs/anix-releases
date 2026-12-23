@@ -1,4 +1,4 @@
-Última actualización: 19 de diciembre de 2026
+Última actualización: 23 de diciembre de 2026
 AniX for AniList (AniX) es una aplicación no oficial de AniList (anilist.co). No tiene servidor propio, anuncios ni rastreo publicitario, y quien la desarrolla no vende datos. Esta política explica qué usa la aplicación, adónde va y cómo borrarlo.
 ## Tu cuenta de AniList
 Inicias sesión en el sitio de AniList; AniX nunca ve tu contraseña. AniList entrega a la aplicación un token de acceso, que se guarda cifrado en el teléfono y solo se envía a AniList.
@@ -13,7 +13,7 @@ Android puede incluir datos de la aplicación en la copia de seguridad del dispo
 ## Informes de errores
 Cuando la aplicación falla, envía un informe técnico a Sentry, un servicio que lo procesa para quien desarrolla la aplicación en servidores en Alemania. Incluye el error, las versiones de la aplicación y de Android, el modelo del teléfono y un ID de instalación aleatorio. Solo sirve para corregir problemas y se borra en un máximo de 90 días.
 ## Otros servicios
-- Las imágenes vienen de los servidores de AniList y, en los tráileres, de sitios de vídeo. Como cualquier sitio, ven tu dirección IP.
+- Las imágenes vienen de los servidores de AniList y, en los tráileres, de sitios de vídeo. En la edición de GitHub, las imágenes y los vídeos de las discusiones del foro y de las publicaciones del feed vienen de los sitios que eligieron sus autores, cuando aparecen en la pantalla o reproduces el vídeo. Como cualquier sitio, todos ellos ven tu dirección IP.
 - Los enlaces que abres (AniList, tráileres, streaming) siguen las políticas de esos sitios.
 - La edición distribuida en GitHub también consulta GitHub para saber si hay una versión nueva y, si pides importar un usuario de MyAnimeList, lee su página pública en MyAnimeList y Jikan. La edición de Google Play no hace ninguna de las dos cosas.
 ## Permisos

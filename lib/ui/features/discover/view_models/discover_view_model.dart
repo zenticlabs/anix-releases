@@ -4,6 +4,7 @@ import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/data/repositories/search_history_repository.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/media.dart';
+import 'package:anix/domain/utils/one_per_series.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
 import 'package:anix/ui/features/discover/view_models/discover_filter.dart';
 import 'package:anix/ui/features/discover/view_models/discover_suggestions.dart';
@@ -289,6 +290,7 @@ class DiscoverViewModel extends ChangeNotifier
         search: filterSnapshot.search,
         genres: filterSnapshot.genres,
         excludedGenres: filterSnapshot.excludedGenres,
+        tags: filterSnapshot.tags,
         formats: filterSnapshot.formats,
         status: filterSnapshot.status,
         season: filterSnapshot.season,
@@ -392,10 +394,7 @@ class DiscoverViewModel extends ChangeNotifier
       if (requestId != _likedRequestId) return;
       _likedFailedAt = null;
       _likedAnchor = anchor;
-      _becauseYouLiked = [
-        for (final media in items)
-          if (media.id != anchor.id) media,
-      ];
+      _becauseYouLiked = onePerSeries(items, except: anchor);
       notifyListeners();
     } catch (_) {
       // A suggestion: a failed or skipped read just leaves the row out.
@@ -431,6 +430,9 @@ class DiscoverViewModel extends ChangeNotifier
       }
     }
   }
+
+  /// Every tag there is, for the filters.
+  Future<List<String>> loadTags() => _mediaRepository.getTagNames();
 }
 
 class _Showcase {

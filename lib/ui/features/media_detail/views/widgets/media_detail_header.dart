@@ -26,6 +26,7 @@ class MediaDetailHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final nativeTitle = media.title.nativeTitle;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -63,6 +64,7 @@ class MediaDetailHeader extends StatelessWidget {
                   Wrap(
                     spacing: 6,
                     runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       MediaDetailBadge(
                         label: media.formatLabel(context.l10n),
@@ -95,10 +97,12 @@ class MediaDetailHeader extends StatelessWidget {
                       color: AppTheme.textPrimary,
                     ),
                   ),
-                  if (media.title.nativeTitle != null) ...[
+                  if (nativeTitle != null &&
+                      nativeTitle.toLowerCase() !=
+                          media.title.userPreferred.toLowerCase()) ...[
                     const SizedBox(height: 4),
                     Text(
-                      media.title.nativeTitle!,
+                      nativeTitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(

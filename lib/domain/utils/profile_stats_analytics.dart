@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:anix/domain/models/duo_comparison.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
@@ -210,6 +212,10 @@ class ProfileStatsAnalytics {
   /// Combines AniList's `User.statistics` with client-side fallbacks derived
   /// from [entries] whenever AniList omits or returns empty breakdowns
   /// (common for manga `statuses`/`formats` and newly-added entries).
+  ///
+  /// AniList works its statistics out only now and then: after an import they
+  /// may miss nearly the whole list for a day or more. Then [entries] tell
+  /// more, and only what they can't (studios, lengths) stays as it was.
   static MediaStatsSummary resolveStats({
     required MediaStatsSummary apiStats,
     required List<MediaListEntry> entries,
@@ -217,6 +223,43 @@ class ProfileStatsAnalytics {
     required MediaType mediaType,
   }) {
     if (entries.isEmpty) return apiStats;
+
+    // AniList leaves planned titles out of its numbers too.
+    final started = [
+      for (final entry in entries)
+        if (entry.status != MediaListStatus.planning) entry,
+    ];
+    if (_isBehind(apiStats, started)) {
+      final own = resolveStats(
+        apiStats: const MediaStatsSummary(),
+        entries: started,
+        scoreFormat: scoreFormat,
+        mediaType: mediaType,
+      );
+      return MediaStatsSummary(
+        count: own.count,
+        meanScore: own.meanScore,
+        // AniList's also count what was seen again.
+        minutesWatched: math.max(own.minutesWatched, apiStats.minutesWatched),
+        episodesWatched: math.max(
+          own.episodesWatched,
+          apiStats.episodesWatched,
+        ),
+        chaptersRead: math.max(own.chaptersRead, apiStats.chaptersRead),
+        volumesRead: math.max(own.volumesRead, apiStats.volumesRead),
+        genres: own.genres,
+        scores: own.scores,
+        formats: own.formats,
+        statuses: _deriveStatusStats(
+          entries,
+          scoreFormat,
+          mediaType == MediaType.anime,
+        ),
+        studios: apiStats.studios,
+        lengths: apiStats.lengths,
+        releaseYears: own.releaseYears,
+      );
+    }
 
     final isAnime = mediaType == MediaType.anime;
     int entryEffortMinutes(MediaListEntry e) =>
@@ -295,6 +338,13 @@ class ProfileStatsAnalytics {
       releaseYears: releaseYears,
     );
   }
+
+  /// Whether [apiStats] miss more than a tenth of the list. A few titles added
+  /// since don't count: AniList's own breakdowns are fuller than ours.
+  static bool _isBehind(
+    MediaStatsSummary apiStats,
+    List<MediaListEntry> started,
+  ) => apiStats.count > 0 && started.length * 10 > apiStats.count * 11;
 
   static List<StatusStat> _deriveStatusStats(
     List<MediaListEntry> entries,

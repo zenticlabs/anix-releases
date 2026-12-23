@@ -95,8 +95,35 @@ class ProfileViewModel extends ProfileDataViewModel {
         current.followingCount + (isFollowing ? 1 : -1),
       ),
     ),
+    CharacterFavouriteChanged(:final character, :final isFavourite) =>
+      current.copyWith(
+        profile: current.profile.withFavouriteCharacter(
+          character.id,
+          favourite: isFavourite,
+        ),
+        favourites: current.favourites.withCharacter(
+          character,
+          favourite: isFavourite,
+        ),
+      ),
+    StaffFavouriteChanged(:final staff, :final isFavourite) => current.copyWith(
+      favourites: current.favourites.withStaff(staff, favourite: isFavourite),
+    ),
     _ => super.withChange(current, change),
   };
+
+  @override
+  void onChange(SocialChange change) {
+    if (change case CharacterFavouriteChanged(
+      :final character,
+      :final isFavourite,
+    )) {
+      _viewer = _viewer?.withFavouriteCharacter(
+        character.id,
+        favourite: isFavourite,
+      );
+    }
+  }
 
   /// Shows a favourite the viewer just added or removed on a title's screen.
   void applyFavourite(Media media, {required bool favourite}) {

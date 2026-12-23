@@ -84,6 +84,20 @@ void main() {
     expect(told, [1, 2, 1]);
   });
 
+  test('keeps the count of the activity while there are more pages', () async {
+    final authVm = await signedInAuth();
+    addTearDown(authVm.dispose);
+    final vm = ActivityRepliesViewModel(
+      userRepository: _PagedReplies(FakeMediaRepository()),
+      authViewModel: authVm,
+      initialItem: _activity.copyWith(replyCount: 62),
+    );
+    addTearDown(vm.dispose);
+    await vm.loadReplies();
+    expect(vm.hasNextPage, isTrue);
+    expect(vm.activity.replyCount, 62);
+  });
+
   test('rolls back a failed activity like and reports the error', () async {
     final authVm = await signedInAuth();
     addTearDown(authVm.dispose);
@@ -165,4 +179,17 @@ class _SubscriptionRepository extends FakeUserRepository {
     if (fails) throw const AniListException(AniListErrorCode.subscribeFailed);
     return subscribe;
   }
+}
+
+class _PagedReplies extends FakeUserRepository {
+  _PagedReplies(super.mediaRepository);
+
+  @override
+  Future<ActivityRepliesPage> getActivityReplies(
+    int activityId, {
+    int page = 1,
+    int perPage = 25,
+    bool forceRefresh = false,
+  }) async =>
+      const ActivityRepliesPage(items: [], hasNextPage: true, currentPage: 1);
 }

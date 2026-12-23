@@ -1,5 +1,6 @@
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/year_range.dart';
+import 'package:anix/domain/utils/tag_filter.dart';
 
 /// What Explore searches for; the defaults show its showcase instead.
 class DiscoverFilter {
@@ -8,6 +9,7 @@ class DiscoverFilter {
     this.search = '',
     this.genres = const [],
     this.excludedGenres = const [],
+    this.tags = TagFilter.none,
     this.formats = const [],
     this.status,
     this.season,
@@ -19,6 +21,7 @@ class DiscoverFilter {
   final String search;
   final List<String> genres;
   final List<String> excludedGenres;
+  final TagFilter tags;
   final List<String> formats;
   final String? status;
   final MediaSeason? season;
@@ -31,6 +34,7 @@ class DiscoverFilter {
       search.trim().isNotEmpty ||
       genres.isNotEmpty ||
       excludedGenres.isNotEmpty ||
+      tags.isActive ||
       formats.isNotEmpty ||
       status != null ||
       season != null ||
@@ -41,6 +45,7 @@ class DiscoverFilter {
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
+    TagFilter? tags,
     List<String>? formats,
     String? status,
     bool clearStatus = false,
@@ -55,6 +60,7 @@ class DiscoverFilter {
       search: search ?? this.search,
       genres: genres ?? this.genres,
       excludedGenres: excludedGenres ?? this.excludedGenres,
+      tags: tags ?? this.tags,
       formats: formats ?? this.formats,
       status: clearStatus ? null : (status ?? this.status),
       season: clearSeason ? null : (season ?? this.season),

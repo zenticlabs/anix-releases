@@ -4,14 +4,16 @@ import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/year_range.dart';
+import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
 import 'package:anix/ui/features/discover/view_models/discover_filter.dart';
 import 'package:flutter/foundation.dart';
 
-/// Which Explore row a "See all" opens.
-enum DiscoverBrowseKind { trending, season, topRated }
+/// What the grid is of: an Explore row ("See all"), or the titles of a genre
+/// or with a tag.
+enum DiscoverBrowseKind { trending, season, topRated, genre, tag }
 
-/// Every title of one Explore row, page by page: a search that starts with
+/// Every title of one Explore row, genre or tag, page by page: a search that starts with
 /// the row's order (and season) and can be narrowed by text and filters.
 /// A one-season search steps to the seasons before and after.
 class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
@@ -19,9 +21,10 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
     required this._mediaRepository,
     required this.kind,
     required MediaType type,
+    this.name = '',
     DateTime? now,
     List<Media> initialItems = const [],
-  }) : initialFilter = filterFor(kind, type, now ?? DateTime.now()),
+  }) : initialFilter = filterFor(kind, type, now ?? DateTime.now(), name: name),
        _items = initialItems {
     _filter = initialFilter;
   }
@@ -29,14 +32,18 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
   final MediaRepository _mediaRepository;
   final DiscoverBrowseKind kind;
 
+  /// The genre or tag, as AniList calls it.
+  final String name;
+
   /// The row's own search; "Clear" in the filters goes back to it.
   final DiscoverFilter initialFilter;
 
   static DiscoverFilter filterFor(
     DiscoverBrowseKind kind,
     MediaType type,
-    DateTime now,
-  ) => switch (kind) {
+    DateTime now, {
+    String name = '',
+  }) => switch (kind) {
     DiscoverBrowseKind.trending => DiscoverFilter(type: type),
     DiscoverBrowseKind.topRated => DiscoverFilter(
       type: type,
@@ -47,6 +54,16 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
       sort: 'POPULARITY_DESC',
       season: MediaSeason.fromMonth(now.month),
       years: YearRange.single(now.year),
+    ),
+    DiscoverBrowseKind.genre => DiscoverFilter(
+      type: type,
+      sort: 'POPULARITY_DESC',
+      genres: [name],
+    ),
+    DiscoverBrowseKind.tag => DiscoverFilter(
+      type: type,
+      sort: 'POPULARITY_DESC',
+      tags: TagFilter(included: {name}),
     ),
   };
 
@@ -63,6 +80,15 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
   DiscoverFilter get filter => _filter;
 
   MediaType get type => _filter.type;
+
+  /// The genres and tags searched for, the one the page opened with first.
+  List<String> get pickedThemes {
+    final picked = [..._filter.genres, ..._filter.tags.included];
+    return [
+      if (picked.contains(name)) name,
+      ...picked.where((theme) => theme != name),
+    ];
+  }
 
   /// One season of one year: the header steps through seasons.
   bool get isOneSeason =>
@@ -192,6 +218,7 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
         search: snapshot.search,
         genres: snapshot.genres,
         excludedGenres: snapshot.excludedGenres,
+        tags: snapshot.tags,
         formats: snapshot.formats,
         status: snapshot.status,
         season: snapshot.season,
@@ -244,6 +271,7 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
       a.search == b.search &&
       listEquals(a.genres, b.genres) &&
       listEquals(a.excludedGenres, b.excludedGenres) &&
+      a.tags == b.tags &&
       listEquals(a.formats, b.formats) &&
       a.status == b.status &&
       a.season == b.season &&
@@ -255,4 +283,7 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
     _reloadTimer?.cancel();
     super.dispose();
   }
+
+  /// Every tag there is, for the filters.
+  Future<List<String>> loadTags() => _mediaRepository.getTagNames();
 }

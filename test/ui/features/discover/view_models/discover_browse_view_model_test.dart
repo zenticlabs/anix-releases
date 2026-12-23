@@ -4,12 +4,44 @@ import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/year_range.dart';
+import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:anix/ui/features/discover/view_models/discover_browse_view_model.dart';
+import 'package:anix/ui/features/discover/view_models/discover_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/fake_media_repository.dart';
 
 void main() {
+  test('a genre or a tag is a search of its own', () {
+    DiscoverBrowseViewModel about(DiscoverBrowseKind kind, String name) =>
+        DiscoverBrowseViewModel(
+          mediaRepository: _RecordingMediaRepository(),
+          kind: kind,
+          type: MediaType.manga,
+          name: name,
+        );
+    final genre = about(DiscoverBrowseKind.genre, 'Drama');
+    expect(genre.filter.genres, ['Drama']);
+    expect(genre.hasChangedFilters, isFalse);
+    final tag = about(DiscoverBrowseKind.tag, 'Pirates');
+    expect(tag.filter.tags, const TagFilter(included: {'Pirates'}));
+    expect(tag.type, MediaType.manga);
+    expect(tag.pickedThemes, ['Pirates']);
+    tag.applyFilter(
+      const DiscoverFilter(
+        type: MediaType.manga,
+        genres: ['Drama'],
+        tags: TagFilter(included: {'Acting', 'Pirates'}, excluded: {'War'}),
+      ),
+    );
+    expect(tag.pickedThemes, ['Pirates', 'Drama', 'Acting']);
+    tag.applyFilter(const DiscoverFilter(type: MediaType.manga));
+    expect(tag.pickedThemes, isEmpty);
+    expect(tag.hasChangedFilters, isTrue);
+    genre.dispose();
+    tag.dispose();
+  });
+
   test('loads the row by its sort and pages on', () async {
     final repo = _RecordingMediaRepository();
     final vm = DiscoverBrowseViewModel(
@@ -158,6 +190,7 @@ class _RecordingMediaRepository extends FakeMediaRepository {
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
+    TagFilter tags = TagFilter.none,
     List<String>? formats,
     String? status,
     MediaSeason? season,

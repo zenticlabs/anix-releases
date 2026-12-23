@@ -1,4 +1,6 @@
 import 'package:anix/domain/models/media_link.dart';
+import 'package:anix/domain/models/media_review.dart';
+import 'package:anix/domain/models/media_standing.dart';
 import 'package:anix/domain/utils/anilist_text_cleaner.dart';
 import 'package:anix/domain/utils/json_reading.dart';
 import 'package:anix/domain/utils/person_name.dart';
@@ -197,6 +199,46 @@ class MediaRelation {
         relationType: edge.text('relationType', 'OTHER'),
         media: Media.fromJson(edge.object('node')),
       );
+
+  /// What matters most first; a type not listed comes last.
+  static const _order = [
+    'SOURCE',
+    'SEQUEL',
+    'PREQUEL',
+    'PARENT',
+    'ADAPTATION',
+    'ALTERNATIVE',
+    'SPIN_OFF',
+    'SIDE_STORY',
+    'SUMMARY',
+    'COMPILATION',
+    'CONTAINS',
+    'OTHER',
+    'CHARACTER',
+  ];
+
+  /// AniList gives them in no useful order: One Piece's manga came after 30
+  /// specials. The original work and the next parts go first and, among those
+  /// of one type, the ones that share the [title] (the manga of an anime).
+  static List<MediaRelation> sorted(
+    List<MediaRelation> relations,
+    MediaTitle title,
+  ) {
+    final name = title.userPreferred.toLowerCase();
+    int rank(MediaRelation relation) {
+      final type = _order.indexOf(relation.relationType);
+      final namesake = relation.media.title.userPreferred.toLowerCase() == name;
+      return (type < 0 ? _order.length : type) * 2 + (namesake ? 0 : 1);
+    }
+
+    // The index keeps AniList's order among equals: List.sort isn't stable.
+    final indexed = relations.indexed.toList()
+      ..sort((a, b) {
+        final byRank = rank(a.$2).compareTo(rank(b.$2));
+        return byRank != 0 ? byRank : a.$1.compareTo(b.$1);
+      });
+    return [for (final (_, relation) in indexed) relation];
+  }
 }
 
 class Media {
@@ -231,9 +273,13 @@ class Media {
     this.staff = const [],
     this.relations = const [],
     this.recommendations = const [],
+    this.reviews = const [],
+    this.hasMoreReviews = false,
     this.siteUrl,
     this.streamingLinks = const [],
     this.isFavourite,
+    this.tags = const [],
+    this.standing = const MediaStanding(),
   });
 
   final int id;
@@ -270,6 +316,10 @@ class Media {
   final List<MediaStaffMember> staff;
   final List<MediaRelation> relations;
   final List<Media> recommendations;
+
+  /// The best liked reviews; only the details have them.
+  final List<MediaReview> reviews;
+  final bool hasMoreReviews;
   final String? siteUrl;
 
   /// Where to watch or read it officially; only the details have them.
@@ -277,6 +327,12 @@ class Media {
 
   /// Whether the viewer favourited it; null when it wasn't asked.
   final bool? isFavourite;
+
+  /// Themes and tropes, the most fitting first; only the details have them.
+  final List<MediaTag> tags;
+
+  /// How it does among AniList's users; only the details have it.
+  final MediaStanding standing;
 
   int? get totalUnits => type == MediaType.anime ? episodes : chapters;
 
@@ -362,6 +418,14 @@ class Media {
           .map((node) => Media.fromJson(node.object('mediaRecommendation')))
           .where((media) => media.id > 0)
           .toList(),
+      reviews: [
+        for (final review in json.object('reviews').objects('nodes'))
+          ?MediaReview.tryParse(review),
+      ],
+      hasMoreReviews: json
+          .object('reviews')
+          .object('pageInfo')
+          .flag('hasNextPage'),
       siteUrl: json.textOrNull('siteUrl'),
       streamingLinks: MediaLink.streamingFromJson(
         json.objects('externalLinks'),
@@ -369,6 +433,8 @@ class Media {
       isFavourite: json.containsKey('isFavourite')
           ? json.flag('isFavourite')
           : null,
+      tags: MediaTag.listFromJson(json.objects('tags')),
+      standing: MediaStanding.fromJson(json),
     );
   }
 }

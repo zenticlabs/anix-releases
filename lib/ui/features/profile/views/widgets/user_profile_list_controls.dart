@@ -3,12 +3,12 @@ import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/widgets/active_filter_pill.dart';
 import 'package:anix/ui/core/widgets/menu_option_pill.dart';
 import 'package:anix/ui/core/widgets/pill_tab.dart';
 import 'package:anix/ui/core/widgets/underline_tabs.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/my_list/views/media_list_filter_sheet.dart';
+import 'package:anix/ui/features/my_list/views/widgets/list_active_filters.dart';
 import 'package:anix/ui/features/profile/view_models/user_profile_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -110,10 +110,12 @@ class UserProfileListControls extends StatelessWidget {
                         initialFormatFilter: viewModel.formatFilter,
                         initialGenreFilters: viewModel.genreFilters,
                         initialExcludedGenres: viewModel.excludedGenres,
+                        initialTags: viewModel.tagFilter,
                         initialSortOption: viewModel.sortOption,
                         initialSortAscending: viewModel.sortAscending,
                         availableFormats: viewModel.availableFormats,
                         genreCounts: viewModel.genreCounts,
+                        loadTagCounts: viewModel.loadTagCounts,
                         newEpCount: viewModel.newEpisodesCountInStatus,
                         scoreSortLabel: context.l10n.friendScore,
                         previewCount: viewModel.previewFilterCount,
@@ -123,6 +125,7 @@ class UserProfileListControls extends StatelessWidget {
                               required formatFilter,
                               required genreFilters,
                               required excludedGenres,
+                              required tags,
                               required sortOption,
                               required sortAscending,
                             }) => viewModel.applyFilters(
@@ -130,6 +133,7 @@ class UserProfileListControls extends StatelessWidget {
                               formatFilter: formatFilter,
                               genreFilters: genreFilters,
                               excludedGenres: excludedGenres,
+                              tags: tags,
                               sortOption: sortOption,
                               sortAscending: sortAscending,
                             ),
@@ -266,59 +270,10 @@ class UserProfileListControls extends StatelessWidget {
           ),
           if (viewModel.hasActiveFilters) ...[
             const SizedBox(height: 8),
-            SizedBox(
-              height: 32,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  if (viewModel.quickFilter != ListQuickFilter.all) ...[
-                    ActiveFilterPill(
-                      label: viewModel.quickFilter.label(context.l10n),
-                      color: scheme.primary,
-                      onRemove: () =>
-                          viewModel.setQuickFilter(ListQuickFilter.all),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  if (viewModel.formatFilter != null) ...[
-                    ActiveFilterPill(
-                      label: mediaFormatLabel(
-                        context.l10n,
-                        viewModel.formatFilter!,
-                        fallbackType: viewModel.listType,
-                      ),
-                      color: scheme.primary,
-                      onRemove: viewModel.clearFormatFilter,
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  for (final genre in viewModel.genreFilters) ...[
-                    ActiveFilterPill(
-                      label: genre,
-                      color: scheme.secondary,
-                      onRemove: () => viewModel.removeGenreFilter(genre),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  for (final genre in viewModel.excludedGenres) ...[
-                    ActiveFilterPill(
-                      label: context.l10n.withoutGenre(genre),
-                      color: scheme.secondary,
-                      onRemove: () => viewModel.removeExcludedGenre(genre),
-                    ),
-                    const SizedBox(width: 6),
-                  ],
-                  ActionChip(
-                    label: Text(context.l10n.clearAll),
-                    visualDensity: VisualDensity.compact,
-                    labelStyle: const TextStyle(
-                      fontSize: 11.5,
-                      color: AppTheme.textSecondary,
-                    ),
-                    onPressed: viewModel.clearFilters,
-                  ),
-                ],
-              ),
+            ListActiveFilters(
+              list: viewModel,
+              type: viewModel.listType,
+              pageInset: 16,
             ),
           ],
         ],

@@ -69,6 +69,9 @@ extension ErrorText on AppLocalizations {
       AniListErrorCode.deleteReplyFailed => errorDeleteReply,
       AniListErrorCode.likeReplyFailed => errorLikeReply,
       AniListErrorCode.characterNotFound => errorCharacterNotFound,
+      AniListErrorCode.staffNotFound => errorStaffNotFound,
+      AniListErrorCode.threadNotFound => errorThreadNotFound,
+      AniListErrorCode.activityNotFound => errorActivityNotFound,
     };
   }
 

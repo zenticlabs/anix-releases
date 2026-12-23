@@ -250,6 +250,20 @@ class MediaListQuery {
     return counts;
   }
 
+  /// How many of [entries] have each tag, by [tagsByMedia].
+  static Map<String, int> tagCounts(
+    Iterable<MediaListEntry> entries,
+    Map<int, Set<String>> tagsByMedia,
+  ) {
+    final counts = <String, int>{};
+    for (final entry in entries) {
+      for (final tag in tagsByMedia[entry.mediaId] ?? const <String>{}) {
+        counts[tag] = (counts[tag] ?? 0) + 1;
+      }
+    }
+    return counts;
+  }
+
   static bool matchesFilters(
     MediaListEntry entry, {
     required ListQuickFilter quickFilter,
@@ -311,7 +325,23 @@ class MediaListQuery {
           ),
         )
         .toList();
+    return sort(
+      base,
+      by: sortOption,
+      ascending: sortAscending,
+      sinks: sinks,
+      recommendedRank: recommendedRank,
+    );
+  }
 
+  /// [entries] in the order [by], see [filterAndSort].
+  static List<MediaListEntry> sort(
+    Iterable<MediaListEntry> entries, {
+    required ListSortOption by,
+    required bool ascending,
+    bool Function(MediaListEntry entry)? sinks,
+    Map<int, int> recommendedRank = const {},
+  }) {
     int completedKey(MediaListEntry e) {
       final d = e.completedAt;
       return d.isEmpty
@@ -320,7 +350,7 @@ class MediaListQuery {
     }
 
     // Titles the order can't place: last, whichever way it runs.
-    bool lacks(MediaListEntry e) => switch (sortOption) {
+    bool lacks(MediaListEntry e) => switch (by) {
       ListSortOption.score => e.score <= 0,
       ListSortOption.completion => e.completedAt.isEmpty,
       ListSortOption.remaining => (remaining(e) ?? 0) <= 0,
@@ -330,7 +360,7 @@ class MediaListQuery {
 
     // Highest, latest or best first; flipped when ascending.
     int compareDesc(MediaListEntry a, MediaListEntry b) {
-      switch (sortOption) {
+      switch (by) {
         case ListSortOption.updated:
           return b.updatedAt.compareTo(a.updatedAt);
         case ListSortOption.recommended:
@@ -357,9 +387,8 @@ class MediaListQuery {
 
     final sinksHere =
         sinks != null &&
-        (sortOption == ListSortOption.updated ||
-            sortOption == ListSortOption.recommended);
-    base.sort((a, b) {
+        (by == ListSortOption.updated || by == ListSortOption.recommended);
+    return entries.toList()..sort((a, b) {
       if (sinksHere) {
         final aSinks = sinks(a);
         if (aSinks != sinks(b)) return aSinks ? 1 : -1;
@@ -374,16 +403,15 @@ class MediaListQuery {
       if (aLacks != lacks(b)) return aLacks ? 1 : -1;
       if (!aLacks) {
         final raw = compareDesc(a, b);
-        if (raw != 0) return sortAscending ? -raw : raw;
+        if (raw != 0) return ascending ? -raw : raw;
         // Equal scores: the one finished last first.
-        if (sortOption == ListSortOption.score) {
+        if (by == ListSortOption.score) {
           final byEnd = completedKey(b).compareTo(completedKey(a));
           if (byEnd != 0) return byEnd;
         }
       }
       return b.updatedAt.compareTo(a.updatedAt);
     });
-    return base;
   }
 
   static String formatScoreValue(double score, {String? scoreFormat}) {

@@ -8,6 +8,7 @@ import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/data/services/queries/activity_queries.dart';
 import 'package:anix/data/services/queries/media_queries.dart';
 import 'package:anix/data/services/queries/notification_queries.dart';
+import 'package:anix/data/services/queries/person_queries.dart';
 import 'package:anix/data/services/queries/user_queries.dart';
 import 'package:anix/domain/models/account_options.dart';
 import 'package:anix/domain/models/media.dart';
@@ -123,10 +124,14 @@ class _MixedGraphql extends AniListGraphqlService {
         },
         'Page': {'media': <Object>[]},
       },
-      MediaQueries.characterDetailQuery => {
+      PersonQueries.characterDetailQuery => {
         'Character': {
           'id': 5,
-          'media': {'nodes': nodes},
+          'media': {
+            'edges': [
+              for (final node in nodes) {'node': node},
+            ],
+          },
         },
       },
       UserQueries.followingCurrentMediaQuery => {

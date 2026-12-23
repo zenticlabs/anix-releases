@@ -1,5 +1,6 @@
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/utils/media_list_query.dart';
+import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:flutter/foundation.dart';
 
 export 'package:anix/domain/utils/media_list_query.dart';
@@ -33,6 +34,30 @@ mixin ListFiltering on ChangeNotifier {
 
   /// Genres a title must not have.
   Set<String> get excludedGenres => _excludedGenres;
+
+  TagFilter _tagFilter = TagFilter.none;
+  TagFilter get tagFilter => _tagFilter;
+
+  /// The tags of the titles by media id, once [loadTagCounts] asked for them.
+  Map<int, Set<String>> _tagsByMedia = const {};
+
+  /// Reads the tags of the titles in the list on screen.
+  @protected
+  Future<Map<int, Set<String>>> readListTags();
+
+  /// Tags of the list being shown, with how many of its titles have each.
+  /// They aren't part of the list: AniList is asked when the filters open.
+  Future<Map<String, int>> loadTagCounts() async {
+    _tagsByMedia = {..._tagsByMedia, ...await readListTags()};
+    return MediaListQuery.tagCounts(statusEntries, _tagsByMedia);
+  }
+
+  List<MediaListEntry> _withTags(TagFilter filter) => filter.isActive
+      ? [
+          for (final entry in statusEntries)
+            if (filter.matches(_tagsByMedia[entry.mediaId] ?? const {})) entry,
+        ]
+      : statusEntries;
 
   String _filterQuery = '';
   String get filterQuery => _filterQuery;
@@ -81,7 +106,7 @@ mixin ListFiltering on ChangeNotifier {
 
   List<MediaListEntry> get filteredEntries =>
       _filteredEntries ??= MediaListQuery.filterAndSort(
-        statusEntries,
+        _withTags(_tagFilter),
         quickFilter: _quickFilter,
         formatFilter: _formatFilter,
         genreFilters: _genreFilters,
@@ -99,7 +124,8 @@ mixin ListFiltering on ChangeNotifier {
       _quickFilter != ListQuickFilter.all ||
       _formatFilter != null ||
       _genreFilters.isNotEmpty ||
-      _excludedGenres.isNotEmpty;
+      _excludedGenres.isNotEmpty ||
+      _tagFilter.isActive;
 
   List<String> get availableFormats =>
       _availableFormats ??= MediaListQuery.availableFormats(allEntries);
@@ -119,7 +145,8 @@ mixin ListFiltering on ChangeNotifier {
     required String? formatFilter,
     required Set<String> genreFilters,
     Set<String> excludedGenres = const {},
-  }) => statusEntries
+    TagFilter tags = TagFilter.none,
+  }) => _withTags(tags)
       .where(
         (entry) => MediaListQuery.matchesFilters(
           entry,
@@ -166,6 +193,7 @@ mixin ListFiltering on ChangeNotifier {
     String? formatFilter,
     Set<String> genreFilters = const {},
     Set<String> excludedGenres = const {},
+    TagFilter tags = TagFilter.none,
     ListSortOption? sortOption,
     bool? sortAscending,
   }) {
@@ -173,6 +201,7 @@ mixin ListFiltering on ChangeNotifier {
     _formatFilter = formatFilter;
     _genreFilters = Set.unmodifiable(genreFilters);
     _excludedGenres = Set.unmodifiable(excludedGenres);
+    _tagFilter = tags;
     _sortOption = sortOption ?? _sortOption;
     _sortAscending = sortAscending ?? _sortAscending;
     notifyListeners();
@@ -196,6 +225,11 @@ mixin ListFiltering on ChangeNotifier {
     notifyListeners();
   }
 
+  void removeTag(String tag) {
+    _tagFilter = _tagFilter.without(tag);
+    notifyListeners();
+  }
+
   void clearFilters() {
     resetFilters();
     notifyListeners();
@@ -207,6 +241,7 @@ mixin ListFiltering on ChangeNotifier {
     _formatFilter = null;
     _genreFilters = const {};
     _excludedGenres = const {};
+    _tagFilter = TagFilter.none;
   }
 
   void setFilterQuery(String query) {

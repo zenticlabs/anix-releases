@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:anix/data/repositories/account_options_repository.dart';
+import 'package:anix/data/repositories/favourite_edits.dart';
+import 'package:anix/data/repositories/media_list_parsing.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/queries/media_queries.dart';
 import 'package:anix/data/services/saved_list_edits.dart';
@@ -10,8 +12,10 @@ import 'package:anix/domain/models/fuzzy_date.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/search_suggestions.dart';
+import 'package:anix/domain/models/series_group.dart';
 import 'package:anix/domain/models/year_range.dart';
 import 'package:anix/domain/utils/json_reading.dart';
+import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:flutter/foundation.dart';
 
 typedef MediaPageResult = AniListPage<Media>;
@@ -24,6 +28,7 @@ class MediaRepository {
 
   final AniListGraphqlService _graphql;
   final AccountOptionsRepository? _accountOptions;
+  late final FavouriteEdits _favouriteEdits = FavouriteEdits(_graphql);
 
   final _savedEntries = StreamController<MediaListEntry>.broadcast();
 
@@ -46,7 +51,7 @@ class MediaRepository {
       cacheTtl: const Duration(minutes: 2),
       forceRefresh: forceRefresh,
     );
-    return _parseUserList(_accountOptions.tracked(data));
+    return parseUserList(_accountOptions.tracked(data));
   }
 
   /// [getUserList] as other people's lists and comparisons show it: without
@@ -79,33 +84,72 @@ class MediaRepository {
       MediaQueries.mediaListCollectionQuery,
       variables: {'userName': userName, 'type': type.apiValue},
     );
-    return data == null ? null : _parseUserList(_accountOptions.tracked(data));
+    return data == null ? null : parseUserList(_accountOptions.tracked(data));
   }
 
-  List<MediaListEntry> _parseUserList(Map<String, dynamic> data) {
-    final byMediaId = <int, MediaListEntry>{};
-    final customLists = <int, List<String>>{};
-    for (final list in data.object('MediaListCollection').objects('lists')) {
-      final isCustom = list.flag('isCustomList');
-      final name = list.text('name');
-      for (final entry
-          in list.objects('entries').map(MediaListEntry.fromJson)) {
-        if (isCustom && name.isNotEmpty) {
-          (customLists[entry.mediaId] ??= []).add(name);
-        }
-        // Prefer standard list entry if a media also appears in a custom list.
-        if (!byMediaId.containsKey(entry.mediaId) || !isCustom) {
-          byMediaId[entry.mediaId] = entry;
-        }
-      }
-    }
+  /// The sequels and prequels around [userName]'s list, for grouping it by
+  /// series. Never waits for quota: without them the list just isn't grouped.
+  Future<SeriesLinks> getSeriesLinks({
+    required String userName,
+    required MediaType type,
+    bool forceRefresh = false,
+  }) async {
+    final data = await _graphql.query(
+      MediaQueries.seriesLinksQuery,
+      variables: {'userName': userName, 'type': type.apiValue},
+      cacheTtl: const Duration(minutes: 10),
+      forceRefresh: forceRefresh,
+      maxWait: Duration.zero,
+    );
+    return parseSeriesLinks(data, type, showsAdult: _accountOptions.showsAdult);
+  }
 
+  /// The tags of each title of [userName]'s list by media id, for filtering
+  /// it. Those that spoil a title are left out: a filter would tell them.
+  /// Never waits for quota.
+  Future<Map<int, Set<String>>> getListTags({
+    required String userName,
+    required MediaType type,
+  }) async {
+    final data = _accountOptions.visible(
+      await _graphql.query(
+        MediaQueries.listTagsQuery,
+        variables: {'userName': userName, 'type': type.apiValue},
+        cacheTtl: const Duration(minutes: 10),
+        maxWait: Duration.zero,
+      ),
+    );
+    return parseListTags(data);
+  }
+
+  /// The name of every tag the account may see, in alphabetical order.
+  Future<List<String>> getTagNames() async {
+    final data = _accountOptions.visible(
+      await _graphql.query(
+        MediaQueries.tagCollectionQuery,
+        cacheTtl: const Duration(hours: 12),
+        publicData: true,
+        maxWait: Duration.zero,
+      ),
+    );
     return [
-      for (final entry in byMediaId.values)
-        customLists[entry.mediaId] == null
-            ? entry
-            : entry.copyWith(customLists: customLists[entry.mediaId]),
-    ]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+      for (final tag in data.objects('MediaTagCollection'))
+        if (tag.text('name').isNotEmpty) tag.text('name'),
+    ]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  }
+
+  /// What [getSeriesLinks] answered last, maybe in an earlier launch.
+  Future<SeriesLinks?> savedSeriesLinks({
+    required String userName,
+    required MediaType type,
+  }) async {
+    final data = await _graphql.readSaved(
+      MediaQueries.seriesLinksQuery,
+      variables: {'userName': userName, 'type': type.apiValue},
+    );
+    return data == null
+        ? null
+        : parseSeriesLinks(data, type, showsAdult: _accountOptions.showsAdult);
   }
 
   Future<MediaListEntry> saveEntry({
@@ -182,6 +226,7 @@ class MediaRepository {
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
+    TagFilter tags = TagFilter.none,
     List<String>? formats,
     String? status,
     MediaSeason? season,
@@ -200,6 +245,7 @@ class MediaRepository {
         search: search,
         genres: genres,
         excludedGenres: excludedGenres,
+        tags: tags,
         formats: formats,
         status: status,
         season: season,
@@ -245,6 +291,7 @@ class MediaRepository {
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
+    TagFilter tags = TagFilter.none,
     List<String>? formats,
     String? status,
     MediaSeason? season,
@@ -260,6 +307,8 @@ class MediaRepository {
       if (genres != null && genres.isNotEmpty) 'genreIn': genres,
       if (excludedGenres != null && excludedGenres.isNotEmpty)
         'genreNotIn': excludedGenres,
+      if (tags.included.isNotEmpty) 'tagIn': [...tags.included],
+      if (tags.excluded.isNotEmpty) 'tagNotIn': [...tags.excluded],
       if (formats != null && formats.isNotEmpty) 'formatIn': formats,
       if (status != null && status.isNotEmpty) 'status': status,
       if (season != null) 'season': season.apiValue,
@@ -398,7 +447,7 @@ class MediaRepository {
     if (mediaJson == null) {
       throw const AniListException(AniListErrorCode.mediaNotFound);
     }
-    return Media.fromJson(mediaJson);
+    return Media.fromJson(_favouriteEdits.applyTo(mediaJson, 'Media', mediaId));
   }
 
   /// Makes [media] one of the viewer's favourites, or no longer one.
@@ -407,15 +456,19 @@ class MediaRepository {
   /// screen shows may be old, and toggling would then do the opposite.
   Future<void> setFavourite(Media media, {required bool favourite}) async {
     final variables = {'id': media.id};
-    final current = await _graphql.query(
-      MediaQueries.isFavouriteQuery,
-      variables: variables,
-    );
-    final mediaJson = current.objectOrNull('Media');
-    if (mediaJson == null) {
-      throw const AniListException(AniListErrorCode.mediaNotFound);
+    var isFavourite = _favouriteEdits.justSet('Media', media.id);
+    if (isFavourite == null) {
+      final current = await _graphql.query(
+        MediaQueries.isFavouriteQuery,
+        variables: variables,
+      );
+      final mediaJson = current.objectOrNull('Media');
+      if (mediaJson == null) {
+        throw const AniListException(AniListErrorCode.mediaNotFound);
+      }
+      isFavourite = mediaJson.flag('isFavourite');
     }
-    if (mediaJson.flag('isFavourite') != favourite) {
+    if (isFavourite != favourite) {
       await _graphql.query(
         MediaQueries.toggleFavouriteMutation,
         variables: {
@@ -423,6 +476,7 @@ class MediaRepository {
         },
       );
     }
+    _favouriteEdits.add('Media', media.id, favourite: favourite);
     _graphql
       ..invalidateCache()
       ..dropCached(MediaQueries.mediaDetailQuery, variables: variables);

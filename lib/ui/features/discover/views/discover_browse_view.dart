@@ -15,7 +15,7 @@ import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Every title of one Explore row ("See all"), searchable and filterable.
+/// Every title of one Explore row ("See all"), genre or tag, searchable and filterable.
 /// One season steps to the next with the header arrows or a sideways swipe.
 class DiscoverBrowseView extends StatefulWidget {
   const DiscoverBrowseView({
@@ -56,13 +56,29 @@ class _DiscoverBrowseViewState extends State<DiscoverBrowseView> {
     final l10n = context.l10n;
     final season = vm.filter.season;
     final years = vm.filter.years;
-    if (vm.isOneSeason && season != null && years != null) {
-      return '${season.label(l10n)} ${years.from}';
+    final oneSeason = vm.isOneSeason && season != null && years != null
+        ? '${season.label(l10n)} ${years.from}'
+        : null;
+    if (vm.kind case DiscoverBrowseKind.genre || DiscoverBrowseKind.tag) {
+      // What is picked now, which the filters may have changed.
+      final picked = vm.pickedThemes;
+      return [
+        if (picked.length > 2)
+          // All of them would be cut in the middle of a word.
+          '${picked.first} +${picked.length - 1}'
+        else if (picked.isNotEmpty)
+          picked.join(', ')
+        else
+          vm.type == MediaType.anime ? l10n.anime : l10n.manga,
+        ?oneSeason,
+      ].join(' • ');
     }
+    if (oneSeason != null) return oneSeason;
     return switch (vm.kind) {
       DiscoverBrowseKind.trending => l10n.trendingNow,
       DiscoverBrowseKind.topRated => l10n.topRated,
       DiscoverBrowseKind.season => l10n.season,
+      _ => vm.name,
     };
   }
 
@@ -86,6 +102,7 @@ class _DiscoverBrowseViewState extends State<DiscoverBrowseView> {
       builder: (_) => SearchFilterSheet(
         initialFilter: vm.filter,
         resetFilter: vm.initialFilter,
+        loadTags: vm.loadTags,
         onApply: vm.applyFilter,
       ),
     );

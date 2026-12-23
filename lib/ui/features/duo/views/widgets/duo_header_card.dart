@@ -290,6 +290,8 @@ class DuoHeaderCard extends StatelessWidget {
         const SizedBox(height: 16),
         SolidBlock(
           child: Row(
+            // A label on two lines doesn't lift its number.
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _HeaderMetric(
@@ -372,7 +374,7 @@ class _HeaderMetric extends StatelessWidget {
           const SizedBox(height: 1),
           Text(
             label,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: const TextStyle(

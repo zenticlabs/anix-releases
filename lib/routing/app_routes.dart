@@ -1,12 +1,17 @@
 import 'dart:async';
 
+import 'package:anix/data/repositories/notification_repository.dart';
 import 'package:anix/domain/models/account_options.dart';
 import 'package:anix/domain/models/duo_comparison.dart';
 import 'package:anix/domain/models/feed_models.dart';
+import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
+import 'package:anix/domain/models/media_review.dart';
+import 'package:anix/domain/models/series_group.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/domain/utils/year_recap.dart';
+import 'package:anix/routing/link_routes.dart';
 import 'package:anix/routing/route_view_model.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/utils/open_external_link.dart';
@@ -26,17 +31,30 @@ import 'package:anix/ui/features/duo/views/duo_view.dart';
 import 'package:anix/ui/features/feed/view_models/activity_replies_view_model.dart';
 import 'package:anix/ui/features/feed/view_models/user_search_view_model.dart';
 import 'package:anix/ui/features/feed/views/activity_replies_sheet.dart';
+import 'package:anix/ui/features/feed/views/linked_activity_sheet.dart';
 import 'package:anix/ui/features/feed/views/user_search_sheet.dart';
+import 'package:anix/ui/features/forum/view_models/forum_thread_view_model.dart';
+import 'package:anix/ui/features/forum/view_models/forum_threads_view_model.dart';
+import 'package:anix/ui/features/forum/views/forum_thread_view.dart';
+import 'package:anix/ui/features/forum/views/forum_threads_view.dart';
 import 'package:anix/ui/features/legal/views/legal_view.dart';
 import 'package:anix/ui/features/legal/views/posting_terms_sheet.dart';
 import 'package:anix/ui/features/media_detail/view_models/media_detail_view_model.dart';
 import 'package:anix/ui/features/media_detail/views/media_detail_view.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
 import 'package:anix/ui/features/my_list/views/edit_entry_sheet.dart';
+import 'package:anix/ui/features/my_list/views/series_page_route.dart';
+import 'package:anix/ui/features/my_list/views/series_view.dart';
+import 'package:anix/ui/features/my_list/views/widgets/series_flight_shared.dart';
+import 'package:anix/ui/features/my_list/views/widgets/series_pace.dart';
 import 'package:anix/ui/features/notifications/views/notification_settings_view.dart';
 import 'package:anix/ui/features/notifications/views/notifications_view.dart';
+import 'package:anix/ui/features/people/view_models/character_detail_view_model.dart';
+import 'package:anix/ui/features/people/view_models/staff_detail_view_model.dart';
+import 'package:anix/ui/features/people/views/character_detail_sheet.dart';
+import 'package:anix/ui/features/people/views/staff_detail_sheet.dart';
 import 'package:anix/ui/features/profile/view_models/account_options_view_model.dart';
-import 'package:anix/ui/features/profile/view_models/character_detail_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/import_mal_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/user_connections_view_model.dart';
@@ -44,13 +62,17 @@ import 'package:anix/ui/features/profile/view_models/user_profile_view_model.dar
 import 'package:anix/ui/features/profile/views/about_settings_view.dart';
 import 'package:anix/ui/features/profile/views/anime_manga_settings_view.dart';
 import 'package:anix/ui/features/profile/views/appearance_settings_view.dart';
-import 'package:anix/ui/features/profile/views/character_detail_sheet.dart';
 import 'package:anix/ui/features/profile/views/default_order_settings_view.dart';
 import 'package:anix/ui/features/profile/views/import_mal_sheet.dart';
 import 'package:anix/ui/features/profile/views/lists_settings_view.dart';
 import 'package:anix/ui/features/profile/views/settings_view.dart';
 import 'package:anix/ui/features/profile/views/user_connections_sheet.dart';
 import 'package:anix/ui/features/profile/views/user_profile_view.dart';
+import 'package:anix/ui/features/reviews/view_models/review_view_model.dart';
+import 'package:anix/ui/features/reviews/view_models/reviews_view_model.dart';
+import 'package:anix/ui/features/reviews/views/post_image_view.dart';
+import 'package:anix/ui/features/reviews/views/review_view.dart';
+import 'package:anix/ui/features/reviews/views/reviews_view.dart';
 import 'package:anix/ui/features/year_recap/view_models/year_card_view_model.dart';
 import 'package:anix/ui/features/year_recap/views/year_card_sheet.dart';
 import 'package:flutter/material.dart';
@@ -81,6 +103,9 @@ abstract final class AppRoutes {
       create: (context) => MediaDetailViewModel(
         mediaRepository: context.read(),
         userRepository: context.read(),
+        reviewRepository: context.read(),
+        forumRepository: context.read(),
+        streamingLinks: context.read(),
         authViewModel: context.read(),
         initialMedia: media,
       ),
@@ -93,6 +118,84 @@ abstract final class AppRoutes {
       ),
     );
   }
+
+  /// Every discussion of [media] on AniList's forum.
+  static Future<void> forumThreads(BuildContext context, Media media) =>
+      _pushWithViewModel(
+        context,
+        create: (context) =>
+            ForumThreadsViewModel(repository: context.read(), mediaId: media.id)
+              ..load(),
+        builder: (context, viewModel) => ForumThreadsView(viewModel: viewModel),
+      );
+
+  /// [thread] to read, with its comments. One without a title is loaded by
+  /// its id; [commentId] shows only the conversation it is in, at first.
+  static Future<void> forumThread(
+    BuildContext context,
+    ForumThread thread, {
+    int? commentId,
+  }) => _pushWithViewModel(
+    context,
+    create: (context) => ForumThreadViewModel(
+      repository: context.read(),
+      authViewModel: context.read(),
+      thread: thread,
+      commentId: commentId,
+    )..load(),
+    builder: (context, viewModel) => ForumThreadView(viewModel: viewModel),
+  );
+
+  /// A picture of someone's post by itself.
+  static Future<void> postImage(BuildContext context, String url) =>
+      _push(context, (_) => PostImageView(url: url));
+
+  /// Every review of [media].
+  static Future<void> reviews(BuildContext context, Media media) =>
+      _pushWithViewModel(
+        context,
+        create: (context) =>
+            ReviewsViewModel(repository: context.read(), mediaId: media.id)
+              ..load(),
+        builder: (context, viewModel) =>
+            ReviewsView(viewModel: viewModel, media: media),
+      );
+
+  /// [review] of [media] to read; its text loads there.
+  static Future<void> review(
+    BuildContext context,
+    MediaReview review,
+    Media media,
+  ) => _pushWithViewModel(
+    context,
+    create: (context) => ReviewViewModel(
+      repository: context.read(),
+      authViewModel: context.read(),
+      review: review,
+      mediaId: media.id,
+    )..load(),
+    builder: (context, viewModel) =>
+        ReviewView(viewModel: viewModel, media: media),
+  );
+
+  /// The page of a series the user's list groups.
+  /// Grows out of the card [context] is in, when it is in one ([SeriesSpots]).
+  static Future<void> series(BuildContext context, SeriesGroup group) =>
+      Navigator.of(context).push<void>(
+        SeriesPageRoute(
+          group: group,
+          from: SeriesSpots.maybeOf(context),
+          animated: !MediaQuery.disableAnimationsOf(context),
+          pace: context.read<SeriesGroupsViewModel>().markOpened(group)
+              ? SeriesPace.full
+              : SeriesPace.brief,
+          builder: (context) => SeriesView(
+            group: group,
+            groupsViewModel: context.read(),
+            myListViewModel: context.read(),
+          ),
+        ),
+      );
 
   /// The list-entry editor for [media] (add when [existingEntry] is null).
   /// Loads the viewer's profile first so the score uses their format;
@@ -165,6 +268,7 @@ abstract final class AppRoutes {
       context,
       create: (context) => DuoViewModel(
         userRepository: context.read(),
+        mediaRepository: context.read(),
         authViewModel: context.read(),
         targetUsername: targetUsername,
       ),
@@ -280,11 +384,12 @@ abstract final class AppRoutes {
   }
 
   /// Every title of one Explore row; [initialItems] (the row's) show until
-  /// the first page arrives.
+  /// the first page arrives. Or those of the genre or tag [name].
   static Future<void> discoverBrowse(
     BuildContext context, {
     required DiscoverBrowseKind kind,
     required MediaType type,
+    String name = '',
     List<Media> initialItems = const [],
   }) {
     return _pushWithViewModel(
@@ -293,6 +398,7 @@ abstract final class AppRoutes {
         mediaRepository: context.read(),
         kind: kind,
         type: type,
+        name: name,
         initialItems: initialItems,
       ),
       builder: (context, viewModel) => DiscoverBrowseView(
@@ -302,18 +408,68 @@ abstract final class AppRoutes {
     );
   }
 
-  /// A character picked outside a profile (search suggestions).
-  static Future<void> searchedCharacter(
+  /// A character's sheet. [fromMediaId] is the title whose page is already
+  /// open below, [isSharedFavourite] whether the viewer and the person whose
+  /// profile this is both like them.
+  static Future<void> character(
     BuildContext context,
-    UserCharacterFavourite character,
-  ) {
-    return characterDetail(
+    UserCharacterFavourite character, {
+    bool isSharedFavourite = false,
+    int? fromMediaId,
+  }) {
+    return _showProfileSheet(
       context,
-      character: character,
-      isSharedFavourite: false,
-      onSelectMedia: (media) => mediaDetail(context, media),
-      onOpenUrl: (url) => openExternalLink(context, url),
+      RouteViewModel(
+        create: (context) => CharacterDetailViewModel(
+          userRepository: context.read(),
+          authViewModel: context.read(),
+          characterId: character.id,
+        ),
+        builder: (_, viewModel) => CharacterDetailSheet(
+          viewModel: viewModel,
+          character: character,
+          isSharedFavourite: isSharedFavourite,
+          onSelectMedia: (media) => _otherMedia(context, media, fromMediaId),
+          onSelectStaff: (person) =>
+              staff(context, person, fromMediaId: fromMediaId),
+          onOpenLink: (url) =>
+              LinkRoutes.open(context, url, fromMediaId: fromMediaId),
+          onOpenSite: (url) => openExternalLink(context, url),
+        ),
+      ),
     );
+  }
+
+  /// The sheet of someone who makes titles: voice actor, director, author…
+  static Future<void> staff(
+    BuildContext context,
+    UserStaffFavourite person, {
+    int? fromMediaId,
+  }) {
+    return _showProfileSheet(
+      context,
+      RouteViewModel(
+        create: (context) => StaffDetailViewModel(
+          userRepository: context.read(),
+          authViewModel: context.read(),
+          staffId: person.id,
+        ),
+        builder: (_, viewModel) => StaffDetailSheet(
+          viewModel: viewModel,
+          person: person,
+          onSelectMedia: (media) => _otherMedia(context, media, fromMediaId),
+          onSelectCharacter: (other) =>
+              character(context, other, fromMediaId: fromMediaId),
+          onOpenLink: (url) =>
+              LinkRoutes.open(context, url, fromMediaId: fromMediaId),
+          onOpenSite: (url) => openExternalLink(context, url),
+        ),
+      ),
+    );
+  }
+
+  static void _otherMedia(BuildContext context, Media media, int? fromMediaId) {
+    if (media.id != fromMediaId) mediaDetail(context, media);
   }
 
   /// Settings. An AniList account setting saved there changes what AniList
@@ -393,6 +549,23 @@ abstract final class AppRoutes {
     );
   }
 
+  /// The activity with that id, loaded in its sheet.
+  static Future<void> activityById(BuildContext context, int id) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => LinkedActivitySheet(
+          load: () =>
+              context.read<NotificationRepository>().getActivityById(id),
+          builder: (item) => _activitySheet(
+            item,
+            onSelectUser: (name) => userProfile(context, name),
+            onSelectMedia: (media) => mediaDetail(context, media),
+          ),
+        ),
+      );
+
   static Future<void> activityReplies(
     BuildContext context, {
     required FeedActivityItem item,
@@ -404,21 +577,33 @@ abstract final class AppRoutes {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => RouteViewModel(
-        create: (context) => ActivityRepliesViewModel(
-          userRepository: context.read(),
-          authViewModel: context.read(),
-          initialItem: item,
-        ),
-        builder: (context, viewModel) => ActivityRepliesSheet(
-          viewModel: viewModel,
-          canDelete: canDelete,
-          onSelectUser: onSelectUser,
-          onSelectMedia: onSelectMedia,
-        ),
+      builder: (_) => _activitySheet(
+        item,
+        canDelete: canDelete,
+        onSelectUser: onSelectUser,
+        onSelectMedia: onSelectMedia,
       ),
     );
   }
+
+  static Widget _activitySheet(
+    FeedActivityItem item, {
+    bool canDelete = false,
+    ValueChanged<String>? onSelectUser,
+    ValueChanged<Media>? onSelectMedia,
+  }) => RouteViewModel(
+    create: (context) => ActivityRepliesViewModel(
+      userRepository: context.read(),
+      authViewModel: context.read(),
+      initialItem: item,
+    ),
+    builder: (context, viewModel) => ActivityRepliesSheet(
+      viewModel: viewModel,
+      canDelete: canDelete,
+      onSelectUser: onSelectUser,
+      onSelectMedia: onSelectMedia,
+    ),
+  );
 
   static Future<void> userSearch(
     BuildContext context, {
@@ -467,31 +652,6 @@ abstract final class AppRoutes {
           followingCount: followingCount,
           onSelectProfile: onSelectProfile,
           onSelectCompare: onSelectCompare,
-        ),
-      ),
-    );
-  }
-
-  static Future<void> characterDetail(
-    BuildContext context, {
-    required UserCharacterFavourite character,
-    required bool isSharedFavourite,
-    required ValueChanged<Media> onSelectMedia,
-    required ValueChanged<String> onOpenUrl,
-  }) {
-    return _showProfileSheet(
-      context,
-      RouteViewModel(
-        create: (context) => CharacterDetailViewModel(
-          userRepository: context.read(),
-          characterId: character.id,
-        ),
-        builder: (context, viewModel) => CharacterDetailSheet(
-          viewModel: viewModel,
-          character: character,
-          isSharedFavourite: isSharedFavourite,
-          onSelectMedia: onSelectMedia,
-          onOpenUrl: onOpenUrl,
         ),
       ),
     );

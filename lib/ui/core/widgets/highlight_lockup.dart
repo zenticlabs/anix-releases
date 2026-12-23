@@ -14,6 +14,7 @@ class HighlightLockup extends StatelessWidget {
     required this.footer,
     required this.onTap,
     this.onLongPress,
+    this.wrapText,
   });
 
   /// About how tall it is, for the picture behind it.
@@ -30,8 +31,30 @@ class HighlightLockup extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
+  /// Goes around all that is written, such as to bring it in after the cover.
+  final Widget Function(Widget text)? wrapText;
+
   @override
   Widget build(BuildContext context) {
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Label(label),
+        const SizedBox(height: 3),
+        BalancedText(
+          title,
+          maxLines: 3,
+          style: const TextStyle(
+            fontSize: 24,
+            height: 1.12,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.textPrimary,
+          ),
+        ),
+        footer,
+      ],
+    );
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: height),
       child: Align(
@@ -49,25 +72,7 @@ class HighlightLockup extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: bottomGap),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _Label(label),
-                      const SizedBox(height: 3),
-                      BalancedText(
-                        title,
-                        maxLines: 3,
-                        style: const TextStyle(
-                          fontSize: 24,
-                          height: 1.12,
-                          fontWeight: FontWeight.w800,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                      footer,
-                    ],
-                  ),
+                  child: wrapText?.call(text) ?? text,
                 ),
               ),
             ],

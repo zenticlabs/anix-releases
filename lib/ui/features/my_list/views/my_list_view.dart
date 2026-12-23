@@ -18,8 +18,9 @@ import 'package:anix/ui/core/widgets/top_picture.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/list_milestone_watch.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
 import 'package:anix/ui/features/my_list/views/my_list_status_sheet.dart';
-import 'package:anix/ui/features/my_list/views/widgets/my_list_active_filters.dart';
+import 'package:anix/ui/features/my_list/views/widgets/list_active_filters.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_discover_prompt.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_empty_state.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_entries_body.dart';
@@ -31,6 +32,8 @@ import 'package:anix/ui/features/my_list/views/widgets/my_list_sections.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_signed_out.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_status_fab.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_suggestion_pager.dart';
+import 'package:anix/ui/features/my_list/views/widgets/series_card.dart';
+import 'package:anix/ui/features/my_list/views/widgets/series_flight_shared.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -39,11 +42,15 @@ class MyListView extends StatefulWidget {
     super.key,
     required this.viewModel,
     required this.authViewModel,
+    this.seriesGroups,
     this.onOpenExplore,
   });
 
   final MyListViewModel viewModel;
   final AuthViewModel authViewModel;
+
+  /// Groups the seasons of a series in one card; null never does.
+  final SeriesGroupsViewModel? seriesGroups;
 
   /// Switches the shell to the Explore tab (offered under short lists).
   final VoidCallback? onOpenExplore;
@@ -338,13 +345,34 @@ class _MyListViewState extends State<MyListView> {
     }
   }
 
+  Widget? _seriesCardFor(MediaListEntry entry) {
+    final series = widget.seriesGroups;
+    final group = series?.cardGroupOf(entry);
+    if (series == null || group == null) return null;
+    return SeriesSpots(
+      key: ValueKey('series_${group.id}'),
+      child: Builder(
+        builder: (context) => SeriesCard(
+          group: group,
+          onTap: () => unawaited(AppRoutes.series(context, group)),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final series = widget.seriesGroups;
     return ListenableBuilder(
-      listenable: Listenable.merge([widget.viewModel, widget.authViewModel]),
+      listenable: Listenable.merge([
+        widget.viewModel,
+        widget.authViewModel,
+        ?series,
+      ]),
       builder: (context, _) {
         final vm = widget.viewModel;
-        final entries = vm.filteredEntries;
+        final filtered = vm.filteredEntries;
+        final entries = series?.collapse(filtered) ?? filtered;
         final isAuthenticated = widget.authViewModel.session.isAuthenticated;
 
         if (!isAuthenticated) {
@@ -401,7 +429,7 @@ class _MyListViewState extends State<MyListView> {
                   ),
                   if (vm.hasActiveFilters) ...[
                     const SizedBox(height: 8),
-                    MyListActiveFilters(viewModel: vm),
+                    ListActiveFilters(list: vm, type: vm.selectedType),
                   ],
                   const SizedBox(height: 10),
                   if (vm.error != null && vm.allEntries.isNotEmpty)
@@ -456,6 +484,7 @@ class _MyListViewState extends State<MyListView> {
                             onOpenDetails: (entry) => _openDetails(entry.media),
                             onQuickPlusOne: _quickPlusOne,
                             onStart: _quickStart,
+                            seriesCardFor: _seriesCardFor,
                             undoFor: (entry) =>
                                 _undoBaselines.containsKey(entry.mediaId)
                                 ? () => _handleInlineUndo(entry.mediaId)

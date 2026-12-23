@@ -1,4 +1,5 @@
 import 'package:anix/ui/core/widgets/multi_pick_field.dart';
+import 'package:anix/ui/core/widgets/pick_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -86,5 +87,43 @@ void main() {
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(find.text('TV'), findsOneWidget);
+  });
+
+  testWidgets('what is picked comes first the next time it opens', (
+    tester,
+  ) async {
+    var picks = (included: {'C'}, excluded: {'D'});
+    await tester.pumpWidget(
+      wrapCardForTest(
+        child: StatefulBuilder(
+          builder: (context, setState) => MultiPickField(
+            label: 'Tags',
+            options: [
+              for (final tag in ['A', 'B', 'C', 'D'])
+                (value: tag, label: tag, count: null),
+            ],
+            picks: picks,
+            allowExclude: true,
+            onChanged: (next) => setState(() => picks = next),
+          ),
+        ),
+      ),
+    );
+    List<String> rows() => [
+      for (final row in tester.widgetList<PickRow>(find.byType(PickRow)))
+        row.label,
+    ];
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    expect(rows(), ['C', 'D', 'A', 'B']);
+    // Still while the sheet is open.
+    await tester.tap(find.text('B'));
+    await tester.pump();
+    expect(rows(), ['C', 'D', 'A', 'B']);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(InkWell).first);
+    await tester.pumpAndSettle();
+    expect(rows(), ['B', 'C', 'D', 'A']);
   });
 }

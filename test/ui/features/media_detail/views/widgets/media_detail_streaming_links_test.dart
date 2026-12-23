@@ -1,7 +1,6 @@
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_link.dart';
 import 'package:anix/ui/features/media_detail/views/widgets/media_detail_streaming_links.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../helpers/pump.dart';
@@ -30,7 +29,6 @@ void main() {
                 ),
             ],
           ),
-          accent: Colors.blue,
           onOpenUrl: opened.add,
         ),
       ),
@@ -38,7 +36,8 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Where to read'), findsOneWidget);
-    expect(find.textContaining('name 9'), findsNothing);
+    // Two rows of one.
+    expect(find.textContaining('name 3'), findsNothing);
 
     await tester.tap(find.textContaining('name 2'));
     expect(opened, ['https://example.com/2']);

@@ -3,9 +3,9 @@ import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_motion.dart';
 import 'package:flutter/material.dart';
 
-/// The heart that adds the title to the viewer's AniList favourites.
-class MediaFavouriteButton extends StatelessWidget {
-  const MediaFavouriteButton({
+/// The heart that adds a title or character to the viewer's AniList favourites.
+class FavouriteButton extends StatelessWidget {
+  const FavouriteButton({
     super.key,
     required this.isFavourite,
     required this.onPressed,

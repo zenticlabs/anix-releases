@@ -73,13 +73,14 @@ class DuoSharedSection extends StatelessWidget {
                     mediaType: vm.selectedType,
                     availableFormats: vm.availableSharedFormats,
                     genreCounts: vm.sharedGenreCounts,
+                    loadTagCounts: vm.loadSharedTagCounts,
                     initial: vm.sharedAttributes,
                     onApply: vm.setSharedAttributes,
                   ),
                 ),
                 if (vm.sharedAttributes.isActive) ...[
                   const SizedBox(height: 8),
-                  buildDuoActiveFilterChips(
+                  buildDuoActiveFilters(
                     context,
                     mediaType: vm.selectedType,
                     filter: vm.sharedAttributes,

@@ -18,9 +18,9 @@ class YearCardViewModel extends ShareCardViewModel<YearCardStyle> {
   final YearRecap recap;
   final UserProfile profile;
 
-  bool _showsSuri = true;
+  bool _showsSuri = false;
 
-  /// Whether Suri is on the looks that have her ([YearCardStyle.hasSuri]).
+  /// Whether Suri is on the looks that can have her ([YearCardStyle.hasSuri]).
   bool get showsSuri => _showsSuri;
 
   @override
@@ -28,7 +28,7 @@ class YearCardViewModel extends ShareCardViewModel<YearCardStyle> {
     try {
       _showsSuri = await _repository.loadShowsSuri();
     } catch (_) {
-      // Just a preference: she stays.
+      // Just a preference: she stays out.
     }
     await super.load();
   }

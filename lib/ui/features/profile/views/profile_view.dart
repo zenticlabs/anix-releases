@@ -343,7 +343,7 @@ class ProfileViewState extends State<ProfileView> {
                     delegate: ProfileStickyTabBarDelegate(
                       tabs: [
                         context.l10n.overview,
-                        context.l10n.activityCountTab(data.activities.length),
+                        context.l10n.activity,
                         context.l10n.stats,
                       ],
                       selectedIndex: _tab.clamp(0, 2),
@@ -387,13 +387,9 @@ class ProfileViewState extends State<ProfileView> {
                                       null,
                                   onTapMedia: _openDetails,
                                   onTapCharacter: (ch) =>
-                                      AppRoutes.characterDetail(
-                                        context,
-                                        character: ch,
-                                        isSharedFavourite: false,
-                                        onSelectMedia: _openDetails,
-                                        onOpenUrl: _openExternalUrl,
-                                      ),
+                                      AppRoutes.character(context, ch),
+                                  onTapStaff: (person) =>
+                                      AppRoutes.staff(context, person),
                                   onTapSeeStats: () => _selectTab(2),
                                   onOpenUrl: _openExternalUrl,
                                   animeEntries: widget.myListViewModel

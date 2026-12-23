@@ -145,7 +145,7 @@
   "openOnAniList": "Open on AniList",
   "favoriteAdd": "Add to favorites",
   "favoriteRemove": "Remove from favorites",
-  "signInToFavorite": "Sign in with your AniList account to favorite titles.",
+  "signInToFavorite": "Sign in with your AniList account to save favorites.",
   "whereToWatch": "Where to watch",
   "whereToRead": "Where to read",
   "linksAvailabilityNote": "Availability may vary by country.",
@@ -454,12 +454,15 @@
   "@favoritesCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
   "about": "About",
   "mainWorks": "Main works",
+  "voicedBy": "Voiced by",
+  "voiceRoles": "Voice roles",
   "importFromMal": "Import from MyAnimeList",
   "malProfile": "MAL profile",
   "xmlFile": "XML file",
@@ -672,14 +675,6 @@
   "settings": "Settings",
   "profileLoadError": "Couldn't load the profile",
   "overview": "Overview",
-  "activityCountTab": "Activity ({count})",
-  "@activityCountTab": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "stats": "Stats",
   "appearance": "Appearance",
   "importFromMalSubtitle": "Lists, dates, favorites and XML",
@@ -1161,6 +1156,7 @@
   "errorDeleteReply": "Couldn't delete the comment.",
   "errorLikeReply": "Couldn't like the comment.",
   "errorCharacterNotFound": "Character not found.",
+  "errorStaffNotFound": "Person not found.",
   "errorUnexpected": "Something went wrong. Try again.",
   "malErrorEmptyXml": "Empty XML file.",
   "malErrorGzip": "Couldn't decompress the .xml.gz file.",
@@ -1764,6 +1760,18 @@
     }
   },
   "noSuggestionsHint": "No suggestions yet: AniList matches whole words, so finish the word or see all results.",
+  "suggestionsPausedHint": "Suggestions are paused for a moment, to spare AniList's request limit. See all results to search now.",
+  "addedToList": "{title} added to {status}.",
+  "@addedToList": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "episodeAlertsChannel": "New episodes",
   "episodeAlertsChannelDescription": "When an episode of an anime you're watching airs.",
   "episodeAlertBody": "Episode {episode} is out",
@@ -2245,6 +2253,8 @@
   "markNextChapter": "Mark the next chapter as read",
   "viewModeSection": "Layout",
   "pickTapHint": "Tap to include, again to hide",
+  "searchTagsHint": "Search tags",
+  "loadingTags": "Loading…",
   "searchGenresHint": "Search genres",
   "withoutGenre": "without {genre}",
   "@withoutGenre": {
@@ -2525,5 +2535,180 @@
       }
     }
   },
-  "yearCardShowSuri": "Show Suri"
+  "yearCardShowSuri": "Show Suri",
+  "seriesSeasons": "{count, plural, =1{1 season} other{{count} seasons}}",
+  "@seriesSeasons": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesEpisodes": "{count, plural, =1{1 episode} other{{count} episodes}}",
+  "@seriesEpisodes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesSeason": "Season {number}",
+  "@seriesSeason": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesSeasonPart": "Season {number}, part {part}",
+  "@seriesSeasonPart": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "part": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesFavorite": "Your top pick",
+  "seriesYears": "{from} to {to}",
+  "@seriesYears": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesNotOnList": "Not on your list",
+  "seriesPlan": "Plan",
+  "seriesExtras": "More of this series",
+  "seriesSeasonsOf": "{count} of {total} seasons",
+  "@seriesSeasonsOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "seriesTitlesOf": "{count} of {total} titles",
+  "@seriesTitlesOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviews": "Reviews",
+  "reviewLikes": "{likes} of {total} liked it",
+  "@reviewLikes": {
+    "placeholders": {
+      "likes": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewSpoiler": "Spoiler, tap to show",
+  "reviewImage": "Open image",
+  "reviewVideo": "Open video",
+  "reviewSortMostLiked": "Most liked",
+  "reviewSortNewest": "Newest",
+  "reviewQuestion": "Did you like this review?",
+  "reviewLike": "I liked it",
+  "reviewDislike": "I didn't like it",
+  "signInToVote": "Sign in with your AniList account to vote on reviews.",
+  "reviewsLoadError": "Could not load the reviews",
+  "reviewLoadError": "Could not load the review",
+  "reviewsEmptyTitle": "No reviews yet",
+  "reviewsEmptyMessage": "Nobody has reviewed this title on AniList.",
+  "discussions": "Discussions",
+  "discussion": "Discussion",
+  "threadSortRecent": "Recent",
+  "threadSortMostReplied": "Most discussed",
+  "threadLastReply": "Last comment {when}",
+  "@threadLastReply": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "threadsLoadError": "Could not load the discussions",
+  "threadsEmptyTitle": "No discussions yet",
+  "threadsEmptyMessage": "Nobody has started a discussion about this title on AniList.",
+  "errorThreadNotFound": "Discussion not found.",
+  "errorActivityNotFound": "Activity not found. It may have been deleted.",
+  "activityLoadError": "Could not load the activity",
+  "threadLoadError": "Could not load the discussion",
+  "seeAllComments": "See all comments",
+  "like": "Like",
+  "openInBrowser": "Open in browser",
+  "signInToLike": "Sign in with your AniList account to like posts.",
+  "comments": "Comments",
+  "mediaTabCommunity": "Community",
+  "mediaGenresAndTags": "Genres and tags",
+  "mediaTags": "Tags",
+  "mediaTagSpoilersTitle": "Spoilers",
+  "mediaTagSpoilers": "{count, plural, =1{Show 1 spoiler} other{Show {count} spoilers}}",
+  "@mediaTagSpoilers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaRankings": "Ranking",
+  "mediaRankingPeriod": "Period",
+  "mediaRankingAllTime": "All time",
+  "mediaHighestRated": "Highest rated",
+  "mediaMostPopular": "Most popular",
+  "mediaOnLists": "On people's lists",
+  "mediaPeople": "{count, plural, =1{person} other{people}}",
+  "@mediaPeople": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaPeopleHeader": "People",
+  "mediaShare": "Share",
+  "mediaShareOfScores": "{percent} of the scores",
+  "@mediaShareOfScores": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaShareOfLists": "{percent} of the lists",
+  "@mediaShareOfLists": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaStatsEmptyTitle": "No stats yet",
+  "mediaStatsEmptyMessage": "Nobody has this title on their list on AniList.",
+  "mediaScoreName": "Score {score}",
+  "@mediaScoreName": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  }
 }

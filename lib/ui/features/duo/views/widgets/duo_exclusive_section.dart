@@ -83,13 +83,14 @@ class DuoExclusiveSection extends StatelessWidget {
                     mediaType: vm.selectedType,
                     availableFormats: vm.availableExclusiveFormats,
                     genreCounts: vm.exclusiveGenreCounts,
+                    loadTagCounts: vm.loadExclusiveTagCounts,
                     initial: vm.exclusiveAttributes,
                     onApply: vm.setExclusiveAttributes,
                   ),
                 ),
                 if (vm.exclusiveAttributes.isActive) ...[
                   const SizedBox(height: 8),
-                  buildDuoActiveFilterChips(
+                  buildDuoActiveFilters(
                     context,
                     mediaType: vm.selectedType,
                     filter: vm.exclusiveAttributes,

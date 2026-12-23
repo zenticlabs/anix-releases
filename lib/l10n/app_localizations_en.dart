@@ -245,7 +245,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInToFavorite =>
-      'Sign in with your AniList account to favorite titles.';
+      'Sign in with your AniList account to save favorites.';
 
   @override
   String get whereToWatch => 'Where to watch';
@@ -734,7 +734,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String favoritesCount(int count) {
-    return '$count favorites';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return '$countString favorites';
   }
 
   @override
@@ -742,6 +746,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mainWorks => 'Main works';
+
+  @override
+  String get voicedBy => 'Voiced by';
+
+  @override
+  String get voiceRoles => 'Voice roles';
 
   @override
   String get importFromMal => 'Import from MyAnimeList';
@@ -1015,11 +1025,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overview => 'Overview';
-
-  @override
-  String activityCountTab(int count) {
-    return 'Activity ($count)';
-  }
 
   @override
   String get stats => 'Stats';
@@ -1726,6 +1731,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorCharacterNotFound => 'Character not found.';
+
+  @override
+  String get errorStaffNotFound => 'Person not found.';
 
   @override
   String get errorUnexpected => 'Something went wrong. Try again.';
@@ -2701,6 +2709,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'No suggestions yet: AniList matches whole words, so finish the word or see all results.';
 
   @override
+  String get suggestionsPausedHint =>
+      'Suggestions are paused for a moment, to spare AniList\'s request limit. See all results to search now.';
+
+  @override
+  String addedToList(String title, String status) {
+    return '$title added to $status.';
+  }
+
+  @override
   String get episodeAlertsChannel => 'New episodes';
 
   @override
@@ -3176,6 +3193,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pickTapHint => 'Tap to include, again to hide';
 
   @override
+  String get searchTagsHint => 'Search tags';
+
+  @override
+  String get loadingTags => 'Loading…';
+
+  @override
   String get searchGenresHint => 'Search genres';
 
   @override
@@ -3481,4 +3504,247 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yearCardShowSuri => 'Show Suri';
+
+  @override
+  String seriesSeasons(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seasons',
+      one: '1 season',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesEpisodes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodes',
+      one: '1 episode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seriesSeason(int number) {
+    return 'Season $number';
+  }
+
+  @override
+  String seriesSeasonPart(int number, int part) {
+    return 'Season $number, part $part';
+  }
+
+  @override
+  String get seriesFavorite => 'Your top pick';
+
+  @override
+  String seriesYears(int from, int to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get seriesNotOnList => 'Not on your list';
+
+  @override
+  String get seriesPlan => 'Plan';
+
+  @override
+  String get seriesExtras => 'More of this series';
+
+  @override
+  String seriesSeasonsOf(int count, int total) {
+    return '$count of $total seasons';
+  }
+
+  @override
+  String seriesTitlesOf(int count, int total) {
+    return '$count of $total titles';
+  }
+
+  @override
+  String get reviews => 'Reviews';
+
+  @override
+  String reviewLikes(int likes, int total) {
+    return '$likes of $total liked it';
+  }
+
+  @override
+  String get reviewSpoiler => 'Spoiler, tap to show';
+
+  @override
+  String get reviewImage => 'Open image';
+
+  @override
+  String get reviewVideo => 'Open video';
+
+  @override
+  String get reviewSortMostLiked => 'Most liked';
+
+  @override
+  String get reviewSortNewest => 'Newest';
+
+  @override
+  String get reviewQuestion => 'Did you like this review?';
+
+  @override
+  String get reviewLike => 'I liked it';
+
+  @override
+  String get reviewDislike => 'I didn\'t like it';
+
+  @override
+  String get signInToVote =>
+      'Sign in with your AniList account to vote on reviews.';
+
+  @override
+  String get reviewsLoadError => 'Could not load the reviews';
+
+  @override
+  String get reviewLoadError => 'Could not load the review';
+
+  @override
+  String get reviewsEmptyTitle => 'No reviews yet';
+
+  @override
+  String get reviewsEmptyMessage =>
+      'Nobody has reviewed this title on AniList.';
+
+  @override
+  String get discussions => 'Discussions';
+
+  @override
+  String get discussion => 'Discussion';
+
+  @override
+  String get threadSortRecent => 'Recent';
+
+  @override
+  String get threadSortMostReplied => 'Most discussed';
+
+  @override
+  String threadLastReply(String when) {
+    return 'Last comment $when';
+  }
+
+  @override
+  String get threadsLoadError => 'Could not load the discussions';
+
+  @override
+  String get threadsEmptyTitle => 'No discussions yet';
+
+  @override
+  String get threadsEmptyMessage =>
+      'Nobody has started a discussion about this title on AniList.';
+
+  @override
+  String get errorThreadNotFound => 'Discussion not found.';
+
+  @override
+  String get errorActivityNotFound =>
+      'Activity not found. It may have been deleted.';
+
+  @override
+  String get activityLoadError => 'Could not load the activity';
+
+  @override
+  String get threadLoadError => 'Could not load the discussion';
+
+  @override
+  String get seeAllComments => 'See all comments';
+
+  @override
+  String get like => 'Like';
+
+  @override
+  String get openInBrowser => 'Open in browser';
+
+  @override
+  String get signInToLike => 'Sign in with your AniList account to like posts.';
+
+  @override
+  String get comments => 'Comments';
+
+  @override
+  String get mediaTabCommunity => 'Community';
+
+  @override
+  String get mediaGenresAndTags => 'Genres and tags';
+
+  @override
+  String get mediaTags => 'Tags';
+
+  @override
+  String get mediaTagSpoilersTitle => 'Spoilers';
+
+  @override
+  String mediaTagSpoilers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Show $count spoilers',
+      one: 'Show 1 spoiler',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mediaRankings => 'Ranking';
+
+  @override
+  String get mediaRankingPeriod => 'Period';
+
+  @override
+  String get mediaRankingAllTime => 'All time';
+
+  @override
+  String get mediaHighestRated => 'Highest rated';
+
+  @override
+  String get mediaMostPopular => 'Most popular';
+
+  @override
+  String get mediaOnLists => 'On people\'s lists';
+
+  @override
+  String mediaPeople(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'people',
+      one: 'person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mediaPeopleHeader => 'People';
+
+  @override
+  String get mediaShare => 'Share';
+
+  @override
+  String mediaShareOfScores(String percent) {
+    return '$percent of the scores';
+  }
+
+  @override
+  String mediaShareOfLists(String percent) {
+    return '$percent of the lists';
+  }
+
+  @override
+  String get mediaStatsEmptyTitle => 'No stats yet';
+
+  @override
+  String get mediaStatsEmptyMessage =>
+      'Nobody has this title on their list on AniList.';
+
+  @override
+  String mediaScoreName(String score) {
+    return 'Score $score';
+  }
 }

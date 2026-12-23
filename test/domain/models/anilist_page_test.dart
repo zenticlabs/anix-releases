@@ -12,7 +12,7 @@ void main() {
 
   test('reads the items and where the page is', () {
     final page = parse({
-      'pageInfo': {'hasNextPage': true, 'currentPage': 2, 'total': 90},
+      'pageInfo': {'hasNextPage': true, 'currentPage': 2},
       'users': [
         {'id': 1},
         {'name': 'no id'},
@@ -22,7 +22,6 @@ void main() {
     expect(page.items, [1, 2]);
     expect(page.hasNextPage, isTrue);
     expect(page.currentPage, 2);
-    expect(page.total, 90);
   });
 
   test('an answer without the page is an empty last page', () {

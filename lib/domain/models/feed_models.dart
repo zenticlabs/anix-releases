@@ -4,7 +4,6 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/social_user.dart';
 import 'package:anix/domain/models/user_profile.dart';
-import 'package:anix/domain/utils/anilist_text_cleaner.dart';
 import 'package:anix/domain/utils/json_reading.dart';
 
 export 'package:anix/domain/models/social_user.dart';
@@ -165,6 +164,8 @@ class FeedActivityItem {
   final String statusText;
   final String? progressText;
   final Media? media;
+
+  /// As AniList's HTML.
   final String text;
 
   DateTime get createdDate => DateTime.fromMillisecondsSinceEpoch(
@@ -185,8 +186,6 @@ class FeedActivityItem {
           : progress.replaceAll(RegExp(r'\s*-\s*'), '–'),
     );
   }
-
-  String get cleanText => cleanAniListMarkup(text);
 
   FeedActivityItem copyWith({
     int? likeCount,
@@ -266,6 +265,8 @@ class ActivityReplyItem {
   final int id;
   final int activityId;
   final SocialUserSummary user;
+
+  /// As AniList's HTML.
   final String text;
   final int createdAt;
   final int likeCount;
@@ -275,8 +276,6 @@ class ActivityReplyItem {
     createdAt * 1000,
     isUtc: true,
   ).toLocal();
-
-  String get cleanText => cleanAniListMarkup(text);
 
   ActivityReplyItem copyWith({int? likeCount, bool? isLiked, String? text}) {
     return ActivityReplyItem(

@@ -5,6 +5,7 @@ import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/domain/models/fuzzy_date.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
+import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -222,4 +223,125 @@ void main() {
       expect(detailReads, 2);
     },
   );
+
+  test('getListTags keeps what a filter may show', () async {
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'data': {
+            'MediaListCollection': {
+              'lists': [
+                {
+                  'entries': [
+                    {
+                      'mediaId': 1,
+                      'media': {
+                        'tags': [
+                          {'name': 'Pirates', 'rank': 98},
+                          {'name': 'Kaiju', 'rank': 10},
+                          {
+                            'name': 'Tragedy',
+                            'rank': 81,
+                            'isMediaSpoiler': true,
+                          },
+                          {'name': 'Bondage', 'rank': 60, 'isAdult': true},
+                        ],
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        }),
+        200,
+      ),
+    );
+    final graphql = AniListGraphqlService(client: client);
+    addTearDown(graphql.close);
+    final repo = MediaRepository(graphqlService: graphql);
+    expect(await repo.getListTags(userName: 'a', type: MediaType.anime), {
+      1: {'Pirates'},
+    });
+  });
+
+  test('tags go in the search and are listed by name', () async {
+    final sent = <Map<String, dynamic>>[];
+    final client = MockClient((request) async {
+      sent.add(jsonDecode(request.body) as Map<String, dynamic>);
+      return http.Response(
+        jsonEncode({
+          'data': {
+            'MediaTagCollection': [
+              {'name': 'Pirates'},
+              {'name': 'Bondage', 'isAdult': true},
+              {'name': 'Isekai'},
+            ],
+          },
+        }),
+        200,
+      );
+    });
+    final graphql = AniListGraphqlService(client: client);
+    addTearDown(graphql.close);
+    final repo = MediaRepository(graphqlService: graphql);
+    expect(await repo.getTagNames(), ['Isekai', 'Pirates']);
+    await repo.discoverMedia(
+      tags: const TagFilter(included: {'Pirates'}, excluded: {'Isekai'}),
+    );
+    final variables = sent.last['variables'] as Map<String, dynamic>;
+    expect(variables['tagIn'], ['Pirates']);
+    expect(variables['tagNotIn'], ['Isekai']);
+  });
+
+  test('getSeriesLinks tells the seasons from what else there is', () async {
+    Map<String, Object> edge(int id, String relation, [String? format]) => {
+      'relationType': relation,
+      'node': {
+        'id': id,
+        'type': 'ANIME',
+        'format': format ?? 'TV',
+        'isAdult': id == 6,
+        'title': {'userPreferred': 'Anime $id'},
+      },
+    };
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'data': {
+            'MediaListCollection': {
+              'lists': [
+                {
+                  'entries': [
+                    {
+                      'mediaId': 1,
+                      'media': {
+                        'relations': {
+                          'edges': [
+                            edge(2, 'SEQUEL'),
+                            edge(3, 'SIDE_STORY'),
+                            edge(4, 'CHARACTER'),
+                            edge(5, 'SPIN_OFF', 'MUSIC'),
+                            edge(6, 'ALTERNATIVE'),
+                          ],
+                        },
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        }),
+        200,
+      ),
+    );
+    final links = await MediaRepository(
+      graphqlService: AniListGraphqlService(client: client),
+    ).getSeriesLinks(userName: 'me', type: MediaType.anime);
+    expect(links.pairs, [(1, 2)]);
+    expect(links.linked.keys, [2]);
+    // Crossovers, music videos and hidden adult titles are left out.
+    expect(links.related[1]!.map((r) => r.media.id), [3]);
+  });
 }

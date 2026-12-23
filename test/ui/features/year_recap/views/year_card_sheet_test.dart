@@ -62,15 +62,19 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(vm.style, YearCardStyle.poster);
 
+    // Suri is only there for who asks.
+    expect(vm.showsSuri, isFalse);
+    await tester.tap(find.text('Show Suri'));
+    await tester.pumpAndSettle();
+    expect(vm.showsSuri, isTrue);
+    expect(await repository.loadShowsSuri(), isTrue);
+
     await tester.tap(find.text('Podium'));
     await tester.pumpAndSettle();
     expect(vm.style, YearCardStyle.podium);
     expect(await repository.loadStyle(ShareCardKind.year), 'podium');
+    expect(find.text('Show Suri').hitTestable(), findsNothing);
 
-    await tester.tap(find.text('Show Suri'));
-    await tester.pumpAndSettle();
-    expect(vm.showsSuri, isFalse);
-    expect(await repository.loadShowsSuri(), isFalse);
     final button = tester.getRect(find.text('Share image'));
     await tester.tap(find.text('Months'));
     await tester.pumpAndSettle();
@@ -106,9 +110,8 @@ void main() {
     testWidgets('every look holds every year ($locale)', (tester) async {
       for (final MapEntry(key: name, value: entries) in cases.entries) {
         for (final (style, showsSuri) in [
-          for (final style in YearCardStyle.values) (style, true),
-          (YearCardStyle.poster, false),
-          (YearCardStyle.podium, false),
+          for (final style in YearCardStyle.values) (style, false),
+          (YearCardStyle.poster, true),
         ]) {
           await tester.pumpWidget(
             MaterialApp(

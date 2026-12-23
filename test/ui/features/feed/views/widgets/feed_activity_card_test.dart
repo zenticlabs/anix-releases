@@ -4,6 +4,7 @@ import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_activity_card.dart';
+import 'package:anix/ui/features/reviews/views/widgets/post_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,6 +14,36 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('a post shows its links and pictures instead of their code', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FeedActivityCard(
+            item: const FeedActivityItem(
+              id: 1,
+              kind: FeedActivityKind.text,
+              user: SocialUserSummary(id: 2, name: 'Neko'),
+              createdAt: 1000,
+              likeCount: 1146,
+              isLiked: false,
+              replyCount: 0,
+              text:
+                  "<p>See <a href='https://anilist.co/anime/1'>this</a></p><img width='300' src='https://x.co/a.png'>",
+            ),
+            relativeTime: '1h ago',
+            onTapMedia: (_) {},
+            onToggleLike: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('See this', findRichText: true), findsOneWidget);
+    expect(find.byType(PostImage), findsOneWidget);
+    expect(find.text('1,146'), findsOneWidget);
   });
 
   testWidgets(

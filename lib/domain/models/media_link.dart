@@ -72,6 +72,23 @@ class MediaLink {
     ];
   }
 
+  /// Whether [url] is Crunchyroll's page of a title or episode, which its app
+  /// opens.
+  static bool isCrunchyrollTitle(String url) =>
+      _isCrunchyroll(url) && _crunchyrollTitle.hasMatch(Uri.parse(url).path);
+
+  /// Whether [url] is one of its addresses of before ("/date-a-live"), which
+  /// only the site still understands.
+  static bool isOldCrunchyroll(String url) =>
+      _isCrunchyroll(url) && !_crunchyrollTitle.hasMatch(Uri.parse(url).path);
+
+  static final RegExp _crunchyrollTitle = RegExp(r'/(series|watch)/.');
+
+  static bool _isCrunchyroll(String url) {
+    final host = Uri.tryParse(url)?.host ?? '';
+    return host == 'crunchyroll.com' || host == 'www.crunchyroll.com';
+  }
+
   static String? _filled(String? text) {
     final trimmed = text?.trim() ?? '';
     return trimmed.isEmpty ? null : trimmed;

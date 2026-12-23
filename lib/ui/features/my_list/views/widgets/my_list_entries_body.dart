@@ -6,6 +6,7 @@ import 'package:anix/ui/features/my_list/views/widgets/entry_grid_card.dart';
 import 'package:anix/ui/features/my_list/views/widgets/entry_tracking_card.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_caught_up_section.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_sections.dart';
+import 'package:anix/ui/features/my_list/views/widgets/sliver_clear_of_pill.dart';
 import 'package:flutter/material.dart';
 
 /// The list's [sections] in the chosen [viewMode], with an optional [highlight]
@@ -25,6 +26,7 @@ class MyListEntriesBody extends StatefulWidget {
     required this.onQuickPlusOne,
     required this.onStart,
     required this.undoFor,
+    this.seriesCardFor,
   });
 
   final List<MyListSection> sections;
@@ -39,6 +41,9 @@ class MyListEntriesBody extends StatefulWidget {
 
   /// The undo action for an entry's last +1, or null when there is none.
   final VoidCallback? Function(MediaListEntry entry) undoFor;
+
+  /// The card of the series [entry] stands for, if any (list mode only).
+  final Widget? Function(MediaListEntry entry)? seriesCardFor;
 
   @override
   State<MyListEntriesBody> createState() => _MyListEntriesBodyState();
@@ -101,16 +106,9 @@ class _MyListEntriesBodyState extends State<MyListEntriesBody> {
         rows.add((isFirst ? 0 : gap, () => cardFor(entry)));
       }
     }
-    return ListView.builder(
-      padding: highlight == null ? _padding : _padding.copyWith(top: 0),
-      itemCount: rows.length + (prompt == null ? 0 : 1),
+    final cards = SliverList.builder(
+      itemCount: rows.length,
       itemBuilder: (context, index) {
-        if (index == rows.length) {
-          return Padding(
-            padding: const EdgeInsets.only(top: 16),
-            child: prompt,
-          );
-        }
         final (space, build) = rows[index];
         final row = _enter(index, build());
         return Padding(
@@ -119,6 +117,27 @@ class _MyListEntriesBodyState extends State<MyListEntriesBody> {
           child: row,
         );
       },
+    );
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: _padding.copyWith(
+            top: highlight == null ? null : 0,
+            bottom: prompt == null ? null : 0,
+          ),
+          sliver: cards,
+        ),
+        if (prompt != null) ...[
+          SliverClearOfPill(
+            covered: _padding.bottom,
+            child: Padding(
+              padding: _padding.copyWith(top: 16, bottom: 0),
+              child: prompt,
+            ),
+          ),
+          SliverPadding(padding: EdgeInsets.only(bottom: _padding.bottom)),
+        ],
+      ],
     );
   }
 
@@ -129,17 +148,19 @@ class _MyListEntriesBodyState extends State<MyListEntriesBody> {
       case ListViewMode.list:
         return _list(
           gap: 12,
-          cardFor: (entry) => EntryTrackingCard(
-            key: ValueKey(entry.id),
-            entry: entry,
-            showListStatusBadge: widget.isAllView,
-            onTap: () => widget.onEdit(entry),
-            onCoverTap: () => widget.onOpenDetails(entry),
-            onEdit: () => widget.onEdit(entry),
-            onQuickPlusOne: () => widget.onQuickPlusOne(entry),
-            onStart: () => widget.onStart(entry),
-            onUndoPlusOne: widget.undoFor(entry),
-          ),
+          cardFor: (entry) =>
+              widget.seriesCardFor?.call(entry) ??
+              EntryTrackingCard(
+                key: ValueKey(entry.id),
+                entry: entry,
+                showListStatusBadge: widget.isAllView,
+                onTap: () => widget.onEdit(entry),
+                onCoverTap: () => widget.onOpenDetails(entry),
+                onEdit: () => widget.onEdit(entry),
+                onQuickPlusOne: () => widget.onQuickPlusOne(entry),
+                onStart: () => widget.onStart(entry),
+                onUndoPlusOne: widget.undoFor(entry),
+              ),
         );
       case ListViewMode.grid:
         return GridView.builder(

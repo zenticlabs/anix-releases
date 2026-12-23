@@ -32,7 +32,8 @@ class MultiPickField extends StatelessWidget {
 
   final String label;
 
-  /// In the order the sheet shows them (most common first reads best).
+  /// In the order the sheet shows them (most common first reads best), after
+  /// those already picked.
   final List<MultiPickOption> options;
   final MultiPicks picks;
   final ValueChanged<MultiPicks> onChanged;
@@ -139,6 +140,17 @@ class _MultiPickSheetState extends State<_MultiPickSheet> {
   late var _excluded = widget.picks.excluded;
   var _query = '';
 
+  /// What was already picked comes first, easy to see and to take out. Set
+  /// once: a row never moves under the finger.
+  late final List<MultiPickOption> _options = () {
+    bool isPicked(MultiPickOption option) =>
+        _included.contains(option.value) || _excluded.contains(option.value);
+    return [
+      ...widget.options.where(isPicked),
+      ...widget.options.where((option) => !isPicked(option)),
+    ];
+  }();
+
   void _tap(String value) {
     HapticFeedback.selectionClick();
     setState(() {
@@ -167,7 +179,7 @@ class _MultiPickSheetState extends State<_MultiPickSheet> {
     final l10n = context.l10n;
     final query = _query.trim().toLowerCase();
     final shown = [
-      for (final option in widget.options)
+      for (final option in _options)
         if (query.isEmpty || option.label.toLowerCase().contains(query)) option,
     ];
     return PickSheetFrame(

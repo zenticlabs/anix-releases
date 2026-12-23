@@ -1,6 +1,7 @@
 import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/year_range.dart';
+import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:anix/ui/features/auth/view_models/onboarding_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +16,7 @@ class _CoverMediaRepository extends FakeMediaRepository {
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
+    TagFilter tags = TagFilter.none,
     List<String>? formats,
     String? status,
     MediaSeason? season,

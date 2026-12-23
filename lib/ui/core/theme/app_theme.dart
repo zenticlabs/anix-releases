@@ -14,6 +14,9 @@ class AppTheme {
   static const Color surfaceCard = Color(0xFF1F1F23);
   static const Color borderSubtle = Color(0xFF27272C);
   static const Color textPrimary = Color(0xFFF4F4F5);
+
+  /// Long texts: pure [textPrimary] glares on black after a few lines.
+  static const Color textReading = Color(0xFFD4D4D8);
   static const Color textSecondary = Color(0xFFA1A1AA);
   static const Color textMuted = Color(0xFF71717A);
 
@@ -148,6 +151,9 @@ class AppTheme {
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {TargetPlatform.android: ZoomPageTransitionsBuilder()},
       ),
+      // Fades 200 ms after a tap. The default one takes 600: the page it opens
+      // froze it halfway, and coming back showed the item still lit.
+      splashFactory: InkSplash.splashFactory,
       canvasColor: amoledBlack,
       appBarTheme: const AppBarTheme(
         backgroundColor: amoledBlack,

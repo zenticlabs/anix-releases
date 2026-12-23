@@ -19,7 +19,7 @@ List<ImageProvider> yearCardPictures(YearRecap recap, UserProfile profile) => [
     for (final title in recap.ranked.take(3)) title.media.bestCover,
     for (final month in recap.months) month.best?.bestCover,
   ]),
-  for (final name in ['suri_popcorn', 'suri_lying', 'icon_sun', 'icon_ink'])
+  for (final name in ['suri_popcorn', 'icon_sun', 'icon_ink'])
     shareCardAsset(name),
 ];
 

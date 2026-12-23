@@ -194,6 +194,12 @@ class MyListViewModel extends ChangeNotifier
         ];
 
   @override
+  Future<Map<int, Set<String>>> readListTags() => _mediaRepository.getListTags(
+    userName: _authViewModel.session.username,
+    type: selectedType,
+  );
+
+  @override
   bool Function(MediaListEntry entry)? get sinks =>
       selectedStatus == null || _customList != null ? null : isToCome;
 

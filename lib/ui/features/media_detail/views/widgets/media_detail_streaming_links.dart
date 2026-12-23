@@ -1,10 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_link.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
-import 'package:anix/ui/features/media_detail/views/media_detail_widgets.dart';
+import 'package:anix/ui/core/utils/pill_rows.dart';
+import 'package:anix/ui/features/media_detail/views/widgets/media_detail_section_header.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -13,12 +16,10 @@ class MediaDetailStreamingLinks extends StatefulWidget {
   const MediaDetailStreamingLinks({
     super.key,
     required this.media,
-    required this.accent,
     required this.onOpenUrl,
   });
 
   final Media media;
-  final Color accent;
   final ValueChanged<String> onOpenUrl;
 
   @override
@@ -27,59 +28,63 @@ class MediaDetailStreamingLinks extends StatefulWidget {
 }
 
 class _MediaDetailStreamingLinksState extends State<MediaDetailStreamingLinks> {
-  static const int _collapsedCount = 6;
+  static const int _shortRows = 2;
+  static const double _spacing = 8;
 
   bool _showsAll = false;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final links = MediaLink.sortedFor(
-      widget.media.streamingLinks,
-      Localizations.localeOf(context).languageCode,
-    );
-    // One hidden pill would take the room of the button that shows it.
-    final canCollapse = links.length > _collapsedCount + 1;
-    final shown = canCollapse && !_showsAll
-        ? links.take(_collapsedCount)
-        : links;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 22),
-        MediaDetailSectionTitle(
-          widget.media.type == MediaType.anime
-              ? l10n.whereToWatch
-              : l10n.whereToRead,
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+    final pills = [
+      for (final link in MediaLink.sortedFor(
+        widget.media.streamingLinks,
+        Localizations.localeOf(context).languageCode,
+      ))
+        _LinkPill(link: link, onTap: () => widget.onOpenUrl(link.url)),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final short = countInRows(
+          pills.map((pill) => pill.widthIn(context)),
+          maxWidth: constraints.maxWidth,
+          rows: _shortRows,
+          spacing: _spacing,
+        );
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final link in shown)
-              _LinkPill(link: link, onTap: () => widget.onOpenUrl(link.url)),
+            MediaDetailSectionHeader(
+              title: widget.media.type == MediaType.anime
+                  ? l10n.whereToWatch
+                  : l10n.whereToRead,
+              total: pills.length,
+              expanded: _showsAll,
+              onToggle: short < pills.length
+                  ? () => setState(() => _showsAll = !_showsAll)
+                  : null,
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topLeft,
+              child: SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  spacing: _spacing,
+                  runSpacing: 8,
+                  children: [...pills.take(_showsAll ? pills.length : short)],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              l10n.linksAvailabilityNote,
+              style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
+            ),
           ],
-        ),
-        if (canCollapse)
-          TextButton(
-            onPressed: () => setState(() => _showsAll = !_showsAll),
-            style: TextButton.styleFrom(
-              foregroundColor: widget.accent,
-              padding: EdgeInsets.zero,
-              minimumSize: const Size(44, 44),
-            ),
-            child: Text(
-              _showsAll ? l10n.seeLess : '${l10n.seeAll} (${links.length})',
-            ),
-          )
-        else
-          const SizedBox(height: 10),
-        Text(
-          l10n.linksAvailabilityNote,
-          style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
-        ),
-      ],
+        );
+      },
     );
   }
 }
@@ -90,9 +95,36 @@ class _LinkPill extends StatelessWidget {
   final MediaLink link;
   final VoidCallback onTap;
 
+  static const _padding = EdgeInsets.fromLTRB(8, 6, 14, 6);
+  static const double _gap = 10;
+  static const _nameStyle = TextStyle(
+    fontSize: 13,
+    fontWeight: FontWeight.w700,
+    color: AppTheme.textPrimary,
+  );
+  static const _detailStyle = TextStyle(
+    fontSize: 11,
+    color: AppTheme.textSecondary,
+  );
+
+  String _detail(BuildContext context) =>
+      [?link.note, ?link.languageLabel(context.l10n)].join(' · ');
+
+  double widthIn(BuildContext context) =>
+      _padding.horizontal +
+      _SiteMark._size +
+      _gap +
+      math.max(
+        spanWidth(context, TextSpan(text: link.site, style: _nameStyle)),
+        spanWidth(
+          context,
+          TextSpan(text: _detail(context), style: _detailStyle),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
-    final detail = [?link.note, ?link.languageLabel(context.l10n)].join(' · ');
+    final detail = _detail(context);
     return Semantics(
       link: true,
       child: Material(
@@ -104,12 +136,12 @@ class _LinkPill extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 14, 6),
+              padding: _padding,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _SiteMark(link: link),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: _gap),
                   Flexible(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -119,21 +151,14 @@ class _LinkPill extends StatelessWidget {
                           link.site,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: AppTheme.textPrimary,
-                          ),
+                          style: _nameStyle,
                         ),
                         if (detail.isNotEmpty)
                           Text(
                             detail,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: AppTheme.textSecondary,
-                            ),
+                            style: _detailStyle,
                           ),
                       ],
                     ),

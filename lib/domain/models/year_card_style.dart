@@ -1,9 +1,9 @@
 /// The looks of the picture that shares someone's year.
 enum YearCardStyle {
-  /// How many titles, next to Suri, and the favorite of the year.
+  /// How many titles, and the favorite of the year.
   poster,
 
-  /// The three best scored titles, Suri lying on the first one.
+  /// The three best scored titles.
   podium,
 
   /// The best title of each month.
@@ -12,6 +12,6 @@ enum YearCardStyle {
   /// The most numbers: hours, genres and a bar per month.
   numbers;
 
-  /// Whether Suri is on it, unless the user leaves her out.
-  bool get hasSuri => this == poster || this == podium;
+  /// Whether the user can put Suri on it.
+  bool get hasSuri => this == poster;
 }

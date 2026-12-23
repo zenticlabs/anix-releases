@@ -9,6 +9,11 @@ import 'package:intl/intl.dart';
 String formatStatsInt(AppLocalizations l10n, int value) =>
     NumberFormat.decimalPattern(l10n.localeName).format(value);
 
+/// [formatStatsInt], shortened from 10,000 on ("316K"), for narrow places.
+String formatStatsShort(AppLocalizations l10n, int value) => value < 10000
+    ? formatStatsInt(l10n, value)
+    : NumberFormat.compact(locale: l10n.localeName).format(value);
+
 String formatStatsHours(AppLocalizations l10n, int minutes) {
   if (minutes <= 0) return '0h';
   final hours = minutes / 60.0;

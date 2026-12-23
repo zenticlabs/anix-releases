@@ -29,6 +29,11 @@ mixin DiscoverSuggestions on ChangeNotifier {
   Object? _suggestionsError;
   Object? get suggestionsError => _suggestionsError;
 
+  bool _suggestionsPaused = false;
+
+  /// Whether the last look up was skipped to spare AniList's request limit.
+  bool get suggestionsPaused => _suggestionsPaused;
+
   int _suggestionsRequestId = 0;
   bool _suggestionsInFlight = false;
 
@@ -43,6 +48,7 @@ mixin DiscoverSuggestions on ChangeNotifier {
     _suggestionsRequestId++;
     _suggestionQuery = query;
     _suggestionsError = null;
+    _suggestionsPaused = false;
     if (query.length < minSuggestionTextLength) {
       _suggestions = SearchSuggestions.empty;
       _isLoadingSuggestions = false;
@@ -61,13 +67,15 @@ mixin DiscoverSuggestions on ChangeNotifier {
         lookedUp = _suggestionQuery;
         var items = SearchSuggestions.empty;
         Object? error;
+        var isPaused = false;
         try {
           items = await suggestionsRepository.searchSuggestions(
             lookedUp,
             type: suggestionsType,
           );
         } on AniListException catch (e) {
-          if (e.code != AniListErrorCode.rateLimited) error = e;
+          isPaused = e.code == AniListErrorCode.rateLimited;
+          if (!isPaused) error = e;
         } catch (e) {
           error = e;
         }
@@ -77,6 +85,7 @@ mixin DiscoverSuggestions on ChangeNotifier {
         }
         _suggestions = items;
         _suggestionsError = error;
+        _suggestionsPaused = isPaused;
         _isLoadingSuggestions = false;
         notifyListeners();
       }
@@ -92,5 +101,6 @@ mixin DiscoverSuggestions on ChangeNotifier {
     _suggestionQuery = '';
     _isLoadingSuggestions = false;
     _suggestionsError = null;
+    _suggestionsPaused = false;
   }
 }

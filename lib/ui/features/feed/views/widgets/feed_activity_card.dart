@@ -3,9 +3,11 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/collapsible_box.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_action.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_activity_user_header.dart';
+import 'package:anix/ui/features/reviews/views/widgets/post_text.dart';
 import 'package:flutter/material.dart';
 
 class FeedActivityCard extends StatelessWidget {
@@ -226,15 +228,12 @@ class FeedActivityCard extends StatelessWidget {
                         onTap: selectionMode ? null : onTapUser,
                         trailing: trailingAction,
                       ),
-                      const SizedBox(height: 10),
-                      Text(
-                        item.cleanText,
-                        maxLines: 6,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          color: AppTheme.textPrimary,
-                          height: 1.45,
+                      const SizedBox(height: 2),
+                      IgnorePointer(
+                        ignoring: selectionMode,
+                        child: CollapsibleBox(
+                          maxHeight: 320,
+                          child: PostText(html: item.text, fontSize: 14.5),
                         ),
                       ),
                     ],

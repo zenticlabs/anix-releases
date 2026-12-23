@@ -14,12 +14,16 @@ class StatsDonutChart extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelect,
     required this.minHeight,
+    this.legendFlex = 9,
   });
 
   final List<({String label, int count})> items;
   final int selectedIndex;
   final ValueChanged<int> onSelect;
   final double minHeight;
+
+  /// Width of the list against 11 for the ring; more for long names.
+  final int legendFlex;
 
   static List<Color> _colors(Color primary) => [
     primary,
@@ -73,14 +77,14 @@ class StatsDonutChart extends StatelessWidget {
           ),
           const SizedBox(width: 16),
           Expanded(
-            flex: 9,
+            flex: legendFlex,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (var i = 0; i < items.length; i++)
                   _LegendRow(
                     label: items[i].label,
-                    count: formatStatsInt(context.l10n, items[i].count),
+                    count: formatStatsShort(context.l10n, items[i].count),
                     color: colors[i % colors.length],
                     selected: i == selectedIndex,
                     onTap: () => onSelect(i),
@@ -145,7 +149,13 @@ class _LegendRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Text(count, style: style),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 56),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(count, style: style),
+                ),
+              ),
             ],
           ),
         ),

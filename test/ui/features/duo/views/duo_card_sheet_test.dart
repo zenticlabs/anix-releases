@@ -85,7 +85,7 @@ void main() {
     tester,
   ) async {
     final vm = await pumpSheet(tester);
-    expect(vm.style, DuoCardStyle.suri);
+    expect(vm.style, DuoCardStyle.faces);
 
     await tester.tap(find.text('Scoreboard'));
     await tester.pumpAndSettle();
@@ -113,7 +113,7 @@ void main() {
     final vm = await pumpSheet(tester);
     await tester.fling(find.byType(PageView), const Offset(-250, 0), 900);
     await tester.pumpAndSettle();
-    expect(vm.style, DuoCardStyle.faces);
+    expect(vm.style, DuoCardStyle.cover);
   });
 
   testWidgets('opens on the look last picked and fits large text', (

@@ -1,6 +1,7 @@
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
 import 'package:anix/ui/features/notifications/view_models/notifications_view_model.dart';
 import 'package:anix/ui/features/notifications/view_models/phone_notifications_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/account_options_view_model.dart';
@@ -34,6 +35,15 @@ class SessionScope extends StatelessWidget {
         InheritedProvider<MyListViewModel>(
           dispose: _dispose,
           create: (context) => MyListViewModel(
+            mediaRepository: context.read(),
+            authViewModel: context.read(),
+            preferences: context.read(),
+          ),
+        ),
+        InheritedProvider<SeriesGroupsViewModel>(
+          dispose: _dispose,
+          create: (context) => SeriesGroupsViewModel(
+            list: context.read(),
             mediaRepository: context.read(),
             authViewModel: context.read(),
             preferences: context.read(),

@@ -68,6 +68,9 @@ mixin FeedChanges on FeedSelection, WatchingNowTurns {
       case FollowChanged():
         followsStale = true;
         _refreshSoon();
+      case CharacterFavouriteChanged() || StaffFavouriteChanged():
+        // The Feed shows neither.
+        break;
       case ActivityPosted():
         // Posts are written in the Feed, which lists them itself.
         break;

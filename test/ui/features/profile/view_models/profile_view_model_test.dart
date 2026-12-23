@@ -129,6 +129,20 @@ void main() {
     expect(vm.data!.activities.first.id, 1);
     expect(vm.data!.activities.first.isLiked, isTrue);
 
+    const maki = UserCharacterFavourite(id: 34470, name: 'Kurisu Makise');
+    repo.tell(const CharacterFavouriteChanged(maki, isFavourite: true));
+    await pumpEventQueue();
+    expect(vm.data!.favourites.characters.last.id, 34470);
+    expect(vm.profile!.favouriteCharacterIds, contains(34470));
+    repo.tell(const CharacterFavouriteChanged(maki, isFavourite: false));
+    await pumpEventQueue();
+    expect(vm.profile!.favouriteCharacterIds, isNot(contains(34470)));
+
+    const oda = UserStaffFavourite(id: 96881, name: 'Eiichiro Oda');
+    repo.tell(const StaffFavouriteChanged(oda, isFavourite: true));
+    await pumpEventQueue();
+    expect(vm.data!.favourites.staff.last.id, 96881);
+
     repo.tell(const FollowChanged(9, isFollowing: true));
     await pumpEventQueue();
     expect(vm.data!.followingCount, following + 1);

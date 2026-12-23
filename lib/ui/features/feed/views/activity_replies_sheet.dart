@@ -12,7 +12,9 @@ import 'package:anix/ui/features/feed/views/widgets/activity_context_header.dart
 import 'package:anix/ui/features/feed/views/widgets/activity_reply_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
+/// "3d ago" while recent, then the date.
 String formatActivityRelativeTime(
   AppLocalizations l10n,
   DateTime date, [
@@ -23,7 +25,8 @@ String formatActivityRelativeTime(
   if (diff.inSeconds < 60) return l10n.timeAgoNow;
   if (diff.inMinutes < 60) return l10n.timeAgoMinutes(diff.inMinutes);
   if (diff.inHours < 24) return l10n.timeAgoHours(diff.inHours);
-  return l10n.timeAgoDays(diff.inDays);
+  if (diff.inDays < 30) return l10n.timeAgoDays(diff.inDays);
+  return DateFormat.yMMMd(l10n.localeName).format(date);
 }
 
 Future<bool> confirmDeleteActivityDialog(

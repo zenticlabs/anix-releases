@@ -58,3 +58,19 @@ final class FollowChanged extends SocialChange {
   final int userId;
   final bool isFollowing;
 }
+
+/// The viewer made a character a favourite, or no longer one.
+final class CharacterFavouriteChanged extends SocialChange {
+  const CharacterFavouriteChanged(this.character, {required this.isFavourite});
+
+  final UserCharacterFavourite character;
+  final bool isFavourite;
+}
+
+/// The viewer made a person a favourite, or no longer one.
+final class StaffFavouriteChanged extends SocialChange {
+  const StaffFavouriteChanged(this.staff, {required this.isFavourite});
+
+  final UserStaffFavourite staff;
+  final bool isFavourite;
+}

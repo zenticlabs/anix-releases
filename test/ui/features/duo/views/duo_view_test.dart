@@ -105,6 +105,7 @@ void main() {
 
       final duoVm = DuoViewModel(
         userRepository: userRepo,
+        mediaRepository: mediaRepo,
         authViewModel: authVm,
         targetUsername: 'Friend',
       );

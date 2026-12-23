@@ -38,6 +38,12 @@ class UserProfileViewModel extends ProfileDataViewModel with ListFiltering {
   @override
   List<MediaListEntry> get allEntries => listFor(_listType);
 
+  @override
+  Future<Map<int, Set<String>>> readListTags() => _mediaRepository.getListTags(
+    userName: data?.profile.name ?? username,
+    type: _listType,
+  );
+
   Future<void> loadProfile({bool force = false}) async {
     if (!force && (isLoading || data != null)) return;
     await fetchProfile(username, force: force);

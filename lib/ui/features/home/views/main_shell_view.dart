@@ -15,6 +15,7 @@ import 'package:anix/ui/features/discover/views/discover_view.dart';
 import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
 import 'package:anix/ui/features/feed/views/feed_view.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
 import 'package:anix/ui/features/my_list/views/my_list_view.dart';
 import 'package:anix/ui/features/notifications/view_models/notifications_view_model.dart';
 import 'package:anix/ui/features/notifications/view_models/phone_notifications_view_model.dart';
@@ -42,6 +43,7 @@ class _MainShellViewState extends State<MainShellView> {
 
   late final AuthViewModel _authViewModel;
   late final MyListViewModel _myListViewModel;
+  late final SeriesGroupsViewModel _seriesGroups;
   late final DiscoverViewModel _discoverViewModel;
   late final FeedViewModel _feedViewModel;
   late final ProfileViewModel _profileViewModel;
@@ -61,6 +63,7 @@ class _MainShellViewState extends State<MainShellView> {
     super.initState();
     _authViewModel = context.read<AuthViewModel>();
     _myListViewModel = context.read<MyListViewModel>();
+    _seriesGroups = context.read<SeriesGroupsViewModel>();
     _discoverViewModel = context.read<DiscoverViewModel>();
     _feedViewModel = context.read<FeedViewModel>();
     _profileViewModel = context.read<ProfileViewModel>();
@@ -207,6 +210,7 @@ class _MainShellViewState extends State<MainShellView> {
           child: MyListView(
             viewModel: _myListViewModel,
             authViewModel: _authViewModel,
+            seriesGroups: _seriesGroups,
             onOpenExplore: () => _selectTab(1),
           ),
         ),

@@ -13,7 +13,7 @@ class YearCardPoster extends StatelessWidget {
     super.key,
     required this.recap,
     required this.profile,
-    this.showsSuri = true,
+    this.showsSuri = false,
   });
 
   final YearRecap recap;

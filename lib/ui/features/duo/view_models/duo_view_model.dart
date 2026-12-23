@@ -1,3 +1,4 @@
+import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/data/repositories/user_repository.dart';
 import 'package:anix/domain/models/duo_comparison.dart';
 import 'package:anix/domain/models/media.dart';
@@ -19,11 +20,13 @@ enum DuoExclusiveSort { score, communityScore, updated, title }
 class DuoViewModel extends ChangeNotifier with SafeChangeNotifier {
   DuoViewModel({
     required this._userRepository,
+    required this._mediaRepository,
     required this._authViewModel,
     required String targetUsername,
   }) : _targetUsername = targetUsername.trim().replaceFirst(RegExp(r'^@+'), '');
 
   final UserRepository _userRepository;
+  final MediaRepository _mediaRepository;
   final AuthViewModel _authViewModel;
 
   String _targetUsername;
@@ -86,6 +89,34 @@ class DuoViewModel extends ChangeNotifier with SafeChangeNotifier {
   Map<String, int> get exclusiveGenreCounts =>
       MediaListQuery.genreCounts(_exclusiveEntries);
 
+  /// The tags of the friend's titles by media id: their list has every title
+  /// both tabs show.
+  Map<int, Set<String>> _tagsByMedia = const {};
+
+  Set<String> _tagsOf(Media media) => _tagsByMedia[media.id] ?? const {};
+
+  Future<void> _loadTags() async {
+    final tags = await _mediaRepository.getListTags(
+      userName: _targetUsername,
+      type: _selectedType,
+    );
+    _tagsByMedia = {..._tagsByMedia, ...tags};
+  }
+
+  /// Tags of the titles both have, with how many have each.
+  Future<Map<String, int>> loadSharedTagCounts() async {
+    await _loadTags();
+    return MediaListQuery.tagCounts(
+      currentComparison?.shared.map((item) => item.friendEntry) ?? const [],
+      _tagsByMedia,
+    );
+  }
+
+  Future<Map<String, int>> loadExclusiveTagCounts() async {
+    await _loadTags();
+    return MediaListQuery.tagCounts(_exclusiveEntries, _tagsByMedia);
+  }
+
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
@@ -108,7 +139,10 @@ class DuoViewModel extends ChangeNotifier with SafeChangeNotifier {
         case DuoSharedFilter.bothCompleted:
           if (!item.bothCompleted) return false;
       }
-      return _sharedAttributes.matches(item.media) &&
+      return _sharedAttributes.matches(
+            item.media,
+            mediaTags: _tagsOf(item.media),
+          ) &&
           item.media.title.matches(q);
     }).toList();
 
@@ -182,7 +216,10 @@ class DuoViewModel extends ChangeNotifier with SafeChangeNotifier {
             return false;
           }
       }
-      return _exclusiveAttributes.matches(entry.media) &&
+      return _exclusiveAttributes.matches(
+            entry.media,
+            mediaTags: _tagsOf(entry.media),
+          ) &&
           entry.media.title.matches(q);
     }).toList();
 

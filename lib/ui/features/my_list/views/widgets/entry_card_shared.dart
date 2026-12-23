@@ -212,3 +212,33 @@ String buildEntryProgressText(
   }
   return '${entryProgressNumbers(l10n, entry)}$volSuffix';
 }
+
+/// The foot of a completed card: when it was finished.
+class EntryFinishedLine extends StatelessWidget {
+  const EntryFinishedLine({super.key, required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 10, bottom: 3),
+    child: Row(
+      children: [
+        const Icon(AppIcons.check, size: 15, color: AppTheme.textSecondary),
+        const SizedBox(width: 5),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}

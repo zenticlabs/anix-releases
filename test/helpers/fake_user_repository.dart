@@ -8,8 +8,10 @@ import 'package:anix/domain/models/duo_comparison.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
+import 'package:anix/domain/models/person_detail.dart';
 import 'package:anix/domain/models/social_change.dart';
 import 'package:anix/domain/models/user_profile.dart';
+import 'package:anix/domain/utils/review_text.dart';
 
 class FakeUserRepository extends UserRepository {
   FakeUserRepository(MediaRepository mediaRepository)
@@ -123,7 +125,13 @@ class FakeUserRepository extends UserRepository {
       name: 'Rintarou Okabe',
       nativeName: '岡部倫太郎',
       favourites: 12345,
-      description: 'Cientista louco <i>Hououin Kyouma</i>.',
+      about: [
+        ReviewBlock(ReviewBlockKind.paragraph, [
+          ReviewSpan('Cientista louco '),
+          ReviewSpan('Hououin Kyouma', italic: true),
+          ReviewSpan('.'),
+        ]),
+      ],
       siteUrl: 'https://anilist.co/character/35252',
     );
   }

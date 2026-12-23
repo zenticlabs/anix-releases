@@ -17,11 +17,22 @@ class MangaAccentScope extends StatelessWidget {
     if (!isManga) return child;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final focused = theme.inputDecorationTheme.focusedBorder;
     return Theme(
       data: theme.copyWith(
         colorScheme: scheme.copyWith(
           primary: scheme.secondary,
           onPrimary: scheme.onSecondary,
+        ),
+        textSelectionTheme: theme.textSelectionTheme.copyWith(
+          cursorColor: scheme.secondary,
+          selectionHandleColor: scheme.secondary,
+          selectionColor: scheme.secondary.withValues(alpha: 0.4),
+        ),
+        inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+          focusedBorder: focused?.copyWith(
+            borderSide: focused.borderSide.copyWith(color: scheme.secondary),
+          ),
         ),
       ),
       child: child,

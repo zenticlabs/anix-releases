@@ -1,10 +1,11 @@
-/// Media catalogue, list entries, airing schedule and characters.
+/// Media catalogue, list entries and airing schedule.
 ///
 /// Verified against AniList GraphQL API v2. Shared selections live in
 /// `AniListFragments`; queries interpolate them as `${AniListFragments.x}`.
 library;
 
 import 'package:anix/data/services/queries/fragments.dart';
+import 'package:anix/data/services/queries/review_queries.dart';
 
 abstract final class MediaQueries {
   static const String mediaListCollectionQuery =
@@ -33,6 +34,72 @@ abstract final class MediaQueries {
             }
           }
         }
+      }
+    }
+  ''';
+
+  /// What each title of a list follows or is followed by, kept apart from
+  /// the list itself: only the grouping by series needs it. One point.
+  static const String seriesLinksQuery = '''
+    query (\$userName: String, \$type: MediaType) {
+      MediaListCollection(userName: \$userName, type: \$type) {
+        lists {
+          entries {
+            mediaId
+            media {
+              relations {
+                edges {
+                  relationType(version: 2)
+                  node {
+                    id
+                    type
+                    format
+                    status
+                    episodes
+                    seasonYear
+                    startDate { year month day }
+                    isAdult
+                    title { userPreferred romaji english native }
+                    coverImage { extraLarge large color }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ''';
+
+  /// The tags of each title of a list, kept apart from the list itself (they
+  /// would double its size): only its filters need them. One point.
+  static const String listTagsQuery = '''
+    query (\$userName: String, \$type: MediaType) {
+      MediaListCollection(userName: \$userName, type: \$type) {
+        lists {
+          entries {
+            mediaId
+            media {
+              tags {
+                name
+                rank
+                isMediaSpoiler
+                isGeneralSpoiler
+                isAdult
+              }
+            }
+          }
+        }
+      }
+    }
+  ''';
+
+  /// Every tag there is. One point.
+  static const String tagCollectionQuery = '''
+    query {
+      MediaTagCollection {
+        name
+        isAdult
       }
     }
   ''';
@@ -104,6 +171,8 @@ abstract final class MediaQueries {
       \$search: String,
       \$genreIn: [String],
       \$genreNotIn: [String],
+      \$tagIn: [String],
+      \$tagNotIn: [String],
       \$formatIn: [MediaFormat],
       \$status: MediaStatus,
       \$season: MediaSeason,
@@ -124,6 +193,8 @@ abstract final class MediaQueries {
           search: \$search,
           genre_in: \$genreIn,
           genre_not_in: \$genreNotIn,
+          tag_in: \$tagIn,
+          tag_not_in: \$tagNotIn,
           format_in: \$formatIn,
           status: \$status,
           season: \$season,
@@ -243,6 +314,32 @@ abstract final class MediaQueries {
       Media(id: \$id) {
         ${AniListFragments.mediaSummaryFields}
         isFavourite
+        popularity
+        favourites
+        tags {
+          name
+          rank
+          isMediaSpoiler
+          isGeneralSpoiler
+          isAdult
+        }
+        rankings {
+          rank
+          type
+          allTime
+          season
+          year
+        }
+        stats {
+          scoreDistribution {
+            score
+            amount
+          }
+          statusDistribution {
+            status
+            amount
+          }
+        }
         externalLinks {
           url
           site
@@ -305,10 +402,18 @@ abstract final class MediaQueries {
         }
         relations {
           edges {
-            relationType
+            relationType(version: 2)
             node {
               ${AniListFragments.mediaSummaryFields}
             }
+          }
+        }
+        reviews(page: 1, perPage: 3, sort: [RATING_DESC]) {
+          pageInfo {
+            hasNextPage
+          }
+          nodes {
+            ${ReviewQueries.summaryFields}
           }
         }
         recommendations(page: 1, perPage: 10, sort: [RATING_DESC]) {
@@ -355,32 +460,6 @@ abstract final class MediaQueries {
             mediaRecommendation {
               ${AniListFragments.mediaSummaryFields}
             }
-          }
-        }
-      }
-    }
-  ''';
-
-  static const String characterDetailQuery =
-      '''
-    query (\$id: Int!) {
-      Character(id: \$id) {
-        id
-        favourites
-        siteUrl
-        name {
-          full
-          userPreferred
-          native
-        }
-        image {
-          large
-          medium
-        }
-        description(asHtml: false)
-        media(page: 1, perPage: 8, sort: [POPULARITY_DESC]) {
-          nodes {
-            ${AniListFragments.mediaSummaryFields}
           }
         }
       }

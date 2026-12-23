@@ -22,6 +22,7 @@ class ProfileOverviewTabContent extends StatelessWidget {
     required this.isMediaInMyList,
     required this.onTapMedia,
     required this.onTapCharacter,
+    required this.onTapStaff,
     required this.onTapSeeStats,
     this.onOpenUrl,
     this.animeEntries = const [],
@@ -37,6 +38,7 @@ class ProfileOverviewTabContent extends StatelessWidget {
   final bool Function(int mediaId) isMediaInMyList;
   final ValueChanged<Media> onTapMedia;
   final ValueChanged<UserCharacterFavourite> onTapCharacter;
+  final ValueChanged<UserStaffFavourite> onTapStaff;
   final VoidCallback onTapSeeStats;
   final ValueChanged<String>? onOpenUrl;
   final List<MediaListEntry> animeEntries;
@@ -178,12 +180,7 @@ class ProfileOverviewTabContent extends StatelessWidget {
                     title: st.name,
                     width: 78,
                     aspectRatio: 0.74,
-                    onTap: () {
-                      final url = st.siteUrl;
-                      if (url != null && url.isNotEmpty && onOpenUrl != null) {
-                        onOpenUrl!(url);
-                      }
-                    },
+                    onTap: () => onTapStaff(st),
                   );
                 },
               ),

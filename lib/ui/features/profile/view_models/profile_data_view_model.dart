@@ -16,6 +16,7 @@ abstract class ProfileDataViewModel extends ChangeNotifier
     required this.authViewModel,
   }) {
     _changes = userRepository.changes.listen((change) {
+      onChange(change);
       final before = _data;
       if (before == null) return;
       _data = withChange(before, change);
@@ -68,6 +69,10 @@ abstract class ProfileDataViewModel extends ChangeNotifier
 
   /// [current] after something the viewer did, here or on another screen;
   /// itself when it is not affected.
+  /// Called with every change, even before there is a profile.
+  @protected
+  void onChange(SocialChange change) {}
+
   @protected
   @mustCallSuper
   FullUserProfileData withChange(

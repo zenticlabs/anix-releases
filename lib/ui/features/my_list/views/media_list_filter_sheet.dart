@@ -1,10 +1,12 @@
 import 'package:anix/domain/models/media.dart';
+import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/widgets/choice_field.dart';
 import 'package:anix/ui/core/widgets/filter_sheet_scaffold.dart';
 import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/core/widgets/multi_pick_field.dart';
+import 'package:anix/ui/core/widgets/tags_field.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:flutter/material.dart';
 
@@ -16,10 +18,12 @@ Future<void> showMediaListFilterSheet({
   required String? initialFormatFilter,
   required Set<String> initialGenreFilters,
   required Set<String> initialExcludedGenres,
+  required TagFilter initialTags,
   required ListSortOption initialSortOption,
   required bool initialSortAscending,
   required List<String> availableFormats,
   required Map<String, int> genreCounts,
+  required Future<Map<String, int>> Function() loadTagCounts,
   required int newEpCount,
   String? scoreSortLabel,
   required int Function({
@@ -27,6 +31,7 @@ Future<void> showMediaListFilterSheet({
     required String? formatFilter,
     required Set<String> genreFilters,
     required Set<String> excludedGenres,
+    required TagFilter tags,
   })
   previewCount,
   required void Function({
@@ -34,6 +39,7 @@ Future<void> showMediaListFilterSheet({
     required String? formatFilter,
     required Set<String> genreFilters,
     required Set<String> excludedGenres,
+    required TagFilter tags,
     required ListSortOption sortOption,
     required bool sortAscending,
   })
@@ -49,10 +55,12 @@ Future<void> showMediaListFilterSheet({
       initialFormatFilter: initialFormatFilter,
       initialGenreFilters: initialGenreFilters,
       initialExcludedGenres: initialExcludedGenres,
+      initialTags: initialTags,
       initialSortOption: initialSortOption,
       initialSortAscending: initialSortAscending,
       availableFormats: availableFormats,
       genreCounts: genreCounts,
+      loadTagCounts: loadTagCounts,
       newEpCount: newEpCount,
       scoreSortLabel: scoreSortLabel ?? context.l10n.sortScore,
       previewCount: previewCount,
@@ -68,10 +76,12 @@ class _ListFilterSheet extends StatefulWidget {
     required this.initialFormatFilter,
     required this.initialGenreFilters,
     required this.initialExcludedGenres,
+    required this.initialTags,
     required this.initialSortOption,
     required this.initialSortAscending,
     required this.availableFormats,
     required this.genreCounts,
+    required this.loadTagCounts,
     required this.newEpCount,
     required this.scoreSortLabel,
     required this.previewCount,
@@ -83,10 +93,12 @@ class _ListFilterSheet extends StatefulWidget {
   final String? initialFormatFilter;
   final Set<String> initialGenreFilters;
   final Set<String> initialExcludedGenres;
+  final TagFilter initialTags;
   final ListSortOption initialSortOption;
   final bool initialSortAscending;
   final List<String> availableFormats;
   final Map<String, int> genreCounts;
+  final Future<Map<String, int>> Function() loadTagCounts;
   final int newEpCount;
   final String scoreSortLabel;
   final int Function({
@@ -94,6 +106,7 @@ class _ListFilterSheet extends StatefulWidget {
     required String? formatFilter,
     required Set<String> genreFilters,
     required Set<String> excludedGenres,
+    required TagFilter tags,
   })
   previewCount;
   final void Function({
@@ -101,6 +114,7 @@ class _ListFilterSheet extends StatefulWidget {
     required String? formatFilter,
     required Set<String> genreFilters,
     required Set<String> excludedGenres,
+    required TagFilter tags,
     required ListSortOption sortOption,
     required bool sortAscending,
   })
@@ -115,6 +129,7 @@ class _ListFilterSheetState extends State<_ListFilterSheet> {
   late String? _formatFilter;
   late Set<String> _genreFilters;
   late Set<String> _excludedGenres;
+  late TagFilter _tags;
   late ListSortOption _sortOption;
   late bool _sortAscending;
 
@@ -125,6 +140,7 @@ class _ListFilterSheetState extends State<_ListFilterSheet> {
     _formatFilter = widget.initialFormatFilter;
     _genreFilters = widget.initialGenreFilters;
     _excludedGenres = widget.initialExcludedGenres;
+    _tags = widget.initialTags;
     _sortOption = widget.initialSortOption;
     _sortAscending = widget.initialSortAscending;
   }
@@ -135,6 +151,7 @@ class _ListFilterSheetState extends State<_ListFilterSheet> {
       _formatFilter = null;
       _genreFilters = const {};
       _excludedGenres = const {};
+      _tags = TagFilter.none;
       _sortOption = ListSortOption.updated;
       _sortAscending = false;
     });
@@ -146,6 +163,7 @@ class _ListFilterSheetState extends State<_ListFilterSheet> {
       formatFilter: _formatFilter,
       genreFilters: _genreFilters,
       excludedGenres: _excludedGenres,
+      tags: _tags,
       sortOption: _sortOption,
       sortAscending: _sortAscending,
     );
@@ -163,12 +181,14 @@ class _ListFilterSheetState extends State<_ListFilterSheet> {
       formatFilter: _formatFilter,
       genreFilters: _genreFilters,
       excludedGenres: _excludedGenres,
+      tags: _tags,
     );
     final hasAnyDraft =
         _quickFilter != ListQuickFilter.all ||
         _formatFilter != null ||
         _genreFilters.isNotEmpty ||
         _excludedGenres.isNotEmpty ||
+        _tags.isActive ||
         _sortOption != ListSortOption.updated ||
         _sortAscending;
 
@@ -262,20 +282,28 @@ class _ListFilterSheetState extends State<_ListFilterSheet> {
         if (genres.isNotEmpty) ...[
           const SizedBox(height: 16),
           // A title must have every included genre and none left out.
-          MultiPickField(
-            label: l10n.genres,
-            options: MultiPickField.byCount({
-              for (final genre in {..._genreFilters, ..._excludedGenres})
-                genre: 0,
-              ...genres,
-            }),
-            picks: (included: _genreFilters, excluded: _excludedGenres),
-            allowExclude: true,
-            searchHint: l10n.searchGenresHint,
-            onChanged: (picks) => setState(() {
-              _genreFilters = picks.included;
-              _excludedGenres = picks.excluded;
-            }),
+          LabeledFieldRow(
+            left: MultiPickField(
+              label: l10n.genres,
+              options: MultiPickField.byCount({
+                for (final genre in {..._genreFilters, ..._excludedGenres})
+                  genre: 0,
+                ...genres,
+              }),
+              picks: (included: _genreFilters, excluded: _excludedGenres),
+              allowExclude: true,
+              searchHint: l10n.searchGenresHint,
+              onChanged: (picks) => setState(() {
+                _genreFilters = picks.included;
+                _excludedGenres = picks.excluded;
+              }),
+            ),
+            right: TagsField(
+              load: () async =>
+                  MultiPickField.byCount(await widget.loadTagCounts()),
+              picks: _tags,
+              onChanged: (tags) => setState(() => _tags = tags),
+            ),
           ),
         ],
       ],

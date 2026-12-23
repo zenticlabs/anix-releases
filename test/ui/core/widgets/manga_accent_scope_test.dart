@@ -12,12 +12,23 @@ void main() {
             primary: Colors.blue,
             secondary: Colors.orange,
           ),
+          inputDecorationTheme: const InputDecorationTheme(
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: Colors.blue),
+            ),
+          ),
         ),
         home: MangaAccentScope(
           isManga: isManga,
           child: Builder(
             builder: (context) {
               scheme = Theme.of(context).colorScheme;
+              final field = Theme.of(context).inputDecorationTheme;
+              expect(field.focusedBorder?.borderSide.color, scheme.primary);
+              expect(
+                Theme.of(context).textSelectionTheme.cursorColor,
+                isManga ? scheme.primary : isNull,
+              );
               return const SizedBox();
             },
           ),

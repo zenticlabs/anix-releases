@@ -1,5 +1,7 @@
+import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 /// Comments or likes of a feed activity: the icon, with its number only when
 /// there is one to show. Not tappable without [onTap].
@@ -34,7 +36,9 @@ class FeedAction extends StatelessWidget {
               if (count > 0) ...[
                 const SizedBox(width: 4),
                 Text(
-                  '$count',
+                  NumberFormat.decimalPattern(
+                    context.l10n.localeName,
+                  ).format(count),
                   style: TextStyle(
                     fontSize: 12.5,
                     fontWeight: FontWeight.w700,

@@ -1,13 +1,23 @@
 /// Normalizes AniList HTML/markdown snippets into readable plain text.
 String cleanAniListMarkup(String raw) {
-  var cleaned = raw
+  final cleaned = raw
       .replaceAll(RegExp(r'<!--[\s\S]*?-->'), '')
       .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
       .replaceAll(RegExp(r'</p\s*>', caseSensitive: false), '\n\n')
       .replaceAll(RegExp(r'</?[a-zA-Z][^>]*>'), '')
       .replaceAll('~!', '')
       .replaceAll('!~', '')
-      .replaceAll('~~~', '')
+      .replaceAll('~~~', '');
+
+  return decodeHtmlEntities(
+    cleaned,
+  ).replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
+}
+
+/// Turns `&amp;`, `&#39;` and the like into the characters they stand for.
+String decodeHtmlEntities(String raw) {
+  if (!raw.contains('&')) return raw;
+  var cleaned = raw
       .replaceAll('&quot;', '"')
       .replaceAll('&ldquo;', '"')
       .replaceAll('&rdquo;', '"')
@@ -34,8 +44,5 @@ String cleanAniListMarkup(String raw) {
     return String.fromCharCode(code);
   });
 
-  return cleaned
-      .replaceAll('&amp;', '&')
-      .replaceAll(RegExp(r'\n{3,}'), '\n\n')
-      .trim();
+  return cleaned.replaceAll('&amp;', '&');
 }

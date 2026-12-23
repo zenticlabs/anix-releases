@@ -5,7 +5,7 @@ import 'package:anix/domain/utils/anilist_text_cleaner.dart';
 import 'package:anix/domain/utils/json_reading.dart';
 import 'package:anix/domain/utils/person_name.dart';
 
-/// A user's full profile page: favourites, characters, staff and studios.
+/// A character, as lists and favourites show them.
 class UserCharacterFavourite {
   const UserCharacterFavourite({
     required this.id,
@@ -28,50 +28,7 @@ class UserCharacterFavourite {
       );
 }
 
-class CharacterDetail {
-  const CharacterDetail({
-    required this.id,
-    required this.name,
-    this.nativeName,
-    this.imageUrl,
-    this.description,
-    this.favourites = 0,
-    this.siteUrl,
-    this.media = const [],
-  });
-
-  final int id;
-  final String name;
-  final String? nativeName;
-  final String? imageUrl;
-  final String? description;
-  final int favourites;
-  final String? siteUrl;
-  final List<Media> media;
-
-  String get cleanDescription {
-    final raw = description;
-    if (raw == null || raw.trim().isEmpty) return '';
-    return cleanAniListMarkup(raw);
-  }
-
-  factory CharacterDetail.fromJson(Map<String, dynamic> json) =>
-      CharacterDetail(
-        id: json.integer('id'),
-        name: preferredName(json['name']),
-        nativeName: json.object('name').textOrNull('native')?.trim(),
-        imageUrl: json.pictureUrl('image'),
-        description: json.textOrNull('description'),
-        favourites: json.integer('favourites'),
-        siteUrl: json.textOrNull('siteUrl'),
-        media: json
-            .object('media')
-            .objects('nodes')
-            .map(Media.fromJson)
-            .toList(),
-      );
-}
-
+/// Someone who makes titles, as lists and favourites show them.
 class UserStaffFavourite {
   const UserStaffFavourite({
     required this.id,
@@ -137,6 +94,34 @@ class UserFavourites {
       characters.isEmpty &&
       staff.isEmpty &&
       studios.isEmpty;
+
+  UserFavourites withCharacter(
+    UserCharacterFavourite character, {
+    required bool favourite,
+  }) => UserFavourites(
+    anime: anime,
+    manga: manga,
+    characters: [
+      ...characters.where((other) => other.id != character.id),
+      if (favourite) character,
+    ],
+    staff: staff,
+    studios: studios,
+  );
+
+  UserFavourites withStaff(
+    UserStaffFavourite person, {
+    required bool favourite,
+  }) => UserFavourites(
+    anime: anime,
+    manga: manga,
+    characters: characters,
+    staff: [
+      ...staff.where((other) => other.id != person.id),
+      if (favourite) person,
+    ],
+    studios: studios,
+  );
 
   UserFavourites withFavourite(Media media, {required bool favourite}) {
     List<Media> edited(List<Media> titles, MediaType type) => media.type != type

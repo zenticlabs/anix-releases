@@ -83,7 +83,7 @@ abstract final class ActivityQueries {
       SaveTextActivity(text: \$text) {
         __typename
         id
-        text(asHtml: false)
+        text(asHtml: true)
         createdAt
         likeCount
         isLiked
@@ -114,7 +114,6 @@ abstract final class ActivityQueries {
     query (\$activityId: Int!, \$page: Int, \$perPage: Int) {
       Page(page: \$page, perPage: \$perPage) {
         pageInfo {
-          total
           currentPage
           hasNextPage
         }

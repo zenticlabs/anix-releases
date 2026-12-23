@@ -26,7 +26,7 @@ class _MediaDetailSynopsisState extends State<MediaDetailSynopsis> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 22),
+        const SizedBox(height: 12),
         MediaDetailSectionTitle(context.l10n.synopsis),
         const SizedBox(height: 8),
         GestureDetector(

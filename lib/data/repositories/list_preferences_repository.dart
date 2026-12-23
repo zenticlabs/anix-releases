@@ -50,6 +50,14 @@ class ListPreferencesRepository {
 
   static const _allKey = 'all';
 
+  /// Titles whose series' page was already opened on this device.
+  Future<Set<int>> loadOpenedSeries() async => {
+    for (final id in await _storage.getOpenedSeries()) ?int.tryParse(id),
+  };
+
+  Future<void> saveOpenedSeries(Set<int> mediaIds) =>
+      _storage.saveOpenedSeries([for (final id in mediaIds) '$id']);
+
   /// The user knows that Suri's suggestion card can be thrown aside.
   Future<bool> loadSuggestionSwipeLearned() =>
       _storage.getSuggestionSwipeLearned();
