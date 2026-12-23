@@ -43,8 +43,6 @@ A free, unofficial Android app for <a href="https://anilist.co">AniList</a>.</p>
 - **Reviews, rankings, characters and staff** of every title.
 - **MyAnimeList import** from an XML file.
 
-In English, Portuguese and Spanish.
-
 ## Install
 
 AniX is in closed beta on Google Play. Use the same Google account in both steps:
