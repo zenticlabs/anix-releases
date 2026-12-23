@@ -14,7 +14,7 @@ A free, unofficial Android app for <a href="https://anilist.co">AniList</a>.</p>
 <p align="center">
 <img src="https://img.shields.io/github/v/release/zenticlabs/anix-releases?label=version&color=3DB4F2" alt="Latest version">
 <img src="https://img.shields.io/badge/Android-7.0%2B-3DB4F2" alt="Android 7.0 or newer">
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-3DB4F2" alt="License: AGPL-3.0"></a>
+<img src="https://img.shields.io/github/downloads/zenticlabs/anix-releases/anix.apk?displayAssetName=false&label=downloads&color=3DB4F2" alt="Downloads of the app from GitHub">
 </p>
 
 <p align="center"><img src="docs/img/readme/compare.webp" width="100%" alt="Find out if your friend has good taste: two friends with 93% affinity, their comparison and the picture AniX makes to share it"></p>
