@@ -7,7 +7,7 @@ That license does **not** cover the items below.
 
 Copyright (c) 2026 zenticlabs. All rights reserved.
 
-- The **AniX** name, app icons, logos and wordmarks, including the launcher and notification icons in `android/` and `ios/`.
+- The **AniX** name, app icons, logos and wordmarks, including the launcher and notification icons in `android/`.
 - **Suri**, the mascot, and all of its artwork: `assets/images/` and `docs/img/`.
 - The website's texts and pictures: `docs/`, except for third-party content.
 
