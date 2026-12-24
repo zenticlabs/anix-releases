@@ -118,30 +118,8 @@ class MyListViewModel extends ChangeNotifier
   void hold(int mediaId) => _heldMediaIds.add(mediaId);
 
   void release(int mediaId) {
-    final wasHighlight = _keptHighlight?.mediaId == mediaId;
-    if (wasHighlight) _keptHighlight = null;
-    if (_heldMediaIds.remove(mediaId) || wasHighlight) notifyListeners();
+    if (_heldMediaIds.remove(mediaId)) notifyListeners();
   }
-
-  ({int mediaId, MediaType type, MediaListStatus? status})? _keptHighlight;
-
-  /// Also keeps a title that is about to be finished as this list's highlight
-  /// until [release], though it moves to another list.
-  void holdAsHighlight(int mediaId) {
-    hold(mediaId);
-    _keptHighlight = (
-      mediaId: mediaId,
-      type: _selectedType,
-      status: selectedStatus,
-    );
-  }
-
-  MediaListEntry? get _keptEntry => switch (_keptHighlight) {
-    (:final mediaId, :final type, :final status)
-        when type == _selectedType && status == selectedStatus =>
-      findEntry(mediaId),
-    _ => null,
-  };
 
   /// Nothing to watch or start yet; listed last in the automatic order.
   bool isToCome(MediaListEntry entry) =>
@@ -203,16 +181,15 @@ class MyListViewModel extends ChangeNotifier
   bool Function(MediaListEntry entry)? get sinks =>
       selectedStatus == null || _customList != null ? null : isToCome;
 
-  /// The selected list's highlight, whatever is being searched in it.
-  MediaListEntry? get _pick => (_cachedPick ??= (
-    entry: _keptEntry ?? _highlightOf(selectedStatus),
-  )).entry;
+  /// The selected list's title to open with, whatever is searched in it.
+  MediaListEntry? get _pick =>
+      (_cachedPick ??= (entry: _pickOf(selectedStatus))).entry;
 
   /// The planned titles that can be started, best pick today first.
   List<MediaListEntry> get _rankedPlanned => _cachedRankedPlanned ??=
       PlannedSuggestions.rank(allEntries, now: DateTime.now());
 
-  /// Places in the recommended order: the same ranking as the highlight's,
+  /// Places in the recommended order: the same ranking as the suggestions',
   /// without its daily turn, so the list holds still.
   @override
   Map<int, int> get recommendedRank => _cachedRecommendedRank ??= {
@@ -224,7 +201,7 @@ class MyListViewModel extends ChangeNotifier
       entry.id: i,
   };
 
-  MediaListEntry? _highlightOf(MediaListStatus? status) =>
+  MediaListEntry? _pickOf(MediaListStatus? status) =>
       status == MediaListStatus.planning
       ? _rankedPlanned.firstOrNull
       : MediaListQuery.highlight(
@@ -240,61 +217,39 @@ class MyListViewModel extends ChangeNotifier
           held: _heldMediaIds,
         );
 
-  /// The entry shown large above the others; null in the grids, in a
-  /// filtered list, in lists without one and while [highlightSuggestions]
-  /// take its place.
-  MediaListEntry? get highlight =>
-      highlightSuggestions.isEmpty ? _listHighlight : null;
-
-  MediaListEntry? get _listHighlight {
-    return viewMode == ListViewMode.list &&
-            _customList == null &&
-            filterQuery.isEmpty &&
-            !hasActiveFilters
-        ? _pick
-        : null;
+  /// Whether nothing being watched can be continued now.
+  bool get hasNothingToContinue {
+    final pick = _pick;
+    return selectedStatus == MediaListStatus.current &&
+        _customList == null &&
+        pick != null &&
+        !pick.canStep &&
+        !_heldMediaIds.contains(pick.mediaId);
   }
-
-  /// Planned titles shown in the highlight's place, one at a time, when
-  /// nothing being watched can be continued: the highlight would only say
-  /// that everything is caught up.
-  List<MediaListEntry> get highlightSuggestions {
-    final pick = _listHighlight;
-    if (pick == null ||
-        selectedStatus != MediaListStatus.current ||
-        pick.canStep ||
-        _heldMediaIds.contains(pick.mediaId)) {
-      return const [];
-    }
-    return plannedSuggestions;
-  }
-
-  /// How many planned titles can be started now.
-  int get startablePlannedCount => _rankedPlanned.length;
 
   /// Whether what is still to come is shown apart, under its own title.
   bool get isSplit =>
-      (highlight != null || highlightSuggestions.isNotEmpty) &&
+      viewMode == ListViewMode.list &&
+      _customList == null &&
+      filterQuery.isEmpty &&
+      !hasActiveFilters &&
       switch (selectedStatus) {
         MediaListStatus.current => sortOption == ListSortOption.updated,
         MediaListStatus.planning => sortOption == ListSortOption.recommended,
         _ => false,
       };
 
-  /// The title whose art opens the tab: the highlight, else the last one
-  /// changed in the list.
+  /// The title whose art opens the tab: the next one to continue or start,
+  /// else the last one changed in the list.
   Media? get coverStory =>
       (_pick ?? MediaListQuery.latest(statusEntries))?.media;
 
-  /// Up to three planned titles of the selected type to suggest under a
-  /// short list being watched, best first; empty in the other lists. Leaves
-  /// out the one the planned list highlights (its best), unless it is the only
-  /// one.
-  List<MediaListEntry> get plannedSuggestions {
-    if (selectedStatus != MediaListStatus.current) return const [];
-    final ranked = _rankedPlanned;
-    return ranked.length < 2 ? ranked : ranked.skip(1).take(3).toList();
-  }
+  /// Up to three planned titles of the selected type to suggest under the
+  /// list being watched, best first; empty in the other lists.
+  List<MediaListEntry> get plannedSuggestions =>
+      selectedStatus == MediaListStatus.current
+      ? _rankedPlanned.take(3).toList()
+      : const [];
 
   MediaListEntry? findEntry(int mediaId) {
     for (final entries in _entries.values) {

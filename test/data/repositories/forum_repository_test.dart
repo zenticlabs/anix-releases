@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/domain/models/forum_thread.dart';
+import 'package:anix/domain/utils/forum_comment_rows.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -81,7 +82,8 @@ void main() {
     expect(
       [
         for (final top in page.items)
-          for (final (:comment, :depth) in top.thread()) (comment.id, depth),
+          for (final row in ForumCommentRow.of(top))
+            (row.comment.id, row.depth),
       ],
       [(1, 0), (2, 1), (3, 2), (6, 1), (7, 0)],
     );

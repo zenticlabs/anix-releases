@@ -6,12 +6,11 @@ import 'package:anix/ui/features/my_list/views/widgets/entry_grid_card.dart';
 import 'package:anix/ui/features/my_list/views/widgets/entry_tracking_card.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_caught_up_section.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_sections.dart';
-import 'package:anix/ui/features/my_list/views/widgets/sliver_clear_of_pill.dart';
 import 'package:flutter/material.dart';
 
-/// The list's [sections] in the chosen [viewMode], with an optional [highlight]
-/// before them and [discoverPrompt] after them (list modes only, as the titles
-/// of the sections). The first cards stagger in when the list first appears or
+/// The list's [sections] in the chosen [viewMode], as a sliver, with an
+/// optional [discoverPrompt] after them (list mode only, as the titles of the
+/// sections). The first cards stagger in when the list first appears or
 /// its layout changes.
 class MyListEntriesBody extends StatefulWidget {
   const MyListEntriesBody({
@@ -19,7 +18,6 @@ class MyListEntriesBody extends StatefulWidget {
     required this.sections,
     required this.viewMode,
     required this.isAllView,
-    this.highlight,
     required this.discoverPrompt,
     required this.onEdit,
     required this.onOpenDetails,
@@ -32,7 +30,6 @@ class MyListEntriesBody extends StatefulWidget {
   final List<MyListSection> sections;
   final ListViewMode viewMode;
   final bool isAllView;
-  final Widget? highlight;
   final Widget? discoverPrompt;
   final ValueChanged<MediaListEntry> onEdit;
   final ValueChanged<MediaListEntry> onOpenDetails;
@@ -50,8 +47,7 @@ class MyListEntriesBody extends StatefulWidget {
 }
 
 class _MyListEntriesBodyState extends State<MyListEntriesBody> {
-  /// The last card scrolls clear of the status button.
-  static const _padding = EdgeInsets.fromLTRB(16, 4, 16, 84);
+  static const _padding = EdgeInsets.fromLTRB(16, 4, 16, 28);
 
   late DateTime _startedAt = DateTime.now();
 
@@ -76,18 +72,14 @@ class _MyListEntriesBodyState extends State<MyListEntriesBody> {
     required double gap,
     required Widget Function(MediaListEntry entry) cardFor,
   }) {
-    final highlight = widget.highlight;
     final prompt = widget.discoverPrompt;
     // Each row with the gap above it.
-    final rows = <(double, Widget Function())>[
-      // It has its own gap below, so Suri can stand on the first card.
-      if (highlight != null) (0, () => highlight),
-    ];
+    final rows = <(double, Widget Function())>[];
     for (final section in widget.sections) {
       final title = section.title;
       if (title != null && section.byAiringDay) {
         rows.add((
-          rows.length < 2 ? 4 : 20,
+          rows.isEmpty ? 4 : 20,
           () => MyListCaughtUpSection(
             key: const ValueKey('caught_up'),
             title: title,
@@ -99,10 +91,10 @@ class _MyListEntriesBodyState extends State<MyListEntriesBody> {
         continue;
       }
       if (title != null) {
-        rows.add((rows.length < 2 ? 4 : 20, () => _SectionTitle(title)));
+        rows.add((rows.isEmpty ? 4 : 20, () => _SectionTitle(title)));
       }
       for (final (i, entry) in section.entries.indexed) {
-        final isFirst = i == 0 && (title != null || rows.length < 2);
+        final isFirst = i == 0 && (title != null || rows.isEmpty);
         rows.add((isFirst ? 0 : gap, () => cardFor(entry)));
       }
     }
@@ -118,27 +110,19 @@ class _MyListEntriesBodyState extends State<MyListEntriesBody> {
         );
       },
     );
-    return CustomScrollView(
-      slivers: [
+    final slivers = [
+      SliverPadding(
+        padding: _padding.copyWith(bottom: prompt == null ? null : 0),
+        sliver: cards,
+      ),
+      if (prompt != null) ...[
         SliverPadding(
-          padding: _padding.copyWith(
-            top: highlight == null ? null : 0,
-            bottom: prompt == null ? null : 0,
-          ),
-          sliver: cards,
+          padding: _padding.copyWith(top: 16),
+          sliver: SliverToBoxAdapter(child: prompt),
         ),
-        if (prompt != null) ...[
-          SliverClearOfPill(
-            covered: _padding.bottom,
-            child: Padding(
-              padding: _padding.copyWith(top: 16, bottom: 0),
-              child: prompt,
-            ),
-          ),
-          SliverPadding(padding: EdgeInsets.only(bottom: _padding.bottom)),
-        ],
       ],
-    );
+    ];
+    return SliverMainAxisGroup(slivers: slivers);
   }
 
   @override
@@ -163,22 +147,25 @@ class _MyListEntriesBodyState extends State<MyListEntriesBody> {
               ),
         );
       case ListViewMode.grid:
-        return GridView.builder(
+        Widget card(BuildContext context, int index) {
+          final entry = entries[index];
+          return _enter(
+            index,
+            EntryGridCard(
+              key: ValueKey('grid_${entry.id}'),
+              entry: entry,
+              onTap: () => widget.onOpenDetails(entry),
+              onLongPress: () => widget.onEdit(entry),
+            ),
+          );
+        }
+        return SliverPadding(
           padding: _padding,
-          gridDelegate: EntryGridCard.gridDelegate(context),
-          itemCount: entries.length,
-          itemBuilder: (context, index) {
-            final entry = entries[index];
-            return _enter(
-              index,
-              EntryGridCard(
-                key: ValueKey('grid_${entry.id}'),
-                entry: entry,
-                onTap: () => widget.onOpenDetails(entry),
-                onLongPress: () => widget.onEdit(entry),
-              ),
-            );
-          },
+          sliver: SliverGrid.builder(
+            gridDelegate: EntryGridCard.gridDelegate(context),
+            itemCount: entries.length,
+            itemBuilder: card,
+          ),
         );
     }
   }

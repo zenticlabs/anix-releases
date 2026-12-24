@@ -41,7 +41,7 @@ class _ConnectionsUserRepository extends UserRepository {
     int userId, {
     bool forceRefresh = false,
     int page = 1,
-    int perPage = 30,
+    bool optional = false,
   }) async {
     calls.add('following:$userId:$page');
     return _page('following', page);

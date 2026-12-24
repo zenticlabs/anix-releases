@@ -8,6 +8,7 @@ import 'package:anix/ui/core/widgets/app_switch.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:anix/ui/features/discover/views/discover_view.dart';
+import 'package:anix/ui/features/discover/views/widgets/explore_page.dart';
 import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
 import 'package:anix/ui/features/feed/views/feed_view.dart';
 import 'package:anix/ui/features/media_detail/view_models/media_detail_view_model.dart';
@@ -115,7 +116,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Explore'), findsOneWidget);
+      expect(find.byType(ExplorePage), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // 3. FeedView
@@ -131,6 +132,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Activities'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      final friend = find.byKey(const ValueKey('friend_pill_2'));
+      await tester.ensureVisible(friend);
+      await tester.pump();
+      await tester.tap(friend);
+      await tester.pumpAndSettle();
+      expect(find.text('Profile'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // 4. MediaDetailView

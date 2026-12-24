@@ -11,12 +11,18 @@ class PillTab extends StatelessWidget {
     required this.active,
     required this.onTap,
     this.minHeight = 44,
+    this.leading,
+    this.trailing,
   });
 
   final String label;
   final bool active;
   final VoidCallback onTap;
   final double minHeight;
+
+  /// Round, against the pill's left end, such as a face.
+  final Widget? leading;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -41,31 +47,30 @@ class PillTab extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: minHeight),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Center(
-                widthFactor: 1,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.lerp(
-                      FontWeight.w600,
-                      FontWeight.w800,
-                      t,
-                    ),
-                    color: Color.lerp(
-                      AppTheme.textSecondary,
-                      AppTheme.amoledBlack,
-                      t,
-                    ),
-                  ),
-                ),
-              ),
+              padding: EdgeInsets.fromLTRB(leading == null ? 16 : 6, 0, 16, 0),
+              child: Center(widthFactor: 1, child: _content(t)),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _content(double t) {
+    final text = Text(
+      label,
+      maxLines: 1,
+      style: TextStyle(
+        fontSize: 13.5,
+        fontWeight: FontWeight.lerp(FontWeight.w600, FontWeight.w800, t),
+        color: Color.lerp(AppTheme.textSecondary, AppTheme.amoledBlack, t),
+      ),
+    );
+    if (leading == null && trailing == null) return text;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [?leading, text, ?trailing],
     );
   }
 }

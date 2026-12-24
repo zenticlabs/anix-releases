@@ -281,15 +281,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('has no discussions in the Google Play build', (tester) async {
-    final forum = FakeForumRepository(isAvailable: false);
-    await _pump(tester, _json, forum: forum);
-    await tester.tap(find.text('Community'));
-    await tester.pumpAndSettle();
-    expect(forum.asked, isEmpty);
-    expect(find.text('Discussions'), findsNothing);
-  });
-
   testWidgets('every tab survives large text', (tester) async {
     await _pump(tester, _json, textScale: 1.6);
     for (final tab in ['Stats', 'Community', 'Overview']) {

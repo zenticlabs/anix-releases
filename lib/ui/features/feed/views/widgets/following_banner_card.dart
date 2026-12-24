@@ -11,6 +11,7 @@ class FollowingBannerCard extends StatelessWidget {
     super.key,
     required this.group,
     required this.onTap,
+    this.fills = false,
     this.viewerAvatarUrl,
   });
 
@@ -19,6 +20,9 @@ class FollowingBannerCard extends StatelessWidget {
 
   final FollowingMediaGroup group;
   final VoidCallback onTap;
+
+  /// Takes all the width it gets, when it is the only card.
+  final bool fills;
 
   /// Shown first when the viewer follows the title too.
   final String? viewerAvatarUrl;
@@ -30,7 +34,7 @@ class FollowingBannerCard extends StatelessWidget {
     final radius = BorderRadius.circular(16);
     const foot = AppTheme.amoledBlack;
     return SizedBox(
-      width: width,
+      width: fills ? double.infinity : width,
       child: ClipRRect(
         borderRadius: radius,
         child: Stack(

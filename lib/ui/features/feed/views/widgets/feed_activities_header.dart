@@ -1,32 +1,25 @@
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/widgets/underline_tabs.dart';
 import 'package:flutter/material.dart';
 
-/// "Activities" title with the pill that opens/closes the status composer,
-/// over the "All" / "Friends" tabs when [onSelectFriendsOnly] is given.
+/// "Activities" title with the pill that opens/closes the status composer.
 class FeedActivitiesHeader extends StatelessWidget {
   const FeedActivitiesHeader({
     super.key,
     required this.composerExpanded,
     required this.onToggleComposer,
-    this.friendsOnly = false,
-    this.onSelectFriendsOnly,
   });
 
   final bool composerExpanded;
   final VoidCallback onToggleComposer;
-  final bool friendsOnly;
-  final ValueChanged<bool>? onSelectFriendsOnly;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final accent = composerExpanded ? scheme.primary : AppTheme.textPrimary;
-    final onSelect = onSelectFriendsOnly;
-    final title = Padding(
-      padding: EdgeInsets.fromLTRB(16, 22, 16, onSelect == null ? 12 : 4),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 22, 16, 12),
       child: Row(
         children: [
           Expanded(
@@ -78,23 +71,6 @@ class FeedActivitiesHeader extends StatelessWidget {
           ),
         ],
       ),
-    );
-    if (onSelect == null) return title;
-    return Column(
-      children: [
-        title,
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-          child: UnderlineTabs(
-            tabs: [
-              UnderlineTab(context.l10n.feedTabAll),
-              UnderlineTab(context.l10n.feedTabFriends),
-            ],
-            selectedIndex: friendsOnly ? 1 : 0,
-            onSelect: (index) => onSelect(index == 1),
-          ),
-        ),
-      ],
     );
   }
 }

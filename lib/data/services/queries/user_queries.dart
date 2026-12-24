@@ -281,6 +281,7 @@ abstract final class UserQueries {
     query (\$userId: Int!, \$page: Int, \$perPage: Int) {
       Page(page: \$page, perPage: \$perPage) {
         pageInfo {
+          total
           hasNextPage
           currentPage
         }
@@ -293,6 +294,11 @@ abstract final class UserQueries {
           }
           mediaListOptions {
             scoreFormat
+          }
+          statistics {
+            anime {
+              count
+            }
           }
         }
       }

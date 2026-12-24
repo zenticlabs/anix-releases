@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
-import 'package:anix/ui/core/utils/open_external_link.dart';
+import 'package:anix/ui/core/utils/continue_on_site.dart';
 import 'package:flutter/material.dart';
 
 /// Blocks or unblocks someone on AniList's site: its API only tells who is
@@ -49,30 +49,15 @@ class _BlockUserButtonState extends State<BlockUserButton> {
 
   Future<void> _openSite() async {
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          widget.isBlocked
-              ? l10n.unblockUserQuestion(widget.name)
-              : l10n.blockUserQuestion(widget.name),
-        ),
-        content: Text(l10n.blockOnSiteExplanation),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.continueOnSite),
-          ),
-        ],
-      ),
+    final opened = await continueOnSite(
+      context,
+      title: widget.isBlocked
+          ? l10n.unblockUserQuestion(widget.name)
+          : l10n.blockUserQuestion(widget.name),
+      explanation: l10n.blockOnSiteExplanation,
+      url: widget.siteUrl,
     );
-    if (confirmed != true || !mounted) return;
-    _onSite = true;
-    if (!await openExternalLink(context, widget.siteUrl)) _onSite = false;
+    if (opened) _onSite = true;
   }
 
   @override

@@ -392,6 +392,17 @@
       }
     }
   },
+  "seasonName": "{season} {year}",
+  "@seasonName": {
+    "placeholders": {
+      "season": {
+        "type": "String"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "becauseYouLiked": "Because you liked {title}",
   "@becauseYouLiked": {
     "placeholders": {
@@ -779,6 +790,9 @@
     }
   },
   "blockOnSiteExplanation": "This is done on AniList's site, while signed in there: on their profile, tap the small arrow at the top left of the banner.",
+  "report": "Report",
+  "reportPostQuestion": "Report this post?",
+  "reportOnSiteExplanation": "This is done on AniList's site, while signed in there: tap the text of the post, then the exclamation mark (!) that appears on it. AniList's moderators read the report.",
   "sinceYear": "Since {year}",
   "@sinceYear": {
     "placeholders": {
@@ -1439,11 +1453,12 @@
       }
     }
   },
-  "friendsCount": "{count} friends",
+  "friendsCount": "{count, plural, =1{1 friend} other{{count} friends}}",
   "@friendsCount": {
     "placeholders": {
       "count": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -1725,22 +1740,6 @@
     "placeholders": {
       "countdown": {
         "type": "String"
-      }
-    }
-  },
-  "trendingRank": "#{rank} trending",
-  "@trendingRank": {
-    "placeholders": {
-      "rank": {
-        "type": "int"
-      }
-    }
-  },
-  "seasonSpotlightRank": "#{rank} this season",
-  "@seasonSpotlightRank": {
-    "placeholders": {
-      "rank": {
-        "type": "int"
       }
     }
   },
@@ -2707,6 +2706,43 @@
   "@mediaScoreName": {
     "placeholders": {
       "score": {
+        "type": "String"
+      }
+    }
+  },
+  "findPeopleAction": "Find people",
+  "friendsSearchHint": "Search people...",
+  "discoverPeople": "Discover",
+  "pinFriends": "Pin friends",
+  "pinFriendsTitle": "Pick who stays in front",
+  "friendsPinned": "Pinned",
+  "friendsPostedRecently": "Posted recently",
+  "friendsAllByName": "All, A to Z",
+  "friendsYours": "Your friends",
+  "friendsOnAniList": "On AniList",
+  "peopleLikeYou": "People like you",
+  "peopleLikeYouHint": "They follow the same titles as you",
+  "peopleLikeYouEmpty": "No suggestions now. They come from the titles you are watching or reading.",
+  "titlesInCommon": "In common: {titles}",
+  "@titlesInCommon": {
+    "placeholders": {
+      "titles": {
+        "type": "String"
+      }
+    }
+  },
+  "watchingTitleLine": "Watching {title}",
+  "@watchingTitleLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "readingTitleLine": "Reading {title}",
+  "@readingTitleLine": {
+    "placeholders": {
+      "title": {
         "type": "String"
       }
     }

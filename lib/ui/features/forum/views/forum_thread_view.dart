@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:anix/domain/utils/forum_comment_rows.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/routing/link_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/utils/continue_on_site.dart';
 import 'package:anix/ui/core/utils/open_external_link.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/author_line.dart';
@@ -15,7 +17,7 @@ import 'package:anix/ui/features/feed/views/widgets/feed_load_more_footer.dart';
 import 'package:anix/ui/features/forum/view_models/forum_thread_view_model.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_comment_tile.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_date.dart';
-import 'package:anix/ui/features/forum/views/widgets/forum_like_button.dart';
+import 'package:anix/ui/features/forum/views/widgets/forum_post_actions.dart';
 import 'package:anix/ui/features/reviews/views/widgets/review_block_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,6 +46,16 @@ class _ForumThreadViewState extends State<ForumThreadView> {
   void _openUser(String name) => AppRoutes.userProfile(context, name);
 
   void _openImage(String url) => AppRoutes.postImage(context, url);
+
+  /// AniList takes reports only on its site: opens [url], the post there.
+  void _report(String url) => unawaited(
+    continueOnSite(
+      context,
+      title: context.l10n.reportPostQuestion,
+      explanation: context.l10n.reportOnSiteExplanation,
+      url: url,
+    ),
+  );
 
   Future<void> _like(Future<void> Function() toggle) async {
     if (!widget.viewModel.isSignedIn) {
@@ -120,11 +132,15 @@ class _ForumThreadViewState extends State<ForumThreadView> {
                             onTap: author.isEmpty
                                 ? null
                                 : () => _openUser(author),
-                            trailing: ForumLikeButton(
+                            trailing: ForumPostActions(
                               isLiked: thread.isLiked,
-                              count: thread.likeCount,
-                              onTap: () =>
+                              likeCount: thread.likeCount,
+                              onLike: () =>
                                   _like(widget.viewModel.toggleThreadLike),
+                              reportFirst: true,
+                              onReport: widget.viewModel.isOwn(thread.user)
+                                  ? null
+                                  : () => _report(thread.address),
                             ),
                           ),
                         ],
@@ -168,7 +184,9 @@ class _ForumThreadViewState extends State<ForumThreadView> {
     final l10n = context.l10n;
     final vm = widget.viewModel;
     final error = vm.error;
-    final shown = [for (final comment in vm.items) ...comment.thread()];
+    final shown = [
+      for (final comment in vm.items) ...ForumCommentRow.of(comment),
+    ];
     final Widget? end;
     if (shown.isEmpty && error != null) {
       end = InlineErrorBanner(error: error, onRetry: vm.load);
@@ -211,21 +229,24 @@ class _ForumThreadViewState extends State<ForumThreadView> {
           SliverList.builder(
             itemCount: shown.length,
             itemBuilder: (context, index) {
-              final (:comment, :depth) = shown[index];
+              final row = shown[index];
+              final comment = row.comment;
               final tile = ForumCommentTile(
-                comment: comment,
-                depth: depth,
+                row: row,
                 revealed: _revealed[comment.id] ?? const {},
                 onReveal: (spoiler) => _reveal(comment.id, spoiler),
                 onOpenUrl: _openUrl,
                 onOpenUser: _openUser,
                 onOpenImage: _openImage,
                 onLike: () => _like(() => vm.toggleCommentLike(comment)),
+                onReport: vm.isOwn(comment.user)
+                    ? null
+                    : () => _report(vm.thread.commentAddress(comment.id)),
               );
-              if (depth > 0 || index == 0) return tile;
+              if (row.depth > 0 || index == 0) return tile;
               return Column(
                 children: [
-                  const Divider(height: 1, color: AppTheme.borderSubtle),
+                  const Divider(height: 13, color: AppTheme.borderSubtle),
                   tile,
                 ],
               );

@@ -1,4 +1,3 @@
-import 'package:anix/core/config/app_config.dart';
 import 'package:anix/data/repositories/episode_alert_repository.dart';
 import 'package:anix/data/repositories/inbox_alert_repository.dart';
 import 'package:anix/data/services/phone_notification_service.dart';
@@ -11,29 +10,20 @@ class PhoneNotificationRepository {
     required this._service,
     required this.episodes,
     required this.inbox,
-    this._asksForBattery = !AppConfig.isPlayStore,
   });
 
   final PhoneNotificationService _service;
   final EpisodeAlertRepository episodes;
   final InboxAlertRepository inbox;
 
-  /// Whether turning alerts on also asks to leave battery optimization.
-  /// Google Play doesn't allow that prompt; the settings still offer it.
-  final bool _asksForBattery;
-
   /// Turns phone notifications on for the signed-in account. Asks for the
-  /// Android permission the first time only (and, once granted, to leave
-  /// battery optimization so alerts aren't dropped); afterwards the user
-  /// changes both from the notification settings screen.
+  /// Android permission the first time only; afterwards the user changes it
+  /// from the notification settings, which also offer to leave battery
+  /// optimization (never asked for).
   Future<void> activate() async {
     if (!await _service.wasPermissionAsked()) {
       await _service.markPermissionAsked();
-      if (await _service.requestPermission() &&
-          _asksForBattery &&
-          !await _service.isBatteryUnrestricted()) {
-        await _service.requestBatteryUnrestricted();
-      }
+      await _service.requestPermission();
     }
     await _service.setEnabled(true);
     await _service.startBackgroundRefresh();

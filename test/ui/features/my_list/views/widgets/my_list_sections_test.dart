@@ -39,7 +39,7 @@ void main() {
       [s.title, for (final e in s.entries) e.id],
   ];
 
-  test('sets apart what is still to come, below the highlight', () async {
+  test('sets apart what is still to come', () async {
     final vm = await load([
       sampleEntry(id: 1),
       sampleEntry(id: 2),
@@ -54,16 +54,14 @@ void main() {
       ),
     ]);
     vm.setSelectedStatus(MediaListStatus.current);
-    final other = vm.highlight!.id == 1 ? 2 : 1;
     expect(sections(vm), [
-      [null, other],
+      [null, 1, 2],
       ['Caught up', 3],
     ]);
 
     vm.setSelectedStatus(MediaListStatus.planning);
-    final planned = vm.highlight!.id == 4 ? 5 : 4;
     expect(sections(vm), [
-      [null, planned],
+      [null, 4, 5],
       ['Not released yet', 6],
     ]);
   });
@@ -80,7 +78,7 @@ void main() {
     ]);
   });
 
-  test('with nothing to continue, suggestions take the highlight', () async {
+  test('with nothing to continue, planned titles are suggested', () async {
     final vm = await load([
       for (final id in [1, 2])
         sampleEntry(id: id, progress: 0, mediaStatus: 'NOT_YET_RELEASED'),
@@ -88,10 +86,8 @@ void main() {
         sampleEntry(id: id, status: MediaListStatus.planning, progress: 0),
     ]);
     vm.setSelectedStatus(MediaListStatus.current);
-    expect(vm.highlight, isNull);
-    // The planned list's own highlight is left out.
-    expect(vm.highlightSuggestions, hasLength(2));
-    expect(vm.startablePlannedCount, 3);
+    expect(vm.hasNothingToContinue, isTrue);
+    expect(vm.plannedSuggestions, hasLength(3));
     // Both caught-up titles stay in their section.
     expect(sections(vm), [
       ['Caught up', 1, 2],

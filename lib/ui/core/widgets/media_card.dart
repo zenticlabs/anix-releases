@@ -1,9 +1,8 @@
 import 'package:anix/domain/models/media.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/widgets/app_score_badge.dart';
 import 'package:anix/ui/core/widgets/cover_foot.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
+import 'package:anix/ui/core/widgets/star_score.dart';
 import 'package:flutter/material.dart';
 
 /// A cover with its title below and one fact on its foot: [fact], else the
@@ -38,7 +37,7 @@ class MediaPosterCard extends StatelessWidget {
         ? Text(fact!, style: CoverFoot.textStyle)
         : score == null
         ? null
-        : _StarScore(score);
+        : StarScore(score);
     final subtitle = this.subtitle;
     final listLabel = this.listLabel;
     return GestureDetector(
@@ -114,21 +113,3 @@ class MediaPosterCard extends StatelessWidget {
 }
 
 /// AniList's 0–100 score as "★ 8.4".
-class _StarScore extends StatelessWidget {
-  const _StarScore(this.score100);
-
-  final int score100;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      const Icon(AppIcons.star, size: 12, color: AppTheme.scoreAmber),
-      const SizedBox(width: 3),
-      Text(
-        AppScoreBadge.communityText(score100),
-        style: CoverFoot.textStyle.copyWith(fontWeight: FontWeight.w700),
-      ),
-    ],
-  );
-}

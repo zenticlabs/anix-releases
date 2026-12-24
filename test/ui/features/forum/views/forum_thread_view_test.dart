@@ -13,9 +13,11 @@ import 'package:anix/ui/features/reviews/views/widgets/post_video.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../../../../helpers/fake_auth.dart';
 import '../../../../helpers/fake_forum_repository.dart';
+import '../../../../helpers/fake_launcher.dart';
 
 Future<ForumThreadViewModel> _pump(
   WidgetTester tester,
@@ -96,6 +98,41 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 5));
   });
 
+  testWidgets('reports a post on its page of the site, not your own', (
+    tester,
+  ) async {
+    final launcher = FakeLauncher();
+    UrlLauncherPlatform.instance = launcher;
+    final repository = FakeForumRepository()
+      ..comments = [
+        sampleComment(1, replies: [sampleComment(2)]),
+        const ForumComment(id: 3, user: SocialUserSummary(id: 3, name: 'User')),
+      ];
+    await _pump(tester, repository);
+    // The post's, the comment's and the answer's: not the viewer's own.
+    final flags = find.byTooltip('Report');
+    expect(flags, findsNWidgets(3));
+
+    await tester.tap(flags.last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(launcher.opened, isEmpty);
+
+    for (final flag in [flags.last, flags.first]) {
+      await tester.tap(flag);
+      await tester.pumpAndSettle();
+      expect(find.text('Report this post?'), findsOneWidget);
+      await tester.tap(find.text('Continue on the site'));
+      await tester.pumpAndSettle();
+    }
+    expect(launcher.opened, [
+      'https://anilist.co/forum/thread/1/comment/2',
+      'https://anilist.co/forum/thread/1',
+    ]);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('pictures and videos show in place, not under a spoiler', (
     tester,
   ) async {
@@ -154,7 +191,10 @@ void main() {
     double left(int id) => tester.getTopLeft(find.text('Comment $id')).dx;
     expect(left(2), greaterThan(left(1)));
     // The deepest ones keep their width.
-    expect(left(8), left(5));
+    expect(left(8), left(3));
+    // Their place no longer tells whom they answer, so they say it.
+    expect(find.textContaining('reader4 › reader3'), findsOneWidget);
+    expect(find.textContaining('reader3 › '), findsNothing);
 
     expect(find.textContaining('He dies'), findsNothing);
     await tester.tapOnText(find.textRange.ofSubstring('Spoiler, tap to show'));

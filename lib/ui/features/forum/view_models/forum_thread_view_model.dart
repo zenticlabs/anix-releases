@@ -1,5 +1,6 @@
 import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/domain/models/forum_thread.dart';
+import 'package:anix/domain/models/social_user.dart';
 import 'package:anix/ui/core/utils/paged_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 
@@ -53,6 +54,10 @@ class ForumThreadViewModel extends PagedViewModel<ForumComment> {
   }
 
   bool get isSignedIn => _authViewModel.session.isAuthenticated;
+
+  /// Whether the viewer wrote what [author] did.
+  bool isOwn(SocialUserSummary author) =>
+      _authViewModel.session.isViewer(author);
 
   /// The posts whose like is on its way; 0 is the opening one.
   final Set<int> _saving = {};

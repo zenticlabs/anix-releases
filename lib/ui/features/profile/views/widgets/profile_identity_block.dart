@@ -1,5 +1,6 @@
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/tabs/tab_part.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
@@ -180,9 +181,9 @@ class ProfileIdentityBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (centered) ...[
-            Center(child: avatar),
+            Center(child: TabPart(TabPartKind.cover, child: avatar)),
             const SizedBox(height: 12),
-            Center(child: identity),
+            Center(child: TabPart(TabPartKind.text, child: identity)),
           ] else
             Row(
               children: [
@@ -227,44 +228,47 @@ class ProfileIdentityBlock extends StatelessWidget {
           ],
           if (data.cleanAbout.isNotEmpty) ...[
             const SizedBox(height: 12),
-            GestureDetector(
-              onTap: onToggleAbout,
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
-                ),
-                decoration: AppTheme.solidBlockDecoration(radius: 14),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      data.cleanAbout,
-                      maxLines: aboutExpanded ? null : 3,
-                      overflow: aboutExpanded
-                          ? TextOverflow.visible
-                          : TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: AppTheme.textSecondary,
-                        height: 1.45,
-                      ),
-                    ),
-                    if (data.cleanAbout.length > 110) ...[
-                      const SizedBox(height: 4),
+            TabPart(
+              TabPartKind.rest,
+              child: GestureDetector(
+                onTap: onToggleAbout,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  decoration: AppTheme.solidBlockDecoration(radius: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       Text(
-                        aboutExpanded
-                            ? context.l10n.showLess
-                            : context.l10n.readFullBio,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: scheme.primary,
+                        data.cleanAbout,
+                        maxLines: aboutExpanded ? null : 3,
+                        overflow: aboutExpanded
+                            ? TextOverflow.visible
+                            : TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppTheme.textSecondary,
+                          height: 1.45,
                         ),
                       ),
+                      if (data.cleanAbout.length > 110) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          aboutExpanded
+                              ? context.l10n.showLess
+                              : context.l10n.readFullBio,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: scheme.primary,
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),

@@ -13,14 +13,14 @@ Android puede incluir datos de la aplicación en la copia de seguridad del dispo
 ## Informes de errores
 Cuando la aplicación falla, envía un informe técnico a Sentry, un servicio que lo procesa para quien desarrolla la aplicación en servidores en Alemania. Incluye el error, las versiones de la aplicación y de Android, el modelo del teléfono y un ID de instalación aleatorio. Solo sirve para corregir problemas y se borra en un máximo de 90 días.
 ## Otros servicios
-- Las imágenes vienen de los servidores de AniList y, en los tráileres, de sitios de vídeo. En la edición de GitHub, las imágenes y los vídeos de las discusiones del foro y de las publicaciones del feed vienen de los sitios que eligieron sus autores, cuando aparecen en la pantalla o reproduces el vídeo. Como cualquier sitio, todos ellos ven tu dirección IP.
+- Las imágenes vienen de los servidores de AniList y, en los tráileres, de sitios de vídeo. Las imágenes y los vídeos de las discusiones del foro y de las publicaciones del feed vienen de los sitios que eligieron sus autores, cuando aparecen en la pantalla o reproduces el vídeo. Como cualquier sitio, todos ellos ven tu dirección IP.
 - Los enlaces que abres (AniList, tráileres, streaming) siguen las políticas de esos sitios.
 - La edición distribuida en GitHub también consulta GitHub para saber si hay una versión nueva y, si pides importar un usuario de MyAnimeList, lee su página pública en MyAnimeList y Jikan. La edición de Google Play no hace ninguna de las dos cosas.
 ## Permisos
 - Notificaciones: episodios nuevos y actividad de AniList.
 - Iniciar cuando el teléfono se reinicia: para mantener los avisos de episodios programados.
 - Internet: para comunicarse con AniList y los servicios anteriores.
-- Solo en la edición de GitHub: instalar sus propias actualizaciones y funcionar sin límites de batería, para que los avisos lleguen a tiempo.
+- Solo en la edición de GitHub: instalar sus propias actualizaciones.
 ## Seguridad
 Toda la comunicación usa una conexión cifrada (HTTPS).
 ## Cómo borrar tus datos

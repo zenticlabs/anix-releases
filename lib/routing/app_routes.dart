@@ -9,6 +9,7 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/media_review.dart';
 import 'package:anix/domain/models/series_group.dart';
+import 'package:anix/domain/models/suggested_person.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/domain/utils/year_recap.dart';
 import 'package:anix/routing/link_routes.dart';
@@ -29,8 +30,10 @@ import 'package:anix/ui/features/duo/view_models/duo_view_model.dart';
 import 'package:anix/ui/features/duo/views/duo_card_sheet.dart';
 import 'package:anix/ui/features/duo/views/duo_view.dart';
 import 'package:anix/ui/features/feed/view_models/activity_replies_view_model.dart';
+import 'package:anix/ui/features/feed/view_models/friends_view_model.dart';
 import 'package:anix/ui/features/feed/view_models/user_search_view_model.dart';
 import 'package:anix/ui/features/feed/views/activity_replies_sheet.dart';
+import 'package:anix/ui/features/feed/views/friends_sheet.dart';
 import 'package:anix/ui/features/feed/views/linked_activity_sheet.dart';
 import 'package:anix/ui/features/feed/views/user_search_sheet.dart';
 import 'package:anix/ui/features/forum/view_models/forum_thread_view_model.dart';
@@ -622,6 +625,36 @@ abstract final class AppRoutes {
           viewModel: viewModel,
           onSelectProfile: onSelectProfile,
           onSelectCompare: onSelectCompare,
+        ),
+      ),
+    );
+  }
+
+  /// Who the viewer follows and people to follow; profiles open over it.
+  static Future<void> friends(
+    BuildContext context, {
+    bool startsAtDiscover = false,
+  }) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => RouteViewModel(
+        create: (context) {
+          final list = context.read<MyListViewModel>();
+          return FriendsViewModel(
+            userRepository: context.read(),
+            authViewModel: context.read(),
+            titleIds: () => SuggestedPerson.titlesToMatch([
+              for (final type in MediaType.values) ...list.entriesFor(type),
+            ]),
+          );
+        },
+        builder: (context, viewModel) => FriendsSheet(
+          viewModel: viewModel,
+          feedViewModel: context.read(),
+          onOpenUser: (name) => userProfile(context, name),
+          startsAtDiscover: startsAtDiscover,
         ),
       ),
     );

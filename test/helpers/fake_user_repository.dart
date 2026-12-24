@@ -10,6 +10,7 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/person_detail.dart';
 import 'package:anix/domain/models/social_change.dart';
+import 'package:anix/domain/models/suggested_person.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/domain/utils/review_text.dart';
 
@@ -28,6 +29,14 @@ class FakeUserRepository extends UserRepository {
   FeedActivitiesPage Function(int userId, int page, FeedFilter filter)?
   userActivitiesBuilder;
   bool failNextLike = false;
+
+  /// Who everybody follows here, and how many there would be in all.
+  List<SocialUserSummary> following = const [
+    SocialUserSummary(id: 10, name: 'Alice'),
+    SocialUserSummary(id: 11, name: 'Bob'),
+  ];
+  int? followingTotal;
+  List<SuggestedPerson> people = const [];
   bool failNextFollow = false;
   FeedFilter? lastFilter;
 
@@ -108,11 +117,12 @@ class FakeUserRepository extends UserRepository {
   Future<SocialUsersPage> getFollowingUsersPage(
     int userId, {
     int page = 1,
-    int perPage = 30,
     bool forceRefresh = false,
+    bool optional = false,
   }) async {
     return SocialUsersPage(
-      items: const [SocialUserSummary(id: 78, name: 'Mayuri')],
+      items: following,
+      total: followingTotal,
       hasNextPage: false,
       currentPage: page,
     );
@@ -149,13 +159,10 @@ class FakeUserRepository extends UserRepository {
   Future<int> getUserIdByName(String userName) async => 1;
 
   @override
-  Future<List<SocialUserSummary>> getFollowingUsers(
-    int userId, {
-    bool forceRefresh = false,
-  }) async => const [
-    SocialUserSummary(id: 10, name: 'Alice'),
-    SocialUserSummary(id: 11, name: 'Bob'),
-  ];
+  Future<List<SuggestedPerson>> getPeopleOnTitles(
+    List<int> mediaIds, {
+    required int viewerId,
+  }) async => people;
 
   @override
   Future<List<FollowingMediaGroup>> getFollowingCurrentMedia({
@@ -234,6 +241,7 @@ class FakeUserRepository extends UserRepository {
     int perPage = 25,
     FeedFilter filter = FeedFilter.all,
     bool forceRefresh = false,
+    bool optional = false,
   }) async {
     if (userActivitiesBuilder != null) {
       return userActivitiesBuilder!(userId, page, filter);
@@ -322,6 +330,7 @@ class RaceFakeUserRepository extends UserRepository {
     int perPage = 25,
     FeedFilter filter = FeedFilter.all,
     bool forceRefresh = false,
+    bool optional = false,
   }) async {
     if (failNextUserActivities) {
       failNextUserActivities = false;
@@ -341,10 +350,16 @@ class RaceFakeUserRepository extends UserRepository {
   Future<int> getUserIdByName(String userName) async => 1;
 
   @override
-  Future<List<SocialUserSummary>> getFollowingUsers(
+  Future<SocialUsersPage> getFollowingUsersPage(
     int userId, {
+    int page = 1,
     bool forceRefresh = false,
-  }) async => const [SocialUserSummary(id: 2, name: 'Friend')];
+    bool optional = false,
+  }) async => const SocialUsersPage(
+    items: [SocialUserSummary(id: 2, name: 'Friend')],
+    hasNextPage: false,
+    currentPage: 1,
+  );
 
   @override
   Future<List<FollowingMediaGroup>> getFollowingCurrentMedia({

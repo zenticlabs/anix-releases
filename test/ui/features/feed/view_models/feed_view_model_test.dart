@@ -4,6 +4,7 @@ import 'package:anix/data/repositories/feed_preferences_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
+import 'package:anix/domain/models/feed_audience.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/social_change.dart';
@@ -174,9 +175,8 @@ class _SavedUserRepository extends FakeUserRepository {
   );
 
   @override
-  Future<List<SocialUserSummary>?> savedFollowingUsers(int userId) async => [
-    alice,
-  ];
+  Future<SocialUsersPage?> savedFollowingUsers(int userId) async =>
+      const SocialUsersPage(items: [alice], hasNextPage: false, currentPage: 1);
 
   @override
   Future<List<FollowingMediaGroup>?> savedFollowingCurrentMedia({
@@ -447,7 +447,7 @@ void main() {
     expect(ids(), [9, 8, 7]);
 
     // What is loaded shows at once, then the friends' own first page.
-    final switching = vm.setFriendsOnly(true);
+    final switching = vm.showAudience(const FeedAudience.friends());
     expect(ids(), [8]);
     await switching;
     expect(ids(), [8, 5]);
@@ -455,17 +455,17 @@ void main() {
 
     // A like shows in both tabs, and going back costs no request.
     await vm.toggleLike(vm.activities.first);
-    await vm.setFriendsOnly(false);
+    await vm.showAudience(const FeedAudience.everyone());
     expect(ids(), [9, 8, 7]);
     expect(vm.activities[1].isLiked, isTrue);
-    await vm.setFriendsOnly(true);
+    await vm.showAudience(const FeedAudience.friends());
     expect(ids(), [8, 5]);
     expect(repo.requests, [false, true]);
 
     // A refresh keeps the tab and drops the other one.
     await vm.loadFeed(force: true);
     expect(ids(), [8, 5]);
-    await vm.setFriendsOnly(false);
+    await vm.showAudience(const FeedAudience.everyone());
     expect(ids(), [9, 8, 7]);
     expect(repo.requests, [false, true, true, false]);
   });
@@ -501,13 +501,13 @@ void main() {
     expect(ids(), [10, 8, 7]);
 
     // In the friends tab it only drops the other one, which reloads.
-    await vm.setFriendsOnly(true);
+    await vm.showAudience(const FeedAudience.friends());
     media.tellSaved(sampleEntry());
     await pumpEventQueue();
     final before = repo.requests.length;
     await vm.refreshLatestIfStale();
     expect(repo.requests, hasLength(before));
-    await vm.setFriendsOnly(false);
+    await vm.showAudience(const FeedAudience.everyone());
     expect(ids(), [10, 8]);
   });
 
@@ -597,15 +597,18 @@ void main() {
     );
     addTearDown(vm.dispose);
     await vm.loadFeed();
-    await vm.setFriendsOnly(true);
+    await vm.showAudience(const FeedAudience.friends());
 
     // 8 is in both tabs.
     repo
       ..tell(const ActivityChanged(8, isLiked: true, likeCount: 5))
       ..tell(const ActivityChanged(8, replyCount: 3));
     await pumpEventQueue();
-    for (final friendsOnly in [true, false]) {
-      await vm.setFriendsOnly(friendsOnly);
+    for (final audience in const [
+      FeedAudience.friends(),
+      FeedAudience.everyone(),
+    ]) {
+      await vm.showAudience(audience);
       final activity = vm.activities.firstWhere((a) => a.id == 8);
       expect(activity.isLiked, isTrue);
       expect(activity.likeCount, 5);
@@ -634,7 +637,7 @@ void main() {
     addTearDown(vm.dispose);
 
     final loading = vm.loadFeed();
-    await vm.setFriendsOnly(true);
+    await vm.showAudience(const FeedAudience.friends());
     await loading;
     await pumpEventQueue();
     expect(vm.activities.map((a) => a.id), [8, 5]);

@@ -5,7 +5,7 @@ import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:flutter/material.dart';
 
 /// A list with no titles, or none matching the search and filters, which
-/// [onClearFilters] drops. Can be pulled to refresh.
+/// [onClearFilters] drops.
 class MyListEmptyState extends StatelessWidget {
   const MyListEmptyState({
     super.key,
@@ -24,24 +24,16 @@ class MyListEmptyState extends StatelessWidget {
     final vm = viewModel;
     final isSearching = vm.filterQuery.isNotEmpty;
     final hasFilter = isSearching || vm.hasActiveFilters;
-    return RefreshIndicator(
-      onRefresh: () => vm.loadLists(forceRefresh: true),
-      child: ListView(
-        children: [
-          const SizedBox(height: 90),
-          ErrorEmptyState(
-            pose: SuriPose.searchNoResults,
-            title: l10n.nothingHere,
-            message: isSearching
-                ? l10n.nothingFoundFor(vm.filterQuery)
-                : hasFilter
-                ? l10n.noItemsMatchFilters
-                : l10n.myListEmptyStatus(statusLabel),
-            actionLabel: hasFilter ? l10n.clearFilters : null,
-            onAction: hasFilter ? onClearFilters : null,
-          ),
-        ],
-      ),
+    return ErrorEmptyState(
+      pose: SuriPose.searchNoResults,
+      title: l10n.nothingHere,
+      message: isSearching
+          ? l10n.nothingFoundFor(vm.filterQuery)
+          : hasFilter
+          ? l10n.noItemsMatchFilters
+          : l10n.myListEmptyStatus(statusLabel),
+      actionLabel: hasFilter ? l10n.clearFilters : null,
+      onAction: hasFilter ? onClearFilters : null,
     );
   }
 }

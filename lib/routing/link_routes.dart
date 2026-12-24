@@ -1,4 +1,3 @@
-import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/social_user.dart';
@@ -7,7 +6,6 @@ import 'package:anix/domain/utils/anilist_link.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/utils/open_external_link.dart';
 import 'package:flutter/widgets.dart';
-import 'package:provider/provider.dart';
 
 /// Opens the links people write in their texts.
 abstract final class LinkRoutes {
@@ -46,8 +44,7 @@ abstract final class LinkRoutes {
         return AppRoutes.userProfile(context, link!.name);
       case AniListLinkKind.activity:
         return AppRoutes.activityById(context, link!.id);
-      case AniListLinkKind.thread
-          when context.read<ForumRepository>().isAvailable:
+      case AniListLinkKind.thread:
         return AppRoutes.forumThread(
           context,
           ForumThread(
@@ -57,7 +54,7 @@ abstract final class LinkRoutes {
           ),
           commentId: link.commentId,
         );
-      case AniListLinkKind.thread || null:
+      case null:
         await openExternalLink(context, url);
     }
   }

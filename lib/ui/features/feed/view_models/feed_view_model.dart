@@ -5,19 +5,30 @@ import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/data/repositories/user_repository.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/feed_activity_deck_group.dart';
+import 'package:anix/domain/models/feed_audience.dart';
 import 'package:anix/domain/models/feed_models.dart';
+import 'package:anix/domain/models/media.dart';
+import 'package:anix/domain/utils/feed_picture.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/feed/view_models/feed_changes.dart';
+import 'package:anix/ui/features/feed/view_models/feed_friends.dart';
+import 'package:anix/ui/features/feed/view_models/feed_reactions.dart';
 import 'package:anix/ui/features/feed/view_models/feed_selection.dart';
 import 'package:anix/ui/features/feed/view_models/watching_now_turns.dart';
 import 'package:flutter/foundation.dart';
 
-/// What one tab of the feed has loaded; page 0: nothing yet.
+/// What the feed has loaded of one audience; page 0: nothing yet.
 typedef _Loaded = ({List<FeedActivityItem> items, int page, bool hasNextPage});
 
 class FeedViewModel extends ChangeNotifier
-    with SafeChangeNotifier, FeedSelection, WatchingNowTurns, FeedChanges {
+    with
+        SafeChangeNotifier,
+        FeedSelection,
+        WatchingNowTurns,
+        FeedFriends,
+        FeedReactions,
+        FeedChanges {
   FeedViewModel({
     required this._userRepository,
     required MediaRepository mediaRepository,
@@ -31,13 +42,16 @@ class FeedViewModel extends ChangeNotifier
   final AuthViewModel _authViewModel;
 
   @override
+  UserRepository get userRepository => _userRepository;
+
+  @override
+  bool get isSignedIn => _authViewModel.session.isAuthenticated;
+
+  @override
   final FeedPreferencesRepository? feedPreferences;
 
   @override
   int? get watchingUserId => _authViewModel.session.userId;
-
-  List<SocialUserSummary> _followingUsers = const [];
-  List<SocialUserSummary> get followingUsers => _followingUsers;
 
   /// Whether what is shown is from an earlier launch, waiting for the fresh
   /// feed.
@@ -46,6 +60,14 @@ class FeedViewModel extends ChangeNotifier
   List<FeedActivityItem> _activities = const [];
   @override
   List<FeedActivityItem> get activities => _activities;
+
+  /// The title whose picture is on top; picking a friend does not change it.
+  Media? get pictureTitle => feedPictureTitle(
+    watchingGroups,
+    _audience == _everyone
+        ? _activities
+        : _others[_everyone]?.items ?? _activities,
+  );
 
   List<FeedActivityItem>? _cachedGroupSource;
   List<FeedActivityDeckGroup> _cachedGroups = const [];
@@ -58,13 +80,14 @@ class FeedViewModel extends ChangeNotifier
     return _cachedGroups;
   }
 
-  bool _friendsOnly = false;
+  static const _everyone = FeedAudience.everyone();
+  FeedAudience _audience = _everyone;
 
-  /// Whether the list leaves out the viewer's own activities.
-  bool get friendsOnly => _friendsOnly;
+  @override
+  FeedAudience get audience => _audience;
 
-  /// The tab that is not shown, as it was left; null until it is loaded.
-  _Loaded? _otherTab;
+  /// The audiences that are not shown, as they were left.
+  final Map<FeedAudience, _Loaded> _others = {};
 
   int _page = 1;
   bool _hasNextPage = false;
@@ -87,31 +110,27 @@ class FeedViewModel extends ChangeNotifier
 
   int _feedRequestId = 0;
   int _activityRequestId = 0;
-  final Set<int> _likingIds = <int>{};
-  final Set<int> _subscribingIds = <int>{};
   final Set<int> _deletingIds = <int>{};
 
   @override
   bool isOwnActivity(FeedActivityItem item) =>
       _authViewModel.session.isViewer(item.user);
 
-  /// Switches between everyone's activities and only those of who the viewer
-  /// follows. Going back to a loaded tab costs no request.
-  Future<void> setFriendsOnly(bool value) async {
-    if (_friendsOnly == value || isDeletingSelected) return;
-    final left = (items: _activities, page: _page, hasNextPage: _hasNextPage);
-    // The other tab's own items show at once while its first page loads.
+  /// Lists the activities of [audience]. Going back to a loaded one costs no
+  /// request.
+  Future<void> showAudience(FeedAudience audience) async {
+    if (_audience == audience || isDeletingSelected) return;
+    if (_page > 0) {
+      _others[_audience] = (
+        items: _activities,
+        page: _page,
+        hasNextPage: _hasNextPage,
+      );
+    }
     final next =
-        _otherTab ??
-        (
-          items: value
-              ? _activities.where((a) => !isOwnActivity(a)).toList()
-              : const <FeedActivityItem>[],
-          page: 0,
-          hasNextPage: true,
-        );
-    _friendsOnly = value;
-    _otherTab = left.page == 0 ? null : left;
+        _others.remove(audience) ??
+        (items: _alreadyLoaded(audience), page: 0, hasNextPage: true);
+    _audience = audience;
     _activities = next.items;
     _page = next.page;
     _hasNextPage = next.hasNextPage;
@@ -121,6 +140,43 @@ class FeedViewModel extends ChangeNotifier
     clearSelection();
     notifyListeners();
     if (_page == 0) await loadMoreActivities();
+  }
+
+  /// What another audience already brought of [audience], to show at once
+  /// while its first page loads.
+  List<FeedActivityItem> _alreadyLoaded(FeedAudience audience) {
+    if (audience.includesViewer) return const [];
+    final friend = audience.friend;
+    final loaded = _others[_everyone]?.items ?? _activities;
+    return [
+      for (final item in loaded)
+        if (friend == null ? !isOwnActivity(item) : item.user.id == friend.id)
+          item,
+    ];
+  }
+
+  Future<FeedActivitiesPage> _readActivities(
+    FeedAudience audience, {
+    int page = 1,
+    bool forceRefresh = false,
+    bool optional = false,
+  }) async {
+    final friend = audience.friend;
+    if (friend != null) {
+      return _userRepository.getUserFeedActivities(
+        friend.id,
+        page: page,
+        perPage: 50,
+        forceRefresh: forceRefresh,
+        optional: optional,
+      );
+    }
+    return _userRepository.getFollowingActivities(
+      page: page,
+      excludeUserId: audience.includesViewer ? null : await _viewerId(),
+      forceRefresh: forceRefresh,
+      optional: optional,
+    );
   }
 
   Future<int> _viewerId() async =>
@@ -135,7 +191,7 @@ class FeedViewModel extends ChangeNotifier
         (_isLoading ||
             (!followsStale &&
                 _activities.isNotEmpty &&
-                _followingUsers.isNotEmpty &&
+                followingUsers.isNotEmpty &&
                 !_isSaved))) {
       return;
     }
@@ -151,32 +207,28 @@ class FeedViewModel extends ChangeNotifier
 
     var reloadsForFollows = false;
     try {
-      final friendsOnly = _friendsOnly;
+      final audience = _audience;
       latestStale = false;
       reloadsForFollows = followsStale;
       followsStale = false;
       final userId = await _viewerId();
 
       final results = await Future.wait([
-        // One request per 50 people: reuse it on refresh (follow changes made
-        // here invalidate it).
-        _userRepository.getFollowingUsers(userId),
+        // Reused on refresh: follow changes made here invalidate it.
+        _userRepository.getFollowingUsersPage(userId),
         _userRepository.getFollowingCurrentMedia(
           excludeUserId: userId,
           excludeUsername: session.username,
           forceRefresh: force,
         ),
-        _userRepository.getFollowingActivities(
-          excludeUserId: friendsOnly ? userId : null,
-          forceRefresh: force,
-        ),
+        _readActivities(audience, forceRefresh: force),
       ]);
 
-      await loadWatchingTurns();
+      await (loadWatchingTurns(), loadPinnedFriends()).wait;
       if (requestId != _feedRequestId) return;
       _activityRequestId++;
       _isLoadingMore = false;
-      _followingUsers = results[0] as List<SocialUserSummary>;
+      showFollowing(results[0] as SocialUsersPage);
       showWatching(
         results[1] as List<FollowingMediaGroup>,
         // Taking over from the saved row must not shuffle it again.
@@ -184,14 +236,15 @@ class FeedViewModel extends ChangeNotifier
       );
       _isSaved = false;
       final activityPage = results[2] as FeedActivitiesPage;
-      if (friendsOnly == _friendsOnly) {
-        _otherTab = null;
+      if (audience.friend == null) notePosters(activityPage.items, fresh: true);
+      _others.clear();
+      if (audience == _audience) {
         _activities = activityPage.items;
         _hasNextPage = activityPage.hasNextPage;
         _page = activityPage.currentPage;
       } else {
-        // Switched tabs meanwhile: the one shown still has to load.
-        _otherTab = (
+        // Switched meanwhile: the one shown still has to load.
+        _others[audience] = (
           items: activityPage.items,
           page: activityPage.currentPage,
           hasNextPage: activityPage.hasNextPage,
@@ -207,7 +260,9 @@ class FeedViewModel extends ChangeNotifier
         _isLoading = false;
         notifyListeners();
         if (_error == null &&
-            (_page == 0 || groupedActivities.length < cardsPerLoad)) {
+            (_page == 0 ||
+                _audience.friend == null &&
+                    groupedActivities.length < cardsPerLoad)) {
           unawaited(loadMoreActivities(optional: _page > 0));
         }
       }
@@ -218,7 +273,7 @@ class FeedViewModel extends ChangeNotifier
   Future<void> _showSavedFeed(int requestId) async {
     final session = _authViewModel.session;
     final userId = session.userId;
-    if (userId == null || _friendsOnly) return;
+    if (userId == null || _audience != _everyone) return;
     final (users, watching, page) = await (
       _userRepository.savedFollowingUsers(userId),
       _userRepository.savedFollowingCurrentMedia(
@@ -227,17 +282,18 @@ class FeedViewModel extends ChangeNotifier
       ),
       _userRepository.savedFollowingActivities(),
     ).wait;
-    await loadWatchingTurns();
+    await (loadWatchingTurns(), loadPinnedFriends()).wait;
     if (requestId != _feedRequestId ||
         users == null ||
         watching == null ||
         page == null ||
-        _friendsOnly ||
+        _audience != _everyone ||
         _activities.isNotEmpty ||
-        _followingUsers.isNotEmpty) {
+        followingUsers.isNotEmpty) {
       return;
     }
-    _followingUsers = users;
+    showFollowing(users);
+    notePosters(page.items, fresh: true);
     showWatching(watching);
     _activities = page.items;
     _hasNextPage = page.hasNextPage;
@@ -252,9 +308,9 @@ class FeedViewModel extends ChangeNotifier
   @override
   Future<void> refreshLatestIfStale() async {
     if (!latestStale || _isLoading) return;
-    if (_friendsOnly) {
-      // Nothing of the viewer's here: the other tab reloads when opened.
-      _otherTab = null;
+    if (!_audience.includesViewer) {
+      // Nothing of the viewer's here: everyone's reload when shown.
+      _others.remove(_everyone);
       latestStale = false;
       return;
     }
@@ -310,6 +366,9 @@ class FeedViewModel extends ChangeNotifier
   /// so a single page may add almost nothing to the screen.
   static const int cardsPerLoad = 6;
 
+  /// One friend's pages join into few cards: a tap on a face costs 1 point.
+  int get _pagesPerLoad => _audience.friend == null ? maxPagesPerLoad : 1;
+
   /// Most pages one load reads to get there (1 point each).
   static const int maxPagesPerLoad = 3;
 
@@ -333,14 +392,16 @@ class FeedViewModel extends ChangeNotifier
     notifyListeners();
 
     try {
-      for (var loaded = 0; loaded < maxPagesPerLoad; loaded++) {
+      for (var loaded = 0; loaded < _pagesPerLoad; loaded++) {
         final nextPage = _page + 1;
-        final page = await _userRepository.getFollowingActivities(
+        final audience = _audience;
+        final page = await _readActivities(
+          audience,
           page: nextPage,
-          excludeUserId: _friendsOnly ? await _viewerId() : null,
           optional: isOptional,
         );
         if (requestId != _activityRequestId) return;
+        if (audience.friend == null) notePosters(page.items, fresh: false);
         _activities = page.after(_activities, (a) => a.id);
         // The first page may be newer than what the tab opened with.
         if (nextPage == 1) _activities.sort(_newestFirst);
@@ -365,46 +426,6 @@ class FeedViewModel extends ChangeNotifier
     }
   }
 
-  Future<void> toggleLike(FeedActivityItem item) async {
-    if (!_authViewModel.session.isAuthenticated || !_likingIds.add(item.id)) {
-      return;
-    }
-    _updateActivity(item.withLikeToggled());
-    try {
-      final like = await _userRepository.toggleActivityLike(item.id);
-      _updateActivity(
-        item.copyWith(isLiked: like.isLiked, likeCount: like.likeCount),
-      );
-    } catch (_) {
-      _updateActivity(item);
-      rethrow;
-    } finally {
-      _likingIds.remove(item.id);
-    }
-  }
-
-  Future<bool?> toggleSubscription(FeedActivityItem item) async {
-    if (!_authViewModel.session.isAuthenticated ||
-        !_subscribingIds.add(item.id)) {
-      return null;
-    }
-    final target = !item.isSubscribed;
-    _updateActivity(item.copyWith(isSubscribed: target));
-    try {
-      final confirmed = await _userRepository.toggleActivitySubscription(
-        item.id,
-        subscribe: target,
-      );
-      _updateActivity(item.copyWith(isSubscribed: confirmed));
-      return confirmed;
-    } catch (_) {
-      _updateActivity(item);
-      rethrow;
-    } finally {
-      _subscribingIds.remove(item.id);
-    }
-  }
-
   Future<FeedActivityItem?> postTextStatus(String text) async {
     if (!_authViewModel.session.isAuthenticated || _isPostingStatus) {
       return null;
@@ -415,7 +436,7 @@ class FeedViewModel extends ChangeNotifier
     try {
       final created = await _userRepository.postTextActivity(text: text);
       // The post is the viewer's own: show it where it is listed.
-      if (_friendsOnly) await setFriendsOnly(false);
+      if (!_audience.includesViewer) await showAudience(_everyone);
       _activities = [created, ..._activities.where((a) => a.id != created.id)];
       return created;
     } finally {
@@ -452,7 +473,8 @@ class FeedViewModel extends ChangeNotifier
     }
   }
 
-  void _updateActivity(FeedActivityItem updated) {
+  @override
+  void updateActivity(FeedActivityItem updated) {
     updateLists(
       (items) => items.any((a) => a.id == updated.id)
           ? [for (final a in items) a.id == updated.id ? updated : a]
@@ -461,22 +483,31 @@ class FeedViewModel extends ChangeNotifier
     notifyListeners();
   }
 
-  /// Applies [change] to both tabs, or with [ownOnly] just to the one that
-  /// lists the viewer's activities.
+  /// Applies [change] to every audience, or with [ownOnly] just to the one
+  /// that lists the viewer's activities.
   @override
   void updateLists(
     List<FeedActivityItem> Function(List<FeedActivityItem> items) change, {
     bool ownOnly = false,
   }) {
-    if (!ownOnly || !_friendsOnly) _activities = change(_activities);
-    final other = _otherTab;
-    if (other != null && (!ownOnly || _friendsOnly)) {
-      _otherTab = (
-        items: change(other.items),
-        page: other.page,
-        hasNextPage: other.hasNextPage,
-      );
-    }
+    if (!ownOnly || _audience.includesViewer) _activities = change(_activities);
+    _others.updateAll(
+      (audience, other) => ownOnly && !audience.includesViewer
+          ? other
+          : (
+              items: change(other.items),
+              page: other.page,
+              hasNextPage: other.hasNextPage,
+            ),
+    );
+  }
+
+  /// Their activities go with them.
+  @override
+  void onUnfollowed(int userId) {
+    forgetFriend(userId);
+    updateLists((items) => items.where((a) => a.user.id != userId).toList());
+    if (_audience.friend?.id == userId) unawaited(showAudience(_everyone));
   }
 
   static int _newestFirst(FeedActivityItem a, FeedActivityItem b) {

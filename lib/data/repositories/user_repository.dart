@@ -64,52 +64,20 @@ class UserRepository with ActivityMethods, PersonMethods {
     return UserProfile.fromJson(userJson);
   }
 
-  Future<List<SocialUserSummary>> getFollowingUsers(
-    int userId, {
-    bool forceRefresh = false,
-  }) async {
-    const maxPages = 10;
-    final seenIds = <int>{};
-    final result = <SocialUserSummary>[];
-
-    for (var page = 1; page <= maxPages; page++) {
-      final data = await _graphql.query(
-        UserQueries.followingUsersQuery,
-        variables: {'userId': userId, 'page': page, 'perPage': 50},
-        cacheTtl: const Duration(minutes: 5),
-        forceRefresh: forceRefresh,
-      );
-      final usersPage = SocialUserSummary.pageFromJson(
-        data['Page'],
-        field: 'following',
-        page: page,
-      );
-      for (final user in usersPage.items) {
-        if (user.id != userId && seenIds.add(user.id)) result.add(user);
-      }
-      if (!usersPage.hasNextPage) break;
-    }
-
-    return result;
-  }
-
-  /// What the first page of [getFollowingUsers] answered last, maybe in an
-  /// earlier launch; null when nothing is saved.
-  Future<List<SocialUserSummary>?> savedFollowingUsers(int userId) async {
+  /// What the first page of [getFollowingUsersPage] answered last, maybe in
+  /// an earlier launch; null when nothing is saved.
+  Future<SocialUsersPage?> savedFollowingUsers(int userId) async {
     final data = await _graphql.readSaved(
       UserQueries.followingUsersQuery,
-      variables: {'userId': userId, 'page': 1, 'perPage': 50},
+      variables: {'userId': userId, 'page': 1, 'perPage': followingPerPage},
     );
-    if (data == null) return null;
-    final page = SocialUserSummary.pageFromJson(
-      data['Page'],
-      field: 'following',
-      page: 1,
-    );
-    return [
-      for (final user in page.items)
-        if (user.id != userId) user,
-    ];
+    return data == null
+        ? null
+        : SocialUserSummary.pageFromJson(
+            data['Page'],
+            field: 'following',
+            page: 1,
+          );
   }
 
   Future<List<SocialUserSummary>> searchUsers(String query) async {
@@ -342,18 +310,23 @@ class UserRepository with ActivityMethods, PersonMethods {
         .toList();
   }
 
+  static const int followingPerPage = 50;
+
+  /// Who [userId] follows, A to Z. Some follow over a thousand people: read
+  /// the pages as they are needed, never all of them.
   Future<SocialUsersPage> getFollowingUsersPage(
     int userId, {
     int page = 1,
-    int perPage = 30,
     bool forceRefresh = false,
+    bool optional = false,
   }) => _fetchConnectionsPage(
     document: UserQueries.followingUsersQuery,
     field: 'following',
     userId: userId,
     page: page,
-    perPage: perPage,
+    perPage: followingPerPage,
     forceRefresh: forceRefresh,
+    optional: optional,
   );
 
   Future<SocialUsersPage> getFollowerUsersPage(
@@ -377,12 +350,14 @@ class UserRepository with ActivityMethods, PersonMethods {
     required int page,
     required int perPage,
     bool forceRefresh = false,
+    bool optional = false,
   }) async {
     final data = await _graphql.query(
       document,
       variables: {'userId': userId, 'page': page, 'perPage': perPage},
       cacheTtl: const Duration(minutes: 3),
       forceRefresh: forceRefresh,
+      optional: optional,
     );
     return SocialUserSummary.pageFromJson(
       data['Page'],

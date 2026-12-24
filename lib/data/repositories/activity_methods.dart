@@ -6,6 +6,7 @@ import 'package:anix/data/services/queries/activity_queries.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/social_change.dart';
+import 'package:anix/domain/models/suggested_person.dart';
 import 'package:anix/domain/utils/json_reading.dart';
 import 'package:flutter/foundation.dart';
 
@@ -35,6 +36,7 @@ mixin ActivityMethods {
     int perPage = 25,
     FeedFilter filter = FeedFilter.all,
     bool forceRefresh = false,
+    bool optional = false,
   }) async {
     final data = await graphql.query(
       ActivityQueries.userFeedActivitiesQuery,
@@ -46,8 +48,27 @@ mixin ActivityMethods {
       },
       cacheTtl: const Duration(minutes: 1),
       forceRefresh: forceRefresh,
+      optional: optional,
     );
     return _activitiesPage(data, page);
+  }
+
+  /// People the viewer doesn't follow who just updated one of [mediaIds],
+  /// the closest first (1 point).
+  Future<List<SuggestedPerson>> getPeopleOnTitles(
+    List<int> mediaIds, {
+    required int viewerId,
+  }) async {
+    if (mediaIds.isEmpty) return const [];
+    final data = await graphql.query(
+      ActivityQueries.titleUpdatesQuery,
+      variables: {'mediaIds': mediaIds, 'perPage': 50},
+      cacheTtl: const Duration(minutes: 5),
+    );
+    return SuggestedPerson.fromUpdates(
+      accountOptions.visible(data).object('Page').objects('activities'),
+      viewerId: viewerId,
+    );
   }
 
   FeedActivitiesPage _activitiesPage(Map<String, dynamic> data, int page) =>

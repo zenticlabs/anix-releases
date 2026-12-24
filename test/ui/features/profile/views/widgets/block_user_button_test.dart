@@ -2,21 +2,9 @@ import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/ui/features/profile/views/widgets/block_user_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
-class _FakeLauncher extends UrlLauncherPlatform {
-  final List<String> opened = [];
-
-  @override
-  LinkDelegate? get linkDelegate => null;
-
-  @override
-  Future<bool> launchUrl(String url, LaunchOptions options) async {
-    opened.add(url);
-    return true;
-  }
-}
+import '../../../../../helpers/fake_launcher.dart';
 
 void main() {
   test('reads who the viewer blocked', () {
@@ -33,7 +21,7 @@ void main() {
   testWidgets('opens the site after a yes and reads the state on return', (
     tester,
   ) async {
-    final launcher = _FakeLauncher();
+    final launcher = FakeLauncher();
     UrlLauncherPlatform.instance = launcher;
     var returns = 0;
     await tester.pumpWidget(

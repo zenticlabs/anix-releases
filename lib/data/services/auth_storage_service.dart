@@ -25,6 +25,7 @@ class AuthStorageService {
   static const _suggestionSwipeLearnedKey = 'anix_suggestion_swipe_learned';
   static const _openedSeriesKey = 'anix_opened_series';
   static const _watchingSeenKey = 'anix_watching_seen';
+  static const _pinnedFriendsKey = 'anix_pinned_friends';
   static const _watchingRotationKey = 'anix_watching_rotation';
   static const _termsAcceptedKey = 'anix_terms_accepted';
 
@@ -277,6 +278,14 @@ class AuthStorageService {
     final prefs = await _prefs;
     await prefs.setStringList('${_watchingSeenKey}_$userId', seen);
     await prefs.setStringList('${_watchingRotationKey}_$userId', rotation);
+  }
+
+  /// The friends [userId] keeps in front in the Feed, each one as JSON.
+  Future<List<String>> getPinnedFriends(int userId) async =>
+      (await _prefs).getStringList('${_pinnedFriendsKey}_$userId') ?? const [];
+
+  Future<void> savePinnedFriends(int userId, List<String> friends) async {
+    await (await _prefs).setStringList('${_pinnedFriendsKey}_$userId', friends);
   }
 
   /// Whether [userId] accepted the posting terms; kept when signing out, for

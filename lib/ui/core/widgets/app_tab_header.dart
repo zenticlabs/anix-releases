@@ -11,7 +11,8 @@ class AppTabHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      // A button's box is 4 px inside its touch area: it ends at the margin.
+      padding: EdgeInsets.fromLTRB(16, 12, trailing == null ? 16 : 12, 10),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
         child: Row(

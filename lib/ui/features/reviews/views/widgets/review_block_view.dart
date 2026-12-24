@@ -18,6 +18,8 @@ class ReviewBlockView extends StatefulWidget {
     required this.onOpenUrl,
     this.fontSize = 16,
     this.onOpenImage,
+    this.isFirst = false,
+    this.isLast = false,
   });
 
   final ReviewBlock block;
@@ -30,6 +32,10 @@ class ReviewBlockView extends StatefulWidget {
 
   /// Opens a picture by itself. With it, pictures and videos show in place.
   final ValueChanged<String>? onOpenImage;
+
+  /// No room above it, or below: for a short text between other parts.
+  final bool isFirst;
+  final bool isLast;
 
   @override
   State<ReviewBlockView> createState() => _ReviewBlockViewState();
@@ -204,7 +210,10 @@ class _ReviewBlockViewState extends State<ReviewBlockView> {
         : textOf(block.spans);
     final marker = block.marker;
     return Padding(
-      padding: EdgeInsets.only(top: isHeading ? 22 : 9, bottom: 9),
+      padding: EdgeInsets.only(
+        top: widget.isFirst ? 0 : (isHeading ? 22 : 9),
+        bottom: widget.isLast ? 0 : 9,
+      ),
       child: SizedBox(
         width: double.infinity,
         child: switch (block.kind) {

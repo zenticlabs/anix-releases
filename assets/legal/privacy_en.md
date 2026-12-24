@@ -13,14 +13,14 @@ Android may include app data in your device's backup, if you have that turned on
 ## Crash reports
 When the app crashes or fails, it sends a technical report to Sentry, a service that processes it for the developer on servers in Germany. It has the error, the app and Android versions, the phone model and a random installation ID. It's used only to fix problems and is deleted after at most 90 days.
 ## Other services
-- Images come from AniList's servers and, for trailers, from video sites. In the GitHub edition, pictures and videos in forum discussions and in posts of the feed come from the sites their authors chose, when they show on the screen or you play the video. Like any site, all of them see your IP address.
+- Images come from AniList's servers and, for trailers, from video sites. Pictures and videos in forum discussions and in posts of the feed come from the sites their authors chose, when they show on the screen or you play the video. Like any site, all of them see your IP address.
 - Links you open (AniList, trailers, streaming sites) follow those sites' policies.
 - The edition distributed on GitHub also checks GitHub for new versions and, if you ask it to import a MyAnimeList user, reads that user's public page from MyAnimeList and Jikan. The Google Play edition does neither.
 ## Permissions
 - Notifications: new episodes and AniList activity.
 - Start after the phone restarts: to keep scheduled episode alerts.
 - Internet: to talk to AniList and the services above.
-- Only in the GitHub edition: installing its own updates and running without battery limits, so alerts arrive on time.
+- Only in the GitHub edition: installing its own updates.
 ## Security
 All communication uses an encrypted connection (HTTPS).
 ## Deleting your data

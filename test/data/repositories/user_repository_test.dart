@@ -178,52 +178,42 @@ void main() {
     },
   );
 
-  test(
-    'UserRepository.getFollowingUsers paginates through hasNextPage and deduplicates',
-    () async {
-      final requestedPages = <int>[];
-      final client = MockClient((req) async {
+  test('getFollowingUsersPage reads one page and how many there are', () async {
+    final pages = <Object?>[];
+    final graphql = AniListGraphqlService(
+      client: MockClient((req) async {
         final body = jsonDecode(req.body) as Map<String, dynamic>;
-        final vars = body['variables'] as Map<String, dynamic>;
-        final page = vars['page'] as int;
-        requestedPages.add(page);
-        final hasNext = page < 3;
-        final users = List.generate(
-          2,
-          (i) => {
-            'id': page == 3 && i == 0 ? 100 : (page * 10 + i),
-            'name': 'User_${page}_$i',
-          },
-        );
+        pages.add((body['variables'] as Map<String, dynamic>)['page']);
         return http.Response(
           jsonEncode({
             'data': {
               'Page': {
-                'pageInfo': {'hasNextPage': hasNext, 'currentPage': page},
-                'following': users,
+                'pageInfo': {
+                  'total': 1024,
+                  'hasNextPage': true,
+                  'currentPage': 1,
+                },
+                'following': [
+                  {'id': 10, 'name': 'Alice'},
+                ],
               },
             },
           }),
           200,
         );
-      });
+      }),
+    );
+    final repo = UserRepository(
+      graphqlService: graphql,
+      mediaRepository: MediaRepository(graphqlService: graphql),
+    );
 
-      final graphql = AniListGraphqlService(client: client);
-      final mediaRepo = MediaRepository(graphqlService: graphql);
-      final userRepo = UserRepository(
-        graphqlService: graphql,
-        mediaRepository: mediaRepo,
-      );
-
-      final users = await userRepo.getFollowingUsers(1);
-      expect(requestedPages, [1, 2, 3]);
-      // Page 1: 10, 11; Page 2: 20, 21; Page 3: 100, 31 => 6 unique users.
-      expect(users.length, 6);
-      expect(users.map((u) => u.id), containsAll([10, 11, 20, 21, 100, 31]));
-
-      graphql.close();
-    },
-  );
+    final page = await repo.getFollowingUsersPage(1);
+    expect(pages, [1]);
+    expect(page.items.single.name, 'Alice');
+    expect(page.total, 1024);
+    graphql.close();
+  });
 
   test(
     'notificationsQuery avoids heavy nested activity fragments and getActivityById fetches activity details',

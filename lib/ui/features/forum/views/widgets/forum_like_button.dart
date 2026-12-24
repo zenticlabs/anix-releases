@@ -11,11 +11,15 @@ class ForumLikeButton extends StatelessWidget {
     required this.isLiked,
     required this.count,
     required this.onTap,
+    this.alignment = MainAxisAlignment.center,
   });
 
   final bool isLiked;
   final int count;
   final VoidCallback onTap;
+
+  /// See [FeedAction.alignment].
+  final MainAxisAlignment alignment;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -29,6 +33,7 @@ class ForumLikeButton extends StatelessWidget {
           ? Theme.of(context).colorScheme.error
           : AppTheme.textSecondary,
       onTap: onTap,
+      alignment: alignment,
     ),
   );
 }

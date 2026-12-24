@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../helpers/fake_auth.dart';
 import '../../../../helpers/fake_media_repository.dart';
 import '../../../../helpers/fake_user_repository.dart';
+import '../../../../helpers/my_list_samples.dart';
 import '../../../../helpers/sample_entries.dart';
 
 void main() {
@@ -89,11 +90,10 @@ void main() {
       expect(find.text('Anime'), findsNothing);
       expect(find.text('Manga'), findsNothing);
 
-      // The status button opens the pockets; picking one switches the list.
-      await tester.tap(find.text('Watching'));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-      await tester.tap(find.textContaining('Paused'));
+      // The pills switch lists. Rewatching has no titles.
+      expect(find.text('Rewatching'), findsNothing);
+      await tester.ensureVisible(find.text('Paused'));
+      await tester.tap(find.text('Paused'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(listVm.selectedStatus, MediaListStatus.paused);
@@ -101,7 +101,29 @@ void main() {
     },
   );
 
-  group('finishing the highlight', () {
+  testWidgets('their own lists are pills too', (tester) async {
+    final vm = await tester.runAsync(myListWithThreeEntries);
+    final authVm = AuthViewModel(
+      authRepository: FakeAuthRepository(),
+      enableDeepLinks: false,
+    );
+    addTearDown(authVm.dispose);
+    await authVm.signInWithToken(token: 'tok');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: MyListView(viewModel: vm!, authViewModel: authVm),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Rewatching'), findsOneWidget);
+    await tester.ensureVisible(find.text('Classics'));
+    await tester.tap(find.text('Classics'));
+    await tester.pumpAndSettle();
+    expect(vm.customList, 'Classics');
+    expect(tester.takeException(), isNull);
+  });
+
+  group('finishing a title', () {
     late _SavingRepository repo;
     late MyListViewModel listVm;
 
@@ -150,11 +172,9 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    final finished = find.text('COMPLETED');
+    final finished = find.textContaining('moved to Completed.');
 
-    testWidgets('keeps the only title for a moment, then it leaves', (
-      tester,
-    ) async {
+    testWidgets('says where the only title went', (tester) async {
       await pumpList(tester, [sampleEntry(progress: 11, score: 0)]);
       await tapPlus(tester);
       expect(finished, findsNothing);
@@ -163,10 +183,9 @@ void main() {
       expect(finished, findsOneWidget);
       expect(listVm.allEntries.single.status, MediaListStatus.completed);
 
+      expect(listVm.filteredEntries, isEmpty);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      expect(finished, findsNothing);
-      expect(listVm.highlight, isNull);
     });
 
     testWidgets('a milestone still brings Suri in the notice', (tester) async {
@@ -176,9 +195,9 @@ void main() {
           sampleEntry(id: id, status: MediaListStatus.completed, progress: 13),
       ]);
       await tapPlus(tester);
-      expect(finished, findsOneWidget);
       expect(find.text('10 anime completed!'), findsOneWidget);
-      expect(find.byType(SuriIllustration), findsOneWidget);
+      // The notice's, and the one of the list now empty.
+      expect(find.byType(SuriIllustration), findsNWidgets(2));
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     });
@@ -186,43 +205,10 @@ void main() {
     testWidgets('can be undone', (tester) async {
       await pumpList(tester, [sampleEntry(progress: 12, score: 0)]);
       await tapPlus(tester);
-      await tester.tap(find.byType(InlineUndoPill));
-      await tester.pumpAndSettle();
-      expect(finished, findsNothing);
-      expect(listVm.highlight?.progress, 12);
-      expect(listVm.highlight?.status, MediaListStatus.current);
-    });
-
-    testWidgets('a title under it says where it went and can come back', (
-      tester,
-    ) async {
-      await pumpList(tester, [
-        sampleEntry(),
-        sampleEntry(id: 102, progress: 12, score: 0),
-      ]);
-      final other = listVm.allEntries.firstWhere(
-        (e) => e.mediaId != listVm.highlight!.mediaId,
-      );
-      await listVm.saveEntry(
-        entryId: other.id,
-        mediaId: other.mediaId,
-        status: other.status,
-        progress: 12,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(AppIcons.add).last);
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.textContaining('moved to Completed.'), findsOneWidget);
-      expect(find.byType(SuriIllustration), findsOneWidget);
-
       await tester.tap(find.text('Undo').last);
       await tester.pumpAndSettle();
-      final back = listVm.allEntries.firstWhere((e) => e.id == other.id);
-      expect(back.status, MediaListStatus.current);
-      expect(back.progress, 12);
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
+      expect(listVm.allEntries.single.progress, 12);
+      expect(listVm.allEntries.single.status, MediaListStatus.current);
     });
 
     testWidgets('a failed save brings the title back', (tester) async {
@@ -231,17 +217,7 @@ void main() {
       await tapPlus(tester);
       expect(finished, findsNothing);
       expect(find.byType(InlineUndoPill), findsNothing);
-      expect(listVm.highlight?.progress, 12);
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('another list does not show it', (tester) async {
-      await pumpList(tester, [sampleEntry(progress: 12, score: 0)]);
-      await tapPlus(tester);
-      listVm.setSelectedStatus(MediaListStatus.paused);
-      await tester.pump();
-      expect(finished, findsNothing);
+      expect(listVm.allEntries.single.progress, 12);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
     });

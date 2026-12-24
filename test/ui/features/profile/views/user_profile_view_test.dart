@@ -98,7 +98,7 @@ void main() {
 
       await tester.tap(find.text('Following (9)'));
       await tester.pumpAndSettle();
-      expect(find.text('Mayuri'), findsOneWidget);
+      expect(find.text('Alice'), findsOneWidget);
 
       await tester.tapAt(const Offset(20, 20));
       await tester.pumpAndSettle();

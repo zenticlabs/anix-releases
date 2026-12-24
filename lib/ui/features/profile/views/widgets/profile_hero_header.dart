@@ -1,3 +1,4 @@
+import 'package:anix/ui/core/tabs/tab_part.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/blurred_cover.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
@@ -51,26 +52,29 @@ class ProfileHeroHeader extends StatelessWidget {
             right: 0,
             top: 0,
             height: artHeight + topInset,
-            child: RepaintBoundary(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  art,
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: const [0, 0.55, 1],
-                        colors: [
-                          AppTheme.amoledBlack.withValues(alpha: 0.675),
-                          AppTheme.amoledBlack.withValues(alpha: 0.85),
-                          AppTheme.amoledBlack,
-                        ],
+            child: TabPart(
+              TabPartKind.picture,
+              child: RepaintBoundary(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    art,
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: const [0, 0.55, 1],
+                          colors: [
+                            AppTheme.amoledBlack.withValues(alpha: 0.675),
+                            AppTheme.amoledBlack.withValues(alpha: 0.85),
+                            AppTheme.amoledBlack,
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -80,16 +84,19 @@ class ProfileHeroHeader extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-                child: Row(
-                  children: [
-                    if (leading != null) _scrim(leading!),
-                    const Spacer(),
-                    for (final action in actions)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: _scrim(action),
-                      ),
-                  ],
+                child: TabPart(
+                  TabPartKind.header,
+                  child: Row(
+                    children: [
+                      if (leading != null) _scrim(leading!),
+                      const Spacer(),
+                      for (final action in actions)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: _scrim(action),
+                        ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 40),

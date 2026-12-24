@@ -132,7 +132,7 @@ class _SegmentItem extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding:
-                edge + const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
+                edge + const EdgeInsets.symmetric(horizontal: 11, vertical: 12),
             child: Icon(icon, size: 18, color: fg),
           ),
         ),

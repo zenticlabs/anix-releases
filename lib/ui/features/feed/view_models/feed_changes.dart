@@ -32,6 +32,9 @@ mixin FeedChanges on FeedSelection, WatchingNowTurns {
 
   Future<void> refreshLatestIfStale();
 
+  @protected
+  void onUnfollowed(int userId);
+
   /// Applies [change] to every list of activities loaded.
   @protected
   void updateLists(
@@ -65,7 +68,11 @@ mixin FeedChanges on FeedSelection, WatchingNowTurns {
         updateLists((items) => items.without(activityId));
         deselect(activityId);
         notifyListeners();
-      case FollowChanged():
+      case FollowChanged(:final userId, :final isFollowing):
+        if (!isFollowing) {
+          onUnfollowed(userId);
+          notifyListeners();
+        }
         followsStale = true;
         _refreshSoon();
       case CharacterFavouriteChanged() || StaffFavouriteChanged():

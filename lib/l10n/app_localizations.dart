@@ -1192,6 +1192,12 @@ abstract class AppLocalizations {
   /// **'Season: {season} {year}'**
   String seasonTitle(String season, int year);
 
+  /// No description provided for @seasonName.
+  ///
+  /// In en, this message translates to:
+  /// **'{season} {year}'**
+  String seasonName(String season, int year);
+
   /// No description provided for @becauseYouLiked.
   ///
   /// In en, this message translates to:
@@ -2157,6 +2163,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This is done on AniList\'s site, while signed in there: on their profile, tap the small arrow at the top left of the banner.'**
   String get blockOnSiteExplanation;
+
+  /// No description provided for @report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get report;
+
+  /// No description provided for @reportPostQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this post?'**
+  String get reportPostQuestion;
+
+  /// No description provided for @reportOnSiteExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This is done on AniList\'s site, while signed in there: tap the text of the post, then the exclamation mark (!) that appears on it. AniList\'s moderators read the report.'**
+  String get reportOnSiteExplanation;
 
   /// No description provided for @sinceYear.
   ///
@@ -4153,7 +4177,7 @@ abstract class AppLocalizations {
   /// No description provided for @friendsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count} friends'**
+  /// **'{count, plural, =1{1 friend} other{{count} friends}}'**
   String friendsCount(int count);
 
   /// No description provided for @feedFilterAll.
@@ -4659,18 +4683,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'in {countdown}'**
   String airsIn(String countdown);
-
-  /// No description provided for @trendingRank.
-  ///
-  /// In en, this message translates to:
-  /// **'#{rank} trending'**
-  String trendingRank(int rank);
-
-  /// No description provided for @seasonSpotlightRank.
-  ///
-  /// In en, this message translates to:
-  /// **'#{rank} this season'**
-  String seasonSpotlightRank(int rank);
 
   /// No description provided for @language.
   ///
@@ -6285,6 +6297,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Score {score}'**
   String mediaScoreName(String score);
+
+  /// No description provided for @findPeopleAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Find people'**
+  String get findPeopleAction;
+
+  /// No description provided for @friendsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search people...'**
+  String get friendsSearchHint;
+
+  /// No description provided for @discoverPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discoverPeople;
+
+  /// No description provided for @pinFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin friends'**
+  String get pinFriends;
+
+  /// No description provided for @pinFriendsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick who stays in front'**
+  String get pinFriendsTitle;
+
+  /// No description provided for @friendsPinned.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get friendsPinned;
+
+  /// No description provided for @friendsPostedRecently.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted recently'**
+  String get friendsPostedRecently;
+
+  /// No description provided for @friendsAllByName.
+  ///
+  /// In en, this message translates to:
+  /// **'All, A to Z'**
+  String get friendsAllByName;
+
+  /// No description provided for @friendsYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your friends'**
+  String get friendsYours;
+
+  /// No description provided for @friendsOnAniList.
+  ///
+  /// In en, this message translates to:
+  /// **'On AniList'**
+  String get friendsOnAniList;
+
+  /// No description provided for @peopleLikeYou.
+  ///
+  /// In en, this message translates to:
+  /// **'People like you'**
+  String get peopleLikeYou;
+
+  /// No description provided for @peopleLikeYouHint.
+  ///
+  /// In en, this message translates to:
+  /// **'They follow the same titles as you'**
+  String get peopleLikeYouHint;
+
+  /// No description provided for @peopleLikeYouEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggestions now. They come from the titles you are watching or reading.'**
+  String get peopleLikeYouEmpty;
+
+  /// No description provided for @titlesInCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'In common: {titles}'**
+  String titlesInCommon(String titles);
+
+  /// No description provided for @watchingTitleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Watching {title}'**
+  String watchingTitleLine(String title);
+
+  /// No description provided for @readingTitleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading {title}'**
+  String readingTitleLine(String title);
 }
 
 class _AppLocalizationsDelegate

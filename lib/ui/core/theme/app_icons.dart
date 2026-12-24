@@ -86,6 +86,8 @@ abstract final class AppIcons {
   static const IconData pause = SolarIconsBold.pause;
   static const IconData pauseCircle = SolarIconsLinear.pauseCircle;
   static const IconData people = SolarIconsLinear.usersGroupRounded;
+  static const IconData pin = SolarIconsLinear.pin;
+  static const IconData pinned = SolarIconsBold.pin;
   static const IconData person = SolarIconsLinear.user;
   static const IconData personFilled = SolarIconsBold.user;
   static const IconData play = SolarIconsBold.play;
@@ -97,6 +99,7 @@ abstract final class AppIcons {
   static const IconData radioOn = SolarIconsBold.checkCircle;
   static const IconData refresh = SolarIconsLinear.refresh;
   static const IconData replay = SolarIconsLinear.restart;
+  static const IconData report = SolarIconsLinear.flag;
   static const IconData sad = SolarIconsLinear.sadCircle;
   static const IconData search = SolarIconsLinear.magnifier;
   static const IconData send = SolarIconsLinear.plain;

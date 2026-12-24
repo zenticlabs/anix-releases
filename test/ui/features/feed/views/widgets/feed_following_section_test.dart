@@ -1,7 +1,9 @@
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
+import 'package:anix/ui/features/feed/views/widgets/add_following_user_button.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_following_section.dart';
+import 'package:anix/ui/features/feed/views/widgets/following_banner_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -34,23 +36,21 @@ void main() {
   Future<void> pump(
     WidgetTester tester, {
     double textScale = 1,
-    ValueChanged<int>? onSettled,
+    bool hasFriends = true,
+    VoidCallback? onAddUser,
+    List<FollowingMediaGroup>? groups,
   }) => tester.pumpWidget(
     wrapCardForTest(
       textScale: textScale,
       child: CustomScrollView(
         slivers: [
           FeedFollowingSection(
-            followingUsers: const [SocialUserSummary(id: 2, name: 'Bob')],
-            watchingGroups: [
-              _group(1, viewer: true),
-              _group(2),
-              _group(3, progress: 0),
-            ],
-            onAddUser: () {},
-            onOpenUser: (_) {},
+            hasFriends: hasFriends,
+            watchingGroups:
+                groups ??
+                [_group(1, viewer: true), _group(2), _group(3, progress: 0)],
+            onAddUser: onAddUser ?? () {},
             onOpenMedia: (_) {},
-            onWatchingSettled: onSettled,
           ),
         ],
       ),
@@ -80,23 +80,25 @@ void main() {
     expect(find.text('Bob • About to start'), findsOneWidget);
   });
 
-  testWidgets('tells which card is in front once it stops', (tester) async {
-    final settled = <int>[];
-    await pump(tester, onSettled: settled.add);
-    await tester.drag(
-      find.text('Title 1'),
-      const Offset(-300, 0),
-      warnIfMissed: false,
+  testWidgets('one title takes the whole row, two keep their size', (
+    tester,
+  ) async {
+    double cardWidth() =>
+        tester.getSize(find.byType(FollowingBannerCard).first).width;
+    await pump(tester, groups: [_group(1)]);
+    expect(
+      cardWidth(),
+      tester.getSize(find.byType(CustomScrollView)).width - 32,
     );
-    await tester.pumpAndSettle();
-    expect(settled.last, 1);
-    await tester.drag(
-      find.text('Title 2'),
-      const Offset(-900, 0),
-      warnIfMissed: false,
-    );
-    await tester.pumpAndSettle();
-    expect(settled.last, 2);
+    await pump(tester, groups: [_group(1), _group(2)]);
+    expect(cardWidth(), FollowingBannerCard.width);
+  });
+
+  testWidgets('leads who follows nobody to other people', (tester) async {
+    var searches = 0;
+    await pump(tester, hasFriends: false, onAddUser: () => searches++);
+    await tester.tap(find.byType(AddFollowingUserButton));
+    expect(searches, 1);
   });
 
   testWidgets('fits large text', (tester) async {

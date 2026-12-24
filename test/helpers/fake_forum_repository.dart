@@ -30,8 +30,7 @@ ForumComment sampleComment(
 
 /// Answers from memory, two pages of one thread each.
 class FakeForumRepository extends ForumRepository {
-  FakeForumRepository({super.isAvailable = true})
-    : super(graphqlService: AniListGraphqlService());
+  FakeForumRepository() : super(graphqlService: AniListGraphqlService());
 
   /// What the next calls fail with.
   Exception? error;

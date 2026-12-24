@@ -13,14 +13,14 @@ O Android pode incluir dados do aplicativo no backup do aparelho, se você usar 
 ## Relatórios de falha
 Quando o aplicativo trava ou falha, ele envia um relatório técnico ao Sentry, serviço que o processa para quem desenvolve o aplicativo, em servidores na Alemanha. O relatório tem o erro, as versões do aplicativo e do Android, o modelo do celular e um ID de instalação aleatório. Serve só para corrigir problemas e é apagado em até 90 dias.
 ## Outros serviços
-- As imagens vêm dos servidores do AniList e, nos trailers, de sites de vídeo. Na edição do GitHub, as imagens e os vídeos das discussões do fórum e das publicações do feed vêm dos sites que os autores escolheram, quando aparecem na tela ou você toca o vídeo. Como qualquer site, todos eles veem seu endereço IP.
+- As imagens vêm dos servidores do AniList e, nos trailers, de sites de vídeo. As imagens e os vídeos das discussões do fórum e das publicações do feed vêm dos sites que os autores escolheram, quando aparecem na tela ou você toca o vídeo. Como qualquer site, todos eles veem seu endereço IP.
 - Links que você abre (AniList, trailers, streaming) seguem as políticas desses sites.
 - A edição distribuída no GitHub também consulta o GitHub para saber se há versão nova e, se você pedir para importar um usuário do MyAnimeList, lê a página pública dele no MyAnimeList e no Jikan. A edição do Google Play não faz nenhum dos dois.
 ## Permissões
 - Notificações: episódios novos e atividade do AniList.
 - Iniciar depois que o celular reinicia: para manter os avisos de episódio agendados.
 - Internet: para falar com o AniList e os serviços acima.
-- Só na edição do GitHub: instalar as próprias atualizações e funcionar sem limite de bateria, para os avisos chegarem na hora.
+- Só na edição do GitHub: instalar as próprias atualizações.
 ## Segurança
 Toda a comunicação usa conexão criptografada (HTTPS).
 ## Como apagar seus dados

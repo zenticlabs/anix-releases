@@ -72,6 +72,10 @@ class ForumThread {
   final bool isLiked;
   final int likeCount;
 
+  /// Its page on AniList's site, and that of one of its comments.
+  String get address => 'https://anilist.co/forum/thread/$id';
+  String commentAddress(int commentId) => '$address/comment/$commentId';
+
   /// Null for what can't be shown, or was started by someone the viewer
   /// blocked.
   static ForumThread? tryParse(Map<String, dynamic> json) {
@@ -150,14 +154,6 @@ class ForumComment {
       ],
     );
     return comment.blocks.isEmpty && comment.replies.isEmpty ? null : comment;
-  }
-
-  /// This comment and every answer, in reading order, with how deep each is.
-  Iterable<({ForumComment comment, int depth})> thread([int depth = 0]) sync* {
-    yield (comment: this, depth: depth);
-    for (final reply in replies) {
-      yield* reply.thread(depth + 1);
-    }
   }
 }
 

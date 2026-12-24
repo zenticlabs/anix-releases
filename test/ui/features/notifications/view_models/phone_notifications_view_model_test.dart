@@ -148,25 +148,17 @@ void main() {
     expect(service.lastInboxId, isNull);
   });
 
-  test(
-    'asks once to leave battery optimization after the permission',
-    () async {
-      service.batteryUnrestricted = false;
-      await vm.start();
-      expect(service.batteryRequests, 1);
-      expect(vm.backgroundUnrestricted, isFalse);
-
-      service.batteryUnrestricted = true;
-      await vm.refreshAllowed();
-      expect(vm.backgroundUnrestricted, isTrue);
-    },
-  );
-
-  test('no battery prompt when notifications were denied', () async {
-    service
-      ..grantPermission = false
-      ..batteryUnrestricted = false;
+  test('leaving battery optimization is offered, never asked for', () async {
+    service.batteryUnrestricted = false;
     await vm.start();
     expect(service.batteryRequests, 0);
+    expect(vm.backgroundUnrestricted, isFalse);
+
+    await vm.allowBackground();
+    expect(service.batteryRequests, 1);
+
+    service.batteryUnrestricted = true;
+    await vm.refreshAllowed();
+    expect(vm.backgroundUnrestricted, isTrue);
   });
 }

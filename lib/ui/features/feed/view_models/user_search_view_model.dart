@@ -27,6 +27,9 @@ class UserSearchViewModel extends ChangeNotifier with SafeChangeNotifier {
 
   List<SocialUserSummary> get results => _results;
   bool get isLoading => _isLoading;
+
+  /// Whether a search starts once the typing pauses.
+  bool get isWaiting => _debounceTimer?.isActive ?? false;
   Object? get error => _error;
 
   /// The typed name without spaces or leading `@`s.
@@ -46,6 +49,7 @@ class UserSearchViewModel extends ChangeNotifier with SafeChangeNotifier {
       return;
     }
     _debounceTimer = Timer(debounce, search);
+    notifyListeners();
   }
 
   /// Searches the current query now (also the error state's retry).

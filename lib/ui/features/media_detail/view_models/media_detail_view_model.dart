@@ -151,9 +151,7 @@ class MediaDetailViewModel extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> loadThreads({bool forceRefresh = false}) async {
     final repository = _forumRepository;
-    if (repository == null || !repository.isAvailable || _isLoadingThreads) {
-      return;
-    }
+    if (repository == null || _isLoadingThreads) return;
     _askedForThreads = true;
     _isLoadingThreads = true;
     _threadsError = null;

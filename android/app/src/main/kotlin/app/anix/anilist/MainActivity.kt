@@ -1,11 +1,7 @@
 package app.anix.anilist
 
-import android.Manifest
-import android.annotation.SuppressLint
 import android.app.LocaleManager
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.LocaleList
 import android.os.PowerManager
@@ -65,24 +61,13 @@ class MainActivity : FlutterActivity() {
     private fun isBatteryUnrestricted(): Boolean =
         getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
 
-    private fun canAskDirectly(): Boolean =
-        packageManager.getPackageInfo(packageName, PackageManager.GET_PERMISSIONS)
-            .requestedPermissions
-            ?.contains(Manifest.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) == true
-
-    @SuppressLint("BatteryLife")
+    // Opens the system's list, where the user picks the app: asking directly
+    // needs a permission Google Play doesn't allow.
     private fun requestBatteryUnrestricted(): Boolean {
         if (isBatteryUnrestricted()) return true
-        val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-            .setData(Uri.parse("package:$packageName"))
-        val list = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-        // The Play build doesn't hold the permission [direct] needs.
-        for (intent in if (canAskDirectly()) listOf(direct, list) else listOf(list)) {
-            try {
-                startActivity(intent)
-                return false
-            } catch (_: Exception) {
-            }
+        try {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        } catch (_: Exception) {
         }
         return false
     }

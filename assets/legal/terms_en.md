@@ -1,4 +1,4 @@
-Last updated: December 19, 2026
+Last updated: December 23, 2026
 By using AniX for AniList (AniX) you agree to these terms. AniX is an unofficial app: it isn't made, endorsed or run by AniList.
 ## Your account
 Your account belongs to AniList, and AniList's terms also apply to everything you do there through AniX.
@@ -11,7 +11,7 @@ Posts and comments are published on AniList under your name. You are responsible
 - Spam, scams, impersonation or anything illegal.
 - Content that infringes someone's rights.
 ## Moderation
-Moderation is up to AniList: only AniList can remove content or accounts from its site, and AniX's developer has no power over them. To block or report someone, use AniList's site, which you can open from their profile in AniX.
+Moderation is up to AniList: only AniList can remove content or accounts from its site, and AniX's developer has no power over them. To block or report someone, use AniList's site, which you can open from their profile in AniX, or from the post itself in a discussion.
 ## The app
 AniX is free and provided as it is, without warranties. AniList, episode dates and other information may be wrong or unavailable. To the extent the law allows, the developer isn't liable for losses caused by using the app.
 Covers, names and trademarks belong to their owners.

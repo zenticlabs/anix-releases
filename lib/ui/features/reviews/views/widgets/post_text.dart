@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:anix/core/config/app_config.dart';
 import 'package:anix/domain/utils/review_text.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/routing/link_routes.dart';
@@ -8,19 +7,12 @@ import 'package:anix/ui/features/reviews/views/widgets/review_block_view.dart';
 import 'package:flutter/material.dart';
 
 /// What someone wrote in an activity or an answer to one: links open, and
-/// spoilers stay covered until tapped. Pictures and videos show in place,
-/// except on the Play Store build, where they are links.
+/// spoilers stay covered until tapped. Pictures and videos show in place.
 class PostText extends StatefulWidget {
-  const PostText({
-    super.key,
-    required this.html,
-    this.fontSize = 14,
-    this.showsMedia = !AppConfig.isPlayStore,
-  });
+  const PostText({super.key, required this.html, this.fontSize = 14});
 
   final String html;
   final double fontSize;
-  final bool showsMedia;
 
   @override
   State<PostText> createState() => _PostTextState();
@@ -50,9 +42,7 @@ class _PostTextState extends State<PostText> {
           revealed: _revealed,
           onReveal: (spoiler) => setState(() => _revealed.add(spoiler)),
           onOpenUrl: (url) => unawaited(LinkRoutes.open(context, url)),
-          onOpenImage: widget.showsMedia
-              ? (url) => unawaited(AppRoutes.postImage(context, url))
-              : null,
+          onOpenImage: (url) => unawaited(AppRoutes.postImage(context, url)),
         ),
     ],
   );

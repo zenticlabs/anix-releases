@@ -1,7 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Only in the build shared on GitHub: Google Play forbids both. -->
-    <!-- Asks once to leave battery optimization, so alerts aren't dropped. -->
-    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Only in the build shared on GitHub: Google Play forbids it. -->
     <!-- In-app updates: hands the downloaded APK to Android's installer. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application>

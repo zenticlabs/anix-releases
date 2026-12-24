@@ -10,21 +10,18 @@ import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_tab_header.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/header_icon_button.dart';
-import 'package:anix/ui/core/widgets/highlight_lockup.dart';
 import 'package:anix/ui/core/widgets/inline_error_banner.dart';
 import 'package:anix/ui/core/widgets/media_type_selector.dart';
 import 'package:anix/ui/core/widgets/skeleton_loader.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
-import 'package:anix/ui/core/widgets/switch_fade.dart';
-import 'package:anix/ui/core/widgets/tab_cover_backdrop.dart';
-import 'package:anix/ui/core/widgets/top_picture.dart';
 import 'package:anix/ui/features/discover/view_models/discover_browse_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:anix/ui/features/discover/views/search_filter_sheet.dart';
 import 'package:anix/ui/features/discover/views/widgets/discover_media_grid.dart';
 import 'package:anix/ui/features/discover/views/widgets/discover_poster_row.dart';
 import 'package:anix/ui/features/discover/views/widgets/discover_search_panel.dart';
-import 'package:anix/ui/features/discover/views/widgets/discover_spotlight.dart';
+import 'package:anix/ui/features/discover/views/widgets/explore_hero.dart';
+import 'package:anix/ui/features/discover/views/widgets/explore_page.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
 import 'package:flutter/material.dart';
@@ -54,11 +51,8 @@ class _DiscoverViewState extends State<DiscoverView> {
   final _searchFocus = FocusNode();
   Timer? _debounce;
 
-  /// Where the content starts: the top picture runs behind the spotlight.
-  final _contentKey = GlobalKey();
-
-  /// The spotlight's title on screen, whose picture is at the top.
-  final _spotlightPage = ValueNotifier(0);
+  /// Keeps the search field as it moves between two layouts.
+  final _toolsKey = GlobalKey();
 
   @override
   void initState() {
@@ -97,12 +91,11 @@ class _DiscoverViewState extends State<DiscoverView> {
       ..removeListener(_onSearchFocusChanged)
       ..dispose();
     _searchController.dispose();
-    _spotlightPage.dispose();
     super.dispose();
   }
 
-  /// While the field has focus, Explore shows the search panel (and dims
-  /// the backdrop); losing it runs the search for what is typed.
+  /// While the field has focus, Explore shows the search panel;
+  /// losing it runs the search for what is typed.
   void _onSearchFocusChanged() {
     final vm = widget.viewModel;
     if (_searchFocus.hasFocus) {
@@ -192,24 +185,10 @@ class _DiscoverViewState extends State<DiscoverView> {
     AppRoutes.airingCalendar(context);
   }
 
-  /// What the spotlight shows: the season's most popular anime, else what is
+  /// What the top shows: the season's most popular anime, else what is
   /// trending.
-  bool _spotlightsSeason(DiscoverViewModel vm) =>
+  bool _showsSeason(DiscoverViewModel vm) =>
       vm.filter.type == MediaType.anime && vm.seasonal.isNotEmpty;
-
-  Widget _topPicture(DiscoverViewModel vm, {required bool quiet}) {
-    final items = _spotlightsSeason(vm) ? vm.seasonal : vm.trending;
-    return ValueListenableBuilder<int>(
-      valueListenable: _spotlightPage,
-      builder: (context, page, _) {
-        final media = items.elementAtOrNull(page) ?? items.firstOrNull;
-        return TopPicture(
-          url: media?.bannerImage ?? media?.bestCover,
-          quiet: quiet,
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -221,138 +200,135 @@ class _DiscoverViewState extends State<DiscoverView> {
             vm.filter.hasActiveFilters || vm.filter.sort != 'TRENDING_DESC';
         final isQuiet = _searchFocus.hasFocus || isSearchMode;
 
+        final actions = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            HeaderIconButton(
+              icon: const Icon(AppIcons.calendar),
+              tooltip: context.l10n.calendar,
+              onPressed: _openCalendar,
+            ),
+            HeaderIconButton(
+              icon: const Icon(AppIcons.filters),
+              tooltip: context.l10n.filters,
+              onPressed: _openFilters,
+              showDot: vm.filter.hasActiveFilters,
+            ),
+          ],
+        );
+        final tools = Row(
+          key: _toolsKey,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _searchController,
+                focusNode: _searchFocus,
+                onChanged: _onSearchChanged,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => _searchFocus.unfocus(),
+                onTapOutside: (_) => _searchFocus.unfocus(),
+                decoration: InputDecoration(
+                  hintText: vm.filter.type == MediaType.anime
+                      ? context.l10n.searchAnimeHint
+                      : context.l10n.searchMangaHint,
+                  prefixIcon: const Icon(AppIcons.search, size: 20),
+                  suffixIcon: ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _searchController,
+                    builder: (context, value, _) {
+                      if (value.text.isEmpty) {
+                        return const SizedBox.shrink();
+                      }
+                      return IconButton(
+                        onPressed: () {
+                          _debounce?.cancel();
+                          _searchController.clear();
+                          vm.cancelSuggestions();
+                          // While typing, the panel goes
+                          // back to recent and trending.
+                          if (!_searchFocus.hasFocus) {
+                            _commitSearch('');
+                          }
+                        },
+                        icon: const Icon(AppIcons.close, size: 18),
+                      );
+                    },
+                  ),
+                  isDense: true,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            MediaTypeSelector(
+              selected: vm.filter.type,
+              onChanged: (type) {
+                unawaited(vm.setMediaType(type));
+                _syncLikedAnchor();
+              },
+              compact: true,
+            ),
+          ],
+        );
+
+        if (!isQuiet && vm.trending.isNotEmpty) {
+          return ExplorePage(
+            viewModel: vm,
+            isSeason: _showsSeason(vm),
+            actions: actions,
+            tools: tools,
+            banners: [if (vm.showcaseError != null) _showcaseError(vm)],
+            rows: _rows(vm),
+            onOpenDetails: _openDetails,
+            onSeeAll: _seeAll,
+          );
+        }
+
         return Scaffold(
           backgroundColor: AppTheme.amoledBlack,
-          body: TabCoverBackdrop(
-            fadeEndAnchor: _contentKey,
-            anchorOverlap: isQuiet ? 64 : HighlightLockup.height,
-            picture: _topPicture(vm, quiet: isQuiet),
-            dimmed: isQuiet,
-            child: SafeArea(
-              child: Column(
-                children: [
-                  AppTabHeader(
-                    title: context.l10n.exploreTitle,
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        HeaderIconButton(
-                          icon: const Icon(AppIcons.calendar),
-                          tooltip: context.l10n.calendar,
-                          onPressed: _openCalendar,
-                        ),
-                        const SizedBox(width: 8),
-                        HeaderIconButton(
-                          icon: const Icon(AppIcons.filters),
-                          tooltip: context.l10n.filters,
-                          onPressed: _openFilters,
-                          showDot: vm.filter.hasActiveFilters,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _searchController,
-                            focusNode: _searchFocus,
-                            onChanged: _onSearchChanged,
-                            textInputAction: TextInputAction.search,
-                            onSubmitted: (_) => _searchFocus.unfocus(),
-                            onTapOutside: (_) => _searchFocus.unfocus(),
-                            decoration: InputDecoration(
-                              hintText: vm.filter.type == MediaType.anime
-                                  ? context.l10n.searchAnimeHint
-                                  : context.l10n.searchMangaHint,
-                              prefixIcon: const Icon(AppIcons.search, size: 20),
-                              suffixIcon:
-                                  ValueListenableBuilder<TextEditingValue>(
-                                    valueListenable: _searchController,
-                                    builder: (context, value, _) {
-                                      if (value.text.isEmpty) {
-                                        return const SizedBox.shrink();
-                                      }
-                                      return IconButton(
-                                        onPressed: () {
-                                          _debounce?.cancel();
-                                          _searchController.clear();
-                                          vm.cancelSuggestions();
-                                          // While typing, the panel goes
-                                          // back to recent and trending.
-                                          if (!_searchFocus.hasFocus) {
-                                            _commitSearch('');
-                                          }
-                                        },
-                                        icon: const Icon(
-                                          AppIcons.close,
-                                          size: 18,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                              isDense: true,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        MediaTypeSelector(
-                          selected: vm.filter.type,
-                          onChanged: (type) {
-                            _spotlightPage.value = 0;
-                            unawaited(vm.setMediaType(type));
-                            _syncLikedAnchor();
-                          },
-                          compact: true,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (isSearchMode)
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: TextButton(
-                          onPressed: () {
-                            _debounce?.cancel();
-                            _searchController.clear();
-                            vm.clearFilters();
-                          },
-                          child: Text(context.l10n.clearSearch),
-                        ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                AppTabHeader(
+                  title: context.l10n.exploreTitle,
+                  trailing: actions,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: tools,
+                ),
+                if (isSearchMode)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: TextButton(
+                        onPressed: () {
+                          _debounce?.cancel();
+                          _searchController.clear();
+                          vm.clearFilters();
+                        },
+                        child: Text(context.l10n.clearSearch),
                       ),
-                    )
-                  else
-                    const SizedBox(height: 10),
-                  Expanded(
-                    key: _contentKey,
-                    child: _searchFocus.hasFocus
-                        ? ValueListenableBuilder<TextEditingValue>(
-                            valueListenable: _searchController,
-                            builder: (context, value, _) => DiscoverSearchPanel(
-                              viewModel: vm,
-                              text: value.text,
-                              onSearch: _searchFor,
-                              onOpenMedia: _openFromPanel,
-                              onOpenCharacter: _openCharacter,
-                            ),
-                          )
-                        : isSearchMode
-                        ? _buildSearchResults(vm)
-                        : SwitchFade(
-                            // Placeholders fade into the titles too.
-                            value: (vm.filter.type, vm.trending.isEmpty),
-                            builder: (_, opacity) => FadeTransition(
-                              opacity: opacity,
-                              child: _buildShowcase(vm),
-                            ),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 10),
+                Expanded(
+                  child: _searchFocus.hasFocus
+                      ? ValueListenableBuilder<TextEditingValue>(
+                          valueListenable: _searchController,
+                          builder: (context, value, _) => DiscoverSearchPanel(
+                            viewModel: vm,
+                            text: value.text,
+                            onSearch: _searchFor,
+                            onOpenMedia: _openFromPanel,
+                            onOpenCharacter: _openCharacter,
                           ),
-                  ),
-                ],
-              ),
+                        )
+                      : isSearchMode
+                      ? _buildSearchResults(vm)
+                      : _placeholder(vm),
+                ),
+              ],
             ),
           ),
         );
@@ -360,11 +336,12 @@ class _DiscoverViewState extends State<DiscoverView> {
     );
   }
 
-  Widget _buildShowcase(DiscoverViewModel vm) {
-    if (vm.isLoadingHome && vm.trending.isEmpty) {
+  /// While there are no titles yet.
+  Widget _placeholder(DiscoverViewModel vm) {
+    if (vm.isLoadingHome) {
       return const DiscoverShowcaseSkeleton();
     }
-    if (vm.showcaseError != null && vm.trending.isEmpty) {
+    if (vm.showcaseError != null) {
       return ErrorEmptyState(
         pose: SuriPose.forError(vm.showcaseError!),
         title: context.l10n.couldNotLoad,
@@ -374,76 +351,68 @@ class _DiscoverViewState extends State<DiscoverView> {
       );
     }
 
+    return const SizedBox.shrink();
+  }
+
+  Widget _showcaseError(DiscoverViewModel vm) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+    child: InlineErrorBanner(
+      error: vm.showcaseError!,
+      showsSaved: true,
+      onRetry: () => vm.loadShowcase(force: true),
+    ),
+  );
+
+  /// The rows of covers below the top.
+  List<Widget> _rows(DiscoverViewModel vm) {
     final l10n = context.l10n;
     final season = vm.currentSeason.label(l10n);
-    final isSeason = _spotlightsSeason(vm);
-    // The rows leave out what the spotlight already shows.
+    final isSeason = _showsSeason(vm);
+    // The rows leave out what the top already shows.
     final trending = isSeason
         ? vm.trending
-        : vm.trending.skip(DiscoverSpotlight.count).toList();
+        : vm.trending.skip(ExploreHero.count).toList();
     final seasonal = isSeason
-        ? vm.seasonal.skip(DiscoverSpotlight.count).toList()
+        ? vm.seasonal.skip(ExploreHero.count).toList()
         : const <Media>[];
     final liked = vm.likedAnchor;
     final becauseYouLiked = [
       for (final media in vm.becauseYouLiked)
         if (widget.myListViewModel.findEntry(media.id) == null) media,
     ].take(15).toList();
-    return RefreshIndicator(
-      onRefresh: () => vm.loadShowcase(force: true),
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 28),
-        children: [
-          if (vm.showcaseError != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: InlineErrorBanner(
-                error: vm.showcaseError!,
-                showsSaved: true,
-                onRetry: () => vm.loadShowcase(force: true),
-              ),
-            ),
-          DiscoverSpotlight(
-            key: ValueKey(isSeason),
-            items: isSeason ? vm.seasonal : vm.trending,
-            labelFor: isSeason ? l10n.seasonSpotlightRank : l10n.trendingRank,
-            onTapMedia: _openDetails,
-            page: _spotlightPage,
-          ),
-          for (final (title, items, kind) in [
-            (l10n.trendingNow, trending, DiscoverBrowseKind.trending),
-            (
-              l10n.seasonTitle(season, vm.currentYear),
-              seasonal,
-              DiscoverBrowseKind.season,
-            ),
-            if (liked != null)
-              (
-                l10n.becauseYouLiked(liked.title.userPreferred),
-                becauseYouLiked,
-                null,
-              ),
-            (l10n.topRated, vm.topRated, DiscoverBrowseKind.topRated),
-          ])
-            if (items.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 22),
-                child: DiscoverPosterRow(
-                  title: title,
-                  items: items,
-                  onTapMedia: _openDetails,
-                  onSeeAll: kind == null
-                      ? null
-                      : () => _seeAll(kind, switch (kind) {
-                          DiscoverBrowseKind.trending => vm.trending,
-                          DiscoverBrowseKind.season => vm.seasonal,
-                          _ => vm.topRated,
-                        }),
-                ),
-              ),
-        ],
+    final rows = [
+      (l10n.trendingNow, trending, DiscoverBrowseKind.trending),
+      (
+        l10n.seasonTitle(season, vm.currentYear),
+        seasonal,
+        DiscoverBrowseKind.season,
       ),
-    );
+      if (liked != null)
+        (
+          l10n.becauseYouLiked(liked.title.userPreferred),
+          becauseYouLiked,
+          null,
+        ),
+      (l10n.topRated, vm.topRated, DiscoverBrowseKind.topRated),
+    ].where((row) => row.$2.isNotEmpty);
+    return [
+      for (final (i, (title, items, kind)) in rows.indexed)
+        Padding(
+          padding: EdgeInsets.only(top: i == 0 ? 6 : 22),
+          child: DiscoverPosterRow(
+            title: title,
+            items: items,
+            onTapMedia: _openDetails,
+            onSeeAll: kind == null
+                ? null
+                : () => _seeAll(kind, switch (kind) {
+                    DiscoverBrowseKind.trending => vm.trending,
+                    DiscoverBrowseKind.season => vm.seasonal,
+                    _ => vm.topRated,
+                  }),
+          ),
+        ),
+    ];
   }
 
   Widget _buildSearchResults(DiscoverViewModel vm) {

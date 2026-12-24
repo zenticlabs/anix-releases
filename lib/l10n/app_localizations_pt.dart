@@ -634,6 +634,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String seasonName(String season, int year) {
+    return '$season $year';
+  }
+
+  @override
   String becauseYouLiked(String title) {
     return 'Porque você gostou de $title';
   }
@@ -1196,6 +1201,16 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get blockOnSiteExplanation =>
       'Isso é feito no site do AniList, com sua conta conectada lá: no perfil da pessoa, toque na setinha no canto superior esquerdo da capa.';
+
+  @override
+  String get report => 'Denunciar';
+
+  @override
+  String get reportPostQuestion => 'Denunciar esta publicação?';
+
+  @override
+  String get reportOnSiteExplanation =>
+      'Isso é feito no site do AniList, com sua conta conectada lá: toque no texto da publicação e depois no ponto de exclamação (!) que aparece nela. Quem lê a denúncia são os moderadores do AniList.';
 
   @override
   String sinceYear(int year) {
@@ -2355,7 +2370,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String friendsCount(int count) {
-    return '$count amigos';
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString amigos',
+      one: '1 amigo',
+      zero: '0 amigos',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -2691,16 +2717,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String airsIn(String countdown) {
     return 'em $countdown';
-  }
-
-  @override
-  String trendingRank(int rank) {
-    return '#$rank em alta';
-  }
-
-  @override
-  String seasonSpotlightRank(int rank) {
-    return '#$rank da temporada';
   }
 
   @override
@@ -3785,5 +3801,60 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String mediaScoreName(String score) {
     return 'Nota $score';
+  }
+
+  @override
+  String get findPeopleAction => 'Achar pessoas';
+
+  @override
+  String get friendsSearchHint => 'Buscar pessoas...';
+
+  @override
+  String get discoverPeople => 'Descobrir';
+
+  @override
+  String get pinFriends => 'Fixar amigos';
+
+  @override
+  String get pinFriendsTitle => 'Escolha quem fica na frente';
+
+  @override
+  String get friendsPinned => 'Fixados';
+
+  @override
+  String get friendsPostedRecently => 'Postaram há pouco';
+
+  @override
+  String get friendsAllByName => 'Todos, de A a Z';
+
+  @override
+  String get friendsYours => 'Seus amigos';
+
+  @override
+  String get friendsOnAniList => 'No AniList';
+
+  @override
+  String get peopleLikeYou => 'Pessoas como você';
+
+  @override
+  String get peopleLikeYouHint => 'Acompanham os mesmos títulos que você';
+
+  @override
+  String get peopleLikeYouEmpty =>
+      'Sem sugestões agora. Elas vêm dos títulos que você está assistindo ou lendo.';
+
+  @override
+  String titlesInCommon(String titles) {
+    return 'Em comum: $titles';
+  }
+
+  @override
+  String watchingTitleLine(String title) {
+    return 'Assistindo $title';
+  }
+
+  @override
+  String readingTitleLine(String title) {
+    return 'Lendo $title';
   }
 }

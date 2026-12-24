@@ -12,12 +12,16 @@ class FeedAction extends StatelessWidget {
     required this.count,
     this.color = AppTheme.textSecondary,
     this.onTap,
+    this.alignment = MainAxisAlignment.center,
   });
 
   final IconData icon;
   final int count;
   final Color color;
   final VoidCallback? onTap;
+
+  /// Where the icon sits when it is narrower than what a finger needs.
+  final MainAxisAlignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +34,7 @@ class FeedAction extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: alignment,
             children: [
               Icon(icon, size: 17, color: color),
               if (count > 0) ...[

@@ -124,7 +124,7 @@ class DiscoverShowcaseSkeleton extends StatelessWidget {
         itemCount: 3,
         separatorBuilder: (_, _) => const SizedBox(height: 24),
         itemBuilder: (context, sectionIndex) {
-          if (sectionIndex == 0) return const _HighlightSkeleton();
+          if (sectionIndex == 0) return const _HeroSkeleton();
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -163,24 +163,22 @@ class DiscoverShowcaseSkeleton extends StatelessWidget {
   }
 }
 
-/// Where a tab's highlight goes.
-class _HighlightSkeleton extends StatelessWidget {
-  const _HighlightSkeleton();
+/// Where Explore's top goes.
+class _HeroSkeleton extends StatelessWidget {
+  const _HeroSkeleton();
 
   @override
   Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.only(top: 27),
+    padding: EdgeInsets.only(top: 8),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        SkeletonBox(width: 110, height: 157, borderRadius: 14),
+        SkeletonBox(width: 118, height: 88, borderRadius: 12),
         SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SkeletonBox(width: 96, height: 11, borderRadius: 5),
-              SizedBox(height: 8),
               SkeletonBox(width: 190, height: 24, borderRadius: 6),
               SizedBox(height: 10),
               SkeletonBox(width: 120, height: 12, borderRadius: 5),
@@ -226,17 +224,11 @@ class DiscoverGridSkeleton extends StatelessWidget {
   }
 }
 
-/// Placeholder for lists of cover cards; [withHighlight] adds the title shown
-/// large on top of My List.
+/// Placeholder for lists of cover cards.
 class MyListSkeleton extends StatelessWidget {
-  const MyListSkeleton({
-    super.key,
-    this.itemCount = 6,
-    this.withHighlight = false,
-  });
+  const MyListSkeleton({super.key, this.itemCount = 6});
 
   final int itemCount;
-  final bool withHighlight;
 
   @override
   Widget build(BuildContext context) {
@@ -245,11 +237,6 @@ class MyListSkeleton extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
         physics: const NeverScrollableScrollPhysics(),
         children: [
-          if (withHighlight)
-            const Padding(
-              padding: EdgeInsets.only(bottom: 16),
-              child: _HighlightSkeleton(),
-            ),
           for (var i = 0; i < itemCount; i++) const CoverCardSkeleton(),
         ],
       ),

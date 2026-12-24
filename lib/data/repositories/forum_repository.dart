@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:anix/core/config/app_config.dart';
 import 'package:anix/data/repositories/account_options_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/queries/forum_queries.dart';
@@ -13,7 +12,6 @@ class ForumRepository {
   ForumRepository({
     required AniListGraphqlService graphqlService,
     this._accountOptions,
-    this.isAvailable = !AppConfig.isPlayStore,
   }) : _graphql = graphqlService;
 
   final AniListGraphqlService _graphql;
@@ -23,10 +21,6 @@ class ForumRepository {
 
   /// Threads the viewer liked or no longer does, once AniList accepted it.
   Stream<ForumThread> get changes => _changes.stream;
-
-  /// The Google Play build has no forum: its policy asks for in-app reports,
-  /// which AniList's API doesn't take.
-  final bool isAvailable;
 
   /// Threads about adult titles only come to accounts that show those.
   Future<ForumThreadPage> getMediaThreads(

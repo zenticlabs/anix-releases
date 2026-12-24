@@ -37,6 +37,39 @@ abstract final class ActivityQueries {
     }
   ''';
 
+  /// Who updated one of these titles last, whether followed or not.
+  static const String titleUpdatesQuery = '''
+    query (\$mediaIds: [Int], \$perPage: Int) {
+      Page(page: 1, perPage: \$perPage) {
+        activities(mediaId_in: \$mediaIds, type_in: [ANIME_LIST, MANGA_LIST], sort: [ID_DESC]) {
+          ... on ListActivity {
+            user {
+              id
+              name
+              isFollowing
+              isBlocked
+              avatar {
+                large
+                medium
+              }
+            }
+            media {
+              id
+              type
+              isAdult
+              title {
+                romaji
+                english
+                native
+                userPreferred
+              }
+            }
+          }
+        }
+      }
+    }
+  ''';
+
   static const String activityByIdQuery =
       '''
     query (\$id: Int!) {

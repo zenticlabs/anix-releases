@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/tabs/nav_icon_hop.dart';
+import 'package:anix/ui/core/tabs/tab_slide.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/manga_accent_scope.dart';
-import 'package:anix/ui/core/widgets/tab_cross_fade.dart';
 import 'package:anix/ui/features/app_update/view_models/app_update_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
@@ -22,10 +23,9 @@ import 'package:anix/ui/features/notifications/view_models/phone_notifications_v
 import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
 import 'package:anix/ui/features/profile/views/profile_view.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-/// The signed-in/guest home: four tabs in a `TabCrossFade`, each loaded
+/// The signed-in/guest home: four tabs in a `TabSlide`, each loaded
 /// lazily. Its ViewModels come from `SessionScope`.
 class MainShellView extends StatefulWidget {
   const MainShellView({super.key});
@@ -144,7 +144,6 @@ class _MainShellViewState extends State<MainShellView> {
       _scrollToTop(index);
       return;
     }
-    HapticFeedback.selectionClick();
     if (_currentIndex == 2) _feedViewModel.feedHidden();
     setState(() => _currentIndex = index);
     _authViewModel.setLastTabIndex(index);
@@ -197,8 +196,11 @@ class _MainShellViewState extends State<MainShellView> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
+  /// Made once: with new widgets, every change of tabs rebuilt the four pages
+  /// whole, hidden ones too, in its first frame.
+  late final List<Widget> _tabs = _buildTabs();
+
+  List<Widget> _buildTabs() {
     final pages = [
       RepaintBoundary(
         child: ListenableBuilder(
@@ -211,6 +213,7 @@ class _MainShellViewState extends State<MainShellView> {
             viewModel: _myListViewModel,
             authViewModel: _authViewModel,
             seriesGroups: _seriesGroups,
+            profileViewModel: _profileViewModel,
             onOpenExplore: () => _selectTab(1),
           ),
         ),
@@ -249,6 +252,18 @@ class _MainShellViewState extends State<MainShellView> {
       ),
     ];
 
+    return [
+      for (final (index, page) in pages.indexed)
+        // Lists without a controller of their own take this one.
+        PrimaryScrollController(
+          controller: _scrollControllers[index],
+          child: page,
+        ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
 
     return PopScope(
@@ -256,17 +271,7 @@ class _MainShellViewState extends State<MainShellView> {
       onPopInvokedWithResult: _onBack,
       child: Scaffold(
         backgroundColor: AppTheme.amoledBlack,
-        body: TabCrossFade(
-          index: _currentIndex,
-          children: [
-            for (final (index, page) in pages.indexed)
-              // Lists without a controller of their own take this one.
-              PrimaryScrollController(
-                controller: _scrollControllers[index],
-                child: page,
-              ),
-          ],
-        ),
+        body: TabSlide(index: _currentIndex, children: _tabs),
         bottomNavigationBar: Container(
           decoration: const BoxDecoration(
             border: Border(top: BorderSide(color: AppTheme.borderSubtle)),
@@ -279,37 +284,48 @@ class _MainShellViewState extends State<MainShellView> {
               return NavigationBar(
                 selectedIndex: _currentIndex,
                 onDestinationSelected: _selectTab,
+                // The icon's hop is the answer to the finger.
+                overlayColor: const WidgetStatePropertyAll(Colors.transparent),
                 destinations: [
                   NavigationDestination(
-                    icon: Icon(AppIcons.navListOutline),
-                    selectedIcon: Icon(AppIcons.navList),
+                    icon: _hopping(0, const Icon(AppIcons.navListOutline)),
+                    selectedIcon: _hopping(0, const Icon(AppIcons.navList)),
                     label: context.l10n.navList,
                   ),
                   NavigationDestination(
-                    icon: Icon(AppIcons.navExploreOutline),
-                    selectedIcon: Icon(AppIcons.navExplore),
+                    icon: _hopping(1, const Icon(AppIcons.navExploreOutline)),
+                    selectedIcon: _hopping(1, const Icon(AppIcons.navExplore)),
                     label: context.l10n.navExplore,
                   ),
                   NavigationDestination(
-                    icon: Badge(
-                      isLabelVisible: unread > 0,
-                      backgroundColor: scheme.primary,
-                      textColor: scheme.onPrimary,
-                      label: Text(unreadLabel),
-                      child: const Icon(AppIcons.navFeedOutline),
+                    icon: _hopping(
+                      2,
+                      Badge(
+                        isLabelVisible: unread > 0,
+                        backgroundColor: scheme.primary,
+                        textColor: scheme.onPrimary,
+                        label: Text(unreadLabel),
+                        child: const Icon(AppIcons.navFeedOutline),
+                      ),
                     ),
-                    selectedIcon: Badge(
-                      isLabelVisible: unread > 0,
-                      backgroundColor: scheme.primary,
-                      textColor: scheme.onPrimary,
-                      label: Text(unreadLabel),
-                      child: const Icon(AppIcons.navFeed),
+                    selectedIcon: _hopping(
+                      2,
+                      Badge(
+                        isLabelVisible: unread > 0,
+                        backgroundColor: scheme.primary,
+                        textColor: scheme.onPrimary,
+                        label: Text(unreadLabel),
+                        child: const Icon(AppIcons.navFeed),
+                      ),
                     ),
                     label: context.l10n.navFeed,
                   ),
                   NavigationDestination(
-                    icon: Icon(AppIcons.person),
-                    selectedIcon: Icon(AppIcons.personFilled),
+                    icon: _hopping(3, const Icon(AppIcons.person)),
+                    selectedIcon: _hopping(
+                      3,
+                      const Icon(AppIcons.personFilled),
+                    ),
                     label: context.l10n.navProfile,
                   ),
                 ],
@@ -320,4 +336,7 @@ class _MainShellViewState extends State<MainShellView> {
       ),
     );
   }
+
+  Widget _hopping(int index, Widget icon) =>
+      NavIconHop(isSelected: _currentIndex == index, child: icon);
 }

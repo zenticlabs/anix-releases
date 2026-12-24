@@ -13,16 +13,15 @@ import 'package:anix/ui/core/widgets/inline_error_banner.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/core/widgets/suri_list_end.dart';
 import 'package:anix/ui/core/widgets/switch_fade.dart';
-import 'package:anix/ui/core/widgets/tab_cover_backdrop.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
 import 'package:anix/ui/features/feed/views/activity_replies_sheet.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_activities_header.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_activity_list.dart';
-import 'package:anix/ui/features/feed/views/widgets/feed_backdrop.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_following_section.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_load_more_footer.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_notifications_button.dart';
+import 'package:anix/ui/features/feed/views/widgets/feed_page.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_selection_bar.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_skeleton.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_status_composer.dart';
@@ -61,10 +60,6 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
   final GlobalKey _composerKey = GlobalKey();
   bool _composerExpanded = false;
 
-  /// The title in front of the "watching now" row, whose art is at the top,
-  /// and the row's order it was in. Null until a swipe: the first one.
-  final _watchingFront = ValueNotifier<({int order, int mediaId})?>(null);
-
   /// Distance to the end of the list at which the next page loads.
   static const double _autoLoadExtent = 900;
 
@@ -86,7 +81,6 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
     _composerScrollTimer?.cancel();
     _statusController.dispose();
     if (widget.scrollController == null) _scrollController.dispose();
-    _watchingFront.dispose();
     _statusFocusNode.dispose();
     super.dispose();
   }
@@ -211,18 +205,16 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
     AppRoutes.userProfile(context, cleaned);
   }
 
-  void _openCompare(String username) {
-    final cleaned = username.trim().replaceFirst(RegExp(r'^@+'), '');
-    if (cleaned.isEmpty) return;
-    AppRoutes.duo(context, cleaned);
-  }
+  void _findPeople() => _showFriends(startsAtDiscover: true);
 
-  Future<void> _showSearchUsersSheet() async {
-    await AppRoutes.userSearch(
-      context,
-      onSelectProfile: _openUserProfile,
-      onSelectCompare: _openCompare,
-    );
+  /// Following people there reloads the Feed only once, after the sheet.
+  Future<void> _showFriends({bool startsAtDiscover = false}) async {
+    final vm = widget.viewModel..feedHidden();
+    await AppRoutes.friends(context, startsAtDiscover: startsAtDiscover);
+    if (!mounted) return;
+    vm.feedShown();
+    unawaited(vm.loadFeed());
+    unawaited(vm.refreshLatestIfStale());
   }
 
   Future<void> _deleteSelectedActivities() async {
@@ -260,6 +252,103 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
       onSelectUser: _openUserProfile,
       onSelectMedia: _openDetails,
     );
+  }
+
+  List<Widget> _slivers(FeedViewModel vm, DateTime now) {
+    return [
+      if (vm.error != null)
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+          sliver: SliverToBoxAdapter(
+            child: InlineErrorBanner(
+              error: vm.error!,
+              showsSaved: true,
+              onRetry: () => vm.loadFeed(force: true),
+            ),
+          ),
+        ),
+      FeedFollowingSection(
+        hasFriends: vm.followingUsers.isNotEmpty,
+        watchingGroups: vm.audience.friend == null
+            ? vm.watchingGroups
+            : const [],
+        viewerAvatarUrl: widget.profileViewModel.profile?.avatarUrl,
+        onAddUser: _findPeople,
+        onOpenMedia: _openDetails,
+        watchingOrder: vm.watchingOrder,
+      ),
+      SliverToBoxAdapter(
+        child: FeedActivitiesHeader(
+          composerExpanded: _composerExpanded,
+          onToggleComposer: _toggleComposer,
+        ),
+      ),
+      SliverToBoxAdapter(
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: _composerExpanded
+              ? Padding(
+                  key: _composerKey,
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: FeedStatusComposer(
+                    controller: _statusController,
+                    focusNode: _statusFocusNode,
+                    isPosting: vm.isPostingStatus,
+                    onCancel: _closeComposer,
+                    onSubmit: _submitStatus,
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ),
+      if (vm.activities.isEmpty && (vm.isLoadingMore || vm.isLoading))
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 48),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+        )
+      else if (vm.activities.isEmpty && vm.loadMoreError == null)
+        SliverToBoxAdapter(
+          child: ErrorEmptyState(
+            pose: SuriPose.searchNoResults,
+            title: context.l10n.feedEmptyTitle,
+            message: context.l10n.feedEmptyMessage,
+          ),
+        )
+      else ...[
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: SwitchFade(
+            value: vm.audience,
+            builder: (context, opacity) => SliverFadeTransition(
+              opacity: opacity,
+              sliver: FeedActivityList(
+                viewModel: vm,
+                now: now,
+                selectionMode: vm.hasSelection,
+                onOpenUser: _openUserProfile,
+                onOpenMedia: _openDetails,
+                onOpenReplies: _openActivityReplies,
+              ),
+            ),
+          ),
+        ),
+        if (vm.hasNextPage)
+          SliverToBoxAdapter(
+            child: FeedLoadMoreFooter(
+              isLoadingMore: vm.isLoadingMore,
+              error: context.l10n.errorTextOrNull(vm.loadMoreError),
+              onLoadMore: vm.loadMoreActivities,
+            ),
+          )
+        else
+          const SliverToBoxAdapter(child: SuriListEnd()),
+      ],
+      SliverToBoxAdapter(child: SizedBox(height: _composerExpanded ? 260 : 16)),
+    ];
   }
 
   @override
@@ -300,230 +389,81 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
         }
 
         final inSelectionMode = vm.hasSelection;
+        final selectionBar = FeedSelectionBar(
+          count: vm.selectedIds.length,
+          isDeleting: vm.isDeletingSelected,
+          onCancel: vm.clearSelection,
+          onDelete: _deleteSelectedActivities,
+        );
+        final bell = widget.notificationsViewModel == null
+            ? null
+            : FeedNotificationsButton(
+                unreadCount: widget.notificationsViewModel!.unreadCount,
+                onPressed: _openNotifications,
+              );
+        final hasContent =
+            vm.activities.isNotEmpty || vm.followingUsers.isNotEmpty;
 
         return PopScope(
           canPop: !inSelectionMode,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) vm.clearSelection();
           },
-          child: Scaffold(
-            backgroundColor: AppTheme.amoledBlack,
-            body: TabCoverBackdrop(
-              picture: ValueListenableBuilder<({int order, int mediaId})?>(
-                valueListenable: _watchingFront,
-                builder: (context, front, _) {
-                  final groups = vm.watchingGroups;
-                  // A new order brings the row back to its start.
-                  final shown = front == null || front.order != vm.watchingOrder
-                      ? groups.firstOrNull
-                      : groups.firstWhere(
-                          (group) => group.media.id == front.mediaId,
-                          orElse: () => groups.first,
-                        );
-                  return FeedBackdrop(media: shown?.media);
-                },
-              ),
-              child: SafeArea(
-                child: Column(
-                  children: [
-                    if (inSelectionMode)
-                      FeedSelectionBar(
-                        count: vm.selectedIds.length,
-                        isDeleting: vm.isDeletingSelected,
-                        onCancel: vm.clearSelection,
-                        onDelete: _deleteSelectedActivities,
-                      )
-                    else
-                      AppTabHeader(
-                        title: context.l10n.feedTitle,
-                        trailing: widget.notificationsViewModel == null
-                            ? null
-                            : FeedNotificationsButton(
-                                unreadCount:
-                                    widget.notificationsViewModel!.unreadCount,
-                                onPressed: _openNotifications,
-                              ),
-                      ),
-                    Expanded(
-                      child: Builder(
-                        builder: (context) {
-                          if (vm.isLoading &&
-                              vm.activities.isEmpty &&
-                              vm.followingUsers.isEmpty) {
-                            return const FeedSkeleton();
-                          }
-                          if (vm.error != null &&
-                              vm.activities.isEmpty &&
-                              vm.followingUsers.isEmpty) {
-                            return ErrorEmptyState(
-                              pose: SuriPose.forError(vm.error!),
-                              title: context.l10n.feedLoadError,
-                              message: context.l10n.errorText(vm.error!),
-                              actionLabel: context.l10n.tryAgain,
-                              onAction: () => vm.loadFeed(force: true),
-                            );
-                          }
-
-                          final now = DateTime.now();
-
-                          return RefreshIndicator(
-                            onRefresh: () => vm.loadFeed(force: true),
-                            child: NotificationListener<ScrollNotification>(
-                              onNotification: _onScroll,
-                              child: CustomScrollView(
-                                controller: _scrollController,
-                                slivers: [
-                                  if (vm.error != null)
-                                    SliverPadding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                        16,
-                                        0,
-                                        16,
-                                        10,
-                                      ),
-                                      sliver: SliverToBoxAdapter(
-                                        child: InlineErrorBanner(
-                                          error: vm.error!,
-                                          showsSaved: true,
-                                          onRetry: () =>
-                                              vm.loadFeed(force: true),
-                                        ),
-                                      ),
-                                    ),
-                                  FeedFollowingSection(
-                                    followingUsers: vm.followingUsers,
-                                    watchingGroups: vm.watchingGroups,
-                                    viewerAvatarUrl: widget
-                                        .profileViewModel
-                                        .profile
-                                        ?.avatarUrl,
-                                    onAddUser: _showSearchUsersSheet,
-                                    onOpenUser: _openUserProfile,
-                                    onOpenMedia: _openDetails,
-                                    watchingOrder: vm.watchingOrder,
-                                    onWatchingSettled: (index) =>
-                                        _watchingFront.value = (
-                                          order: vm.watchingOrder,
-                                          mediaId:
-                                              vm.watchingGroups[index].media.id,
-                                        ),
-                                  ),
-                                  SliverToBoxAdapter(
-                                    child: FeedActivitiesHeader(
-                                      composerExpanded: _composerExpanded,
-                                      onToggleComposer: _toggleComposer,
-                                      friendsOnly: vm.friendsOnly,
-                                      onSelectFriendsOnly:
-                                          vm.followingUsers.isEmpty
-                                          ? null
-                                          : vm.setFriendsOnly,
-                                    ),
-                                  ),
-                                  SliverToBoxAdapter(
-                                    child: AnimatedSize(
-                                      duration: const Duration(
-                                        milliseconds: 220,
-                                      ),
-                                      curve: Curves.easeOutCubic,
-                                      alignment: Alignment.topCenter,
-                                      child: _composerExpanded
-                                          ? Padding(
-                                              key: _composerKey,
-                                              padding:
-                                                  const EdgeInsets.fromLTRB(
-                                                    16,
-                                                    0,
-                                                    16,
-                                                    12,
-                                                  ),
-                                              child: FeedStatusComposer(
-                                                controller: _statusController,
-                                                focusNode: _statusFocusNode,
-                                                isPosting: vm.isPostingStatus,
-                                                onCancel: _closeComposer,
-                                                onSubmit: _submitStatus,
-                                              ),
-                                            )
-                                          : const SizedBox.shrink(),
-                                    ),
-                                  ),
-                                  if (vm.activities.isEmpty &&
-                                      (vm.isLoadingMore || vm.isLoading))
-                                    const SliverToBoxAdapter(
-                                      child: Padding(
-                                        padding: EdgeInsets.symmetric(
-                                          vertical: 48,
-                                        ),
-                                        child: Center(
-                                          child: CircularProgressIndicator(),
-                                        ),
-                                      ),
-                                    )
-                                  else if (vm.activities.isEmpty &&
-                                      vm.loadMoreError == null)
-                                    SliverToBoxAdapter(
-                                      child: ErrorEmptyState(
-                                        pose: SuriPose.searchNoResults,
-                                        title: context.l10n.feedEmptyTitle,
-                                        message: context.l10n.feedEmptyMessage,
-                                      ),
-                                    )
-                                  else ...[
-                                    SliverPadding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                      ),
-                                      sliver: SwitchFade(
-                                        value: vm.friendsOnly,
-                                        builder: (context, opacity) =>
-                                            SliverFadeTransition(
-                                              opacity: opacity,
-                                              sliver: FeedActivityList(
-                                                viewModel: vm,
-                                                now: now,
-                                                selectionMode: inSelectionMode,
-                                                onOpenUser: _openUserProfile,
-                                                onOpenMedia: _openDetails,
-                                                onOpenReplies:
-                                                    _openActivityReplies,
-                                              ),
-                                            ),
-                                      ),
-                                    ),
-                                    if (vm.hasNextPage)
-                                      SliverToBoxAdapter(
-                                        child: FeedLoadMoreFooter(
-                                          isLoadingMore: vm.isLoadingMore,
-                                          error: context.l10n.errorTextOrNull(
-                                            vm.loadMoreError,
-                                          ),
-                                          onLoadMore: vm.loadMoreActivities,
-                                        ),
-                                      )
-                                    else
-                                      const SliverToBoxAdapter(
-                                        child: SuriListEnd(),
-                                      ),
-                                  ],
-                                  SliverToBoxAdapter(
-                                    child: SizedBox(
-                                      height: _composerExpanded ? 260 : 16,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+          child: hasContent
+              ? NotificationListener<ScrollNotification>(
+                  onNotification: _onScroll,
+                  child: FeedPage(
+                    viewModel: vm,
+                    viewerAvatarUrl: widget.profileViewModel.profile?.avatarUrl,
+                    actions: bell,
+                    selectionBar: inSelectionMode ? selectionBar : null,
+                    slivers: _slivers(vm, DateTime.now()),
+                    controller: _scrollController,
+                    onOpenFriends: _showFriends,
+                    onFindPeople: _findPeople,
+                    onOpenUser: _openUserProfile,
+                  ),
+                )
+              : Scaffold(
+                  backgroundColor: AppTheme.amoledBlack,
+                  body: SafeArea(
+                    child: Column(
+                      children: [
+                        AppTabHeader(
+                          title: context.l10n.feedTitle,
+                          trailing: bell,
+                        ),
+                        Expanded(child: _withoutContent(vm)),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ),
         );
       },
+    );
+  }
+
+  /// Loading, failed, or an account with nothing to show yet.
+  Widget _withoutContent(FeedViewModel vm) {
+    if (vm.isLoading) return const FeedSkeleton();
+    if (vm.error != null) {
+      return ErrorEmptyState(
+        pose: SuriPose.forError(vm.error!),
+        title: context.l10n.feedLoadError,
+        message: context.l10n.errorText(vm.error!),
+        actionLabel: context.l10n.tryAgain,
+        onAction: () => vm.loadFeed(force: true),
+      );
+    }
+    return RefreshIndicator(
+      onRefresh: () => vm.loadFeed(force: true),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _onScroll,
+        child: CustomScrollView(
+          controller: _scrollController,
+          slivers: _slivers(vm, DateTime.now()),
+        ),
+      ),
     );
   }
 }

@@ -16,6 +16,7 @@ class MediaCover extends StatelessWidget {
     this.height,
     this.borderRadius = 14,
     this.decodeWidth,
+    this.alignment = Alignment.center,
     this.hero = true,
     this.heroUrl,
   });
@@ -29,6 +30,9 @@ class MediaCover extends StatelessWidget {
   /// Pixels to decode [imageUrl] at when [width] isn't given; null is enough
   /// for a cover on a card, at most about a third of the screen wide.
   final int? decodeWidth;
+
+  /// What stays in sight of a picture taller or wider than the box.
+  final Alignment alignment;
 
   /// Lets this cover fly to the detail screen when it opens ([CoverHero]).
   /// Off for the detail header itself, which is the flight's destination.
@@ -66,6 +70,7 @@ class MediaCover extends StatelessWidget {
           : CachedNetworkImage(
               imageUrl: imageUrl!,
               fit: BoxFit.cover,
+              alignment: alignment,
               memCacheWidth: _decodeWidth(context),
               fadeInDuration: const Duration(milliseconds: 120),
               fadeOutDuration: Duration.zero,

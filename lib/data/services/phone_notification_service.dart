@@ -167,7 +167,7 @@ class PhoneNotificationService {
     }
   }
 
-  /// Opens Android's prompt to exempt the app (or its battery settings).
+  /// Opens Android's list of battery exemptions, where the user finds the app.
   Future<void> requestBatteryUnrestricted() async {
     try {
       await _battery.invokeMethod<bool>('request');
