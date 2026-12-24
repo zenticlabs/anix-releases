@@ -5,18 +5,19 @@ import 'package:anix/domain/models/user_profile_data.dart';
 import 'package:anix/domain/utils/recommendation_anchor.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/search/search_row.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_tab_header.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/header_icon_button.dart';
 import 'package:anix/ui/core/widgets/inline_error_banner.dart';
-import 'package:anix/ui/core/widgets/media_type_selector.dart';
 import 'package:anix/ui/core/widgets/skeleton_loader.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/features/discover/view_models/discover_browse_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:anix/ui/features/discover/views/search_filter_sheet.dart';
+import 'package:anix/ui/features/discover/views/widgets/discover_active_filters.dart';
 import 'package:anix/ui/features/discover/views/widgets/discover_media_grid.dart';
 import 'package:anix/ui/features/discover/views/widgets/discover_poster_row.dart';
 import 'package:anix/ui/features/discover/views/widgets/discover_search_panel.dart';
@@ -169,6 +170,11 @@ class _DiscoverViewState extends State<DiscoverView> {
     );
   }
 
+  Future<void> _setMediaType(MediaType type) async {
+    await widget.viewModel.setMediaType(type);
+    if (mounted) _syncLikedAnchor();
+  }
+
   void _openFilters() {
     showModalBottomSheet<void>(
       context: context,
@@ -200,73 +206,31 @@ class _DiscoverViewState extends State<DiscoverView> {
             vm.filter.hasActiveFilters || vm.filter.sort != 'TRENDING_DESC';
         final isQuiet = _searchFocus.hasFocus || isSearchMode;
 
-        final actions = Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            HeaderIconButton(
-              icon: const Icon(AppIcons.calendar),
-              tooltip: context.l10n.calendar,
-              onPressed: _openCalendar,
-            ),
-            HeaderIconButton(
-              icon: const Icon(AppIcons.filters),
-              tooltip: context.l10n.filters,
-              onPressed: _openFilters,
-              showDot: vm.filter.hasActiveFilters,
-            ),
-          ],
+        final actions = HeaderIconButton(
+          icon: const Icon(AppIcons.calendar),
+          tooltip: context.l10n.calendar,
+          onPressed: _openCalendar,
         );
-        final tools = Row(
+        final tools = SearchRow(
           key: _toolsKey,
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _searchController,
-                focusNode: _searchFocus,
-                onChanged: _onSearchChanged,
-                textInputAction: TextInputAction.search,
-                onSubmitted: (_) => _searchFocus.unfocus(),
-                onTapOutside: (_) => _searchFocus.unfocus(),
-                decoration: InputDecoration(
-                  hintText: vm.filter.type == MediaType.anime
-                      ? context.l10n.searchAnimeHint
-                      : context.l10n.searchMangaHint,
-                  prefixIcon: const Icon(AppIcons.search, size: 20),
-                  suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: _searchController,
-                    builder: (context, value, _) {
-                      if (value.text.isEmpty) {
-                        return const SizedBox.shrink();
-                      }
-                      return IconButton(
-                        onPressed: () {
-                          _debounce?.cancel();
-                          _searchController.clear();
-                          vm.cancelSuggestions();
-                          // While typing, the panel goes
-                          // back to recent and trending.
-                          if (!_searchFocus.hasFocus) {
-                            _commitSearch('');
-                          }
-                        },
-                        icon: const Icon(AppIcons.close, size: 18),
-                      );
-                    },
-                  ),
-                  isDense: true,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            MediaTypeSelector(
-              selected: vm.filter.type,
-              onChanged: (type) {
-                unawaited(vm.setMediaType(type));
-                _syncLikedAnchor();
-              },
-              compact: true,
-            ),
-          ],
+          controller: _searchController,
+          focusNode: _searchFocus,
+          hintText: vm.filter.type == MediaType.anime
+              ? context.l10n.searchAnimeHint
+              : context.l10n.searchMangaHint,
+          onChanged: _onSearchChanged,
+          onSubmitted: (_) => _searchFocus.unfocus(),
+          onTapOutside: _searchFocus.unfocus,
+          onClear: () {
+            _debounce?.cancel();
+            vm.cancelSuggestions();
+            // While typing, the panel goes back to recent and trending.
+            if (!_searchFocus.hasFocus) _commitSearch('');
+          },
+          type: vm.filter.type,
+          onTypeChanged: _setMediaType,
+          filterCount: vm.filter.pickCount,
+          onFilters: _openFilters,
         );
 
         if (!isQuiet && vm.trending.isNotEmpty) {
@@ -295,19 +259,12 @@ class _DiscoverViewState extends State<DiscoverView> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: tools,
                 ),
-                if (isSearchMode)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: TextButton(
-                        onPressed: () {
-                          _debounce?.cancel();
-                          _searchController.clear();
-                          vm.clearFilters();
-                        },
-                        child: Text(context.l10n.clearSearch),
-                      ),
+                if (DiscoverActiveFilters.isNeeded(vm.filter))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: DiscoverActiveFilters(
+                      filter: vm.filter,
+                      onChanged: (filter) => unawaited(vm.updateFilter(filter)),
                     ),
                   )
                 else
@@ -387,7 +344,7 @@ class _DiscoverViewState extends State<DiscoverView> {
         seasonal,
         DiscoverBrowseKind.season,
       ),
-      if (liked != null)
+      if (liked != null && liked.type == vm.filter.type)
         (
           l10n.becauseYouLiked(liked.title.userPreferred),
           becauseYouLiked,

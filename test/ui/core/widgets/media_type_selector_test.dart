@@ -34,14 +34,14 @@ void main() {
       ),
     );
 
-    expect(find.text('Anime'), findsOneWidget);
-    expect(find.text('Manga'), findsOneWidget);
+    expect(find.byTooltip('Anime'), findsOneWidget);
+    expect(find.byTooltip('Manga'), findsOneWidget);
 
-    await tester.tap(find.text('Manga'));
+    await tester.tap(find.byTooltip('Manga'));
     await tester.pumpAndSettle();
     expect(selected, MediaType.manga);
 
-    await tester.tap(find.text('Anime'));
+    await tester.tap(find.byTooltip('Anime'));
     await tester.pumpAndSettle();
     expect(selected, MediaType.anime);
   });
@@ -78,7 +78,6 @@ void main() {
             child: MediaTypeSelector(
               selected: MediaType.anime,
               onChanged: (_) {},
-              compact: true,
             ),
           ),
         ),

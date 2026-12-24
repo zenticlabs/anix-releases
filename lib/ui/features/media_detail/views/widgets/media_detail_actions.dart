@@ -7,8 +7,8 @@ import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:flutter/material.dart';
 
-/// What the viewer does with the title: its place on their list, one more
-/// episode (and undo), the trailer.
+/// What the viewer does with the title: its place on their list and one
+/// more episode (and undo).
 class MediaDetailActions extends StatelessWidget {
   const MediaDetailActions({
     super.key,
@@ -21,7 +21,6 @@ class MediaDetailActions extends StatelessWidget {
     required this.onEdit,
     required this.onIncrement,
     required this.onUndo,
-    required this.onOpenUrl,
   });
 
   final Media media;
@@ -35,12 +34,15 @@ class MediaDetailActions extends StatelessWidget {
   final VoidCallback onEdit;
   final VoidCallback onIncrement;
   final VoidCallback onUndo;
-  final ValueChanged<String> onOpenUrl;
 
   @override
   Widget build(BuildContext context) {
     final entry = this.entry;
-    final trailerUrl = media.trailer?.launchUrl;
+    // Nothing to add once complete or caught up.
+    final canStep =
+        entry != null &&
+        (entry.canStep ||
+            (entry.status == MediaListStatus.planning && media.isReleased));
     return Row(
       children: [
         Expanded(
@@ -49,7 +51,7 @@ class MediaDetailActions extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: accent,
               foregroundColor: DynamicColorUtils.contrastText(accent),
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              minimumSize: const Size(0, 50),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(14),
               ),
@@ -66,34 +68,29 @@ class MediaDetailActions extends StatelessWidget {
           ),
         ),
         if (entry != null && isSignedIn) ...[
-          const SizedBox(width: 10),
           InlineUndoSwitcher(
             child: canUndo
                 ? Padding(
                     key: const ValueKey('detail_undo'),
-                    padding: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.only(left: 10),
                     child: InlineUndoPill(
-                      height: 48,
+                      height: 50,
                       borderRadius: 14,
-                      compact: trailerUrl != null,
                       accentColor: accent,
                       onTap: onUndo,
                     ),
                   )
                 : const SizedBox.shrink(key: ValueKey('detail_undo_empty')),
           ),
-          // Nothing to add once complete or caught up.
-          if (entry.canStep ||
-              (entry.status == MediaListStatus.planning && media.isReleased))
+          if (canStep) ...[
+            const SizedBox(width: 10),
             OutlinedButton(
               onPressed: isIncrementing ? null : onIncrement,
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppTheme.scoreAmber,
                 side: const BorderSide(color: AppTheme.borderSubtle),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
+                minimumSize: const Size(56, 50),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
@@ -103,20 +100,7 @@ class MediaDetailActions extends StatelessWidget {
                 style: TextStyle(fontWeight: FontWeight.w800),
               ),
             ),
-        ],
-        if (trailerUrl != null) ...[
-          const SizedBox(width: 10),
-          IconButton.outlined(
-            onPressed: () => onOpenUrl(trailerUrl),
-            icon: const Icon(AppIcons.play),
-            tooltip: context.l10n.watchTrailer,
-            style: IconButton.styleFrom(
-              padding: const EdgeInsets.all(13),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-          ),
+          ],
         ],
       ],
     );

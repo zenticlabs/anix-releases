@@ -1,8 +1,7 @@
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/widgets/pill_tab.dart';
+import 'package:anix/ui/core/widgets/pill_tab_bar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class ProfileStickyTabBarDelegate extends SliverPersistentHeaderDelegate {
   const ProfileStickyTabBarDelegate({
@@ -12,7 +11,6 @@ class ProfileStickyTabBarDelegate extends SliverPersistentHeaderDelegate {
     this.extent = 44,
     this.solidBackground,
     this.topInset = 0,
-    this.fillInset,
   });
 
   final List<String> tabs;
@@ -27,10 +25,6 @@ class ProfileStickyTabBarDelegate extends SliverPersistentHeaderDelegate {
   /// pinned bar then covers it.
   final double topInset;
 
-  /// Set, the pills share the whole width between these side margins, in line
-  /// with a full-width button above; null leaves them centered.
-  final double? fillInset;
-
   @override
   double get minExtent => extent + topInset;
 
@@ -43,45 +37,12 @@ class ProfileStickyTabBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    // Centered pills; the current one is light, like a selected chip.
     final bar = Padding(
-      padding: EdgeInsets.fromLTRB(
-        fillInset ?? 16,
-        topInset + 4,
-        fillInset ?? 16,
-        4,
-      ),
-      // Shrinks as a whole at big text sizes instead of cutting a label.
-      child: LayoutBuilder(
-        builder: (context, constraints) => Center(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var index = 0; index < tabs.length; index++) ...[
-                  if (index > 0) const SizedBox(width: 8),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minWidth: fillInset == null
-                          ? 0
-                          : (constraints.maxWidth - 8 * (tabs.length - 1)) /
-                                tabs.length,
-                    ),
-                    child: PillTab(
-                      label: tabs[index],
-                      active: index == selectedIndex,
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        onSelect(index);
-                      },
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
+      padding: EdgeInsets.fromLTRB(16, topInset + 4, 16, 4),
+      child: PillTabBar(
+        tabs: tabs,
+        selectedIndex: selectedIndex,
+        onSelect: onSelect,
       ),
     );
     final solid = solidBackground;
@@ -105,7 +66,6 @@ class ProfileStickyTabBarDelegate extends SliverPersistentHeaderDelegate {
         oldDelegate.extent != extent ||
         oldDelegate.solidBackground != solidBackground ||
         oldDelegate.topInset != topInset ||
-        oldDelegate.fillInset != fillInset ||
         !listEquals(oldDelegate.tabs, tabs);
   }
 }

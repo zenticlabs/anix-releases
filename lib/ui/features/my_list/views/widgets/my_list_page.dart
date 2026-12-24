@@ -4,9 +4,8 @@ import 'package:anix/ui/core/tabs/face_fan.dart';
 import 'package:anix/ui/core/tabs/pill_row.dart';
 import 'package:anix/ui/core/tabs/tab_hero.dart';
 import 'package:anix/ui/core/tabs/tab_page.dart';
-import 'package:anix/ui/core/tabs/tab_picture.dart';
+import 'package:anix/ui/core/tabs/tab_picture_switch.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
-import 'package:anix/ui/features/my_list/views/widgets/my_list_header_actions.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_sections.dart';
 import 'package:flutter/material.dart';
 
@@ -51,7 +50,7 @@ class MyListPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final vm = viewModel;
-    final picture = vm.coverStory;
+    final section = (vm.selectedType, vm.selectedStatus, vm.customList);
     // Rewatching only when it has titles; the user's own lists at the end.
     final statuses = [
       for (final status in _statuses)
@@ -68,9 +67,8 @@ class MyListPage extends StatelessWidget {
     }
 
     return TabPage(
-      actions: MyListHeaderActions(viewModel: vm),
       hero: TabHero(
-        picture: picture == null ? null : TabPicture(media: picture),
+        picture: TabPictureSwitch(media: vm.coverStory),
         leading: FaceFan(
           urls: [avatarUrl],
           size: const Size.square(84),
@@ -84,7 +82,8 @@ class MyListPage extends StatelessWidget {
           ].join(' • '),
         ),
       ),
-      resetKey: (vm.selectedType, vm.selectedStatus, vm.customList),
+      resetKey: section,
+      section: section,
       onRefresh: () => vm.loadLists(forceRefresh: true),
       belowHero: PillRow(
         labels: [

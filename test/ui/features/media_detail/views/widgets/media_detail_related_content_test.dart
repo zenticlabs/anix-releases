@@ -5,43 +5,30 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../../helpers/pump.dart';
 
 void main() {
-  testWidgets('a tapped character or person opens', (tester) async {
+  testWidgets('a tapped relation opens', (tester) async {
     final opened = <int>[];
     await tester.pumpWidget(
       wrapCardForTest(
         child: MediaDetailRelatedContent(
           media: Media.fromJson(const {
             'id': 1,
-            'characters': {
+            'relations': {
               'edges': [
                 {
+                  'relationType': 'SEQUEL',
                   'node': {
                     'id': 40,
-                    'name': {'full': 'Luffy'},
-                  },
-                },
-              ],
-            },
-            'staff': {
-              'edges': [
-                {
-                  'role': 'Original Creator',
-                  'node': {
-                    'id': 96881,
-                    'name': {'full': 'Oda'},
+                    'title': {'userPreferred': 'Season 2'},
                   },
                 },
               ],
             },
           }),
-          onOpenMedia: (_) {},
-          onOpenCharacter: (character) => opened.add(character.id),
-          onOpenStaff: (person) => opened.add(person.id),
+          onOpenMedia: (media) => opened.add(media.id),
         ),
       ),
     );
-    await tester.tap(find.text('Luffy'));
-    await tester.tap(find.text('Oda'));
-    expect(opened, [40, 96881]);
+    await tester.tap(find.text('Season 2'));
+    expect(opened, [40]);
   });
 }

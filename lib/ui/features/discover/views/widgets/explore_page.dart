@@ -2,7 +2,6 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/tabs/pill_row.dart';
 import 'package:anix/ui/core/tabs/tab_page.dart';
-import 'package:anix/ui/core/theme/app_motion.dart';
 import 'package:anix/ui/core/widgets/media_card.dart';
 import 'package:anix/ui/features/discover/view_models/discover_browse_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
@@ -76,7 +75,7 @@ class _ExplorePageState extends State<ExplorePage> {
     return TabPage(
       actions: widget.actions,
       hero: ExploreHero(
-        key: ValueKey((vm.filter.type, front.kind)),
+        group: (vm.filter.type, front.kind),
         title: front.title,
         items: front.items.take(ExploreHero.count).toList(),
         onTapMedia: widget.onOpenDetails,
@@ -88,6 +87,7 @@ class _ExplorePageState extends State<ExplorePage> {
             setState(() => _kind = index == 0 ? null : groups[index - 1].kind),
       ),
       resetKey: vm.filter.type,
+      section: (vm.filter.type, selected < 0 ? null : front.kind),
       onRefresh: () => vm.loadShowcase(force: true),
       tools: widget.tools,
       slivers: [
@@ -122,18 +122,12 @@ class _ExplorePageState extends State<ExplorePage> {
             mainAxisExtent: width / 0.7 + 10 + text,
           ),
           itemCount: items.length,
-          itemBuilder: (context, index) => TweenAnimationBuilder<double>(
+          itemBuilder: (context, index) => MediaPosterCard(
             key: ValueKey('explore_${items[index].id}'),
-            tween: Tween(begin: 0, end: 1),
-            duration: AppMotion.of(context, AppMotion.content),
-            builder: (context, opacity, child) =>
-                Opacity(opacity: opacity, child: child),
-            child: MediaPosterCard(
-              media: items[index],
-              width: width,
-              subtitle: items[index].posterLine(l10n),
-              onTap: () => widget.onOpenDetails(items[index]),
-            ),
+            media: items[index],
+            width: width,
+            subtitle: items[index].posterLine(l10n),
+            onTap: () => widget.onOpenDetails(items[index]),
           ),
         ),
       ),

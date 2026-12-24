@@ -191,15 +191,6 @@ extension ListSortOptionLabel on ListSortOption {
     ListSortOption.communityScore => l10n.sortAniListScore,
     ListSortOption.title => l10n.sortTitle,
   };
-
-  /// Which way it runs, as the sort pill says it ("highest", "A–Z").
-  String directionLabel(AppLocalizations l10n, {required bool ascending}) =>
-      switch (this) {
-        ListSortOption.title => ascending ? l10n.sortAToZ : l10n.sortZToA,
-        ListSortOption.updated || ListSortOption.completion =>
-          ascending ? l10n.sortOldestFirst : l10n.sortNewestFirst,
-        _ => ascending ? l10n.sortLowFirst : l10n.sortHighFirst,
-      };
 }
 
 extension ListQuickFilterLabel on ListQuickFilter {

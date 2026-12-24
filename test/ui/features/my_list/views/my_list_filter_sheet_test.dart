@@ -22,7 +22,6 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Sort by'), findsNothing);
 
     await tester.tap(find.text('List'));
     await tester.pump();
@@ -53,6 +52,45 @@ void main() {
     expect(vm!.viewMode, ListViewMode.grid);
     expect(vm.genreFilters, isEmpty);
     expect(vm.excludedGenres, {'Horror'});
+  });
+
+  testWidgets('applies the order and its direction', (tester) async {
+    final vm = await tester.runAsync(myListWithThreeEntries);
+    await tester.pumpWidget(
+      openerForTest(
+        (context) => showMyListFilterSheet(context: context, viewModel: vm!),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sort and filter'), findsOneWidget);
+    Future<void> pick(String label, String option) async {
+      await tester.tap(
+        find.descendant(
+          of: find.ancestor(
+            of: find.text(label),
+            matching: find.byType(LabeledField),
+          ),
+          matching: find.byType(InkWell),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option).last);
+      await tester.pumpAndSettle();
+    }
+
+    await pick('Sort by', 'Remaining');
+    // Two options: a tap goes to the other.
+    await tester.tap(find.text('Ascending'));
+    await tester.pump();
+    expect(find.text('Descending'), findsOneWidget);
+    // Nothing changes until it is applied.
+    expect(vm!.sortOption, isNot(ListSortOption.remaining));
+    await tester.tap(find.text('Show 3 titles'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(vm.sortOption, ListSortOption.remaining);
+    expect(vm.sortAscending, isFalse);
   });
 
   Finder tagsField() => find.descendant(

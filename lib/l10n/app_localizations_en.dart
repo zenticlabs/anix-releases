@@ -254,9 +254,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get whereToRead => 'Where to read';
 
   @override
-  String get linksAvailabilityNote => 'Availability may vary by country.';
-
-  @override
   String get linkLanguageArabic => 'Arabic';
 
   @override
@@ -314,9 +311,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String detailNextEpisode(int episode, String countdown) {
     return 'Episode $episode airs in $countdown';
   }
-
-  @override
-  String get detailCharacters => 'Characters & Voices';
 
   @override
   String get staff => 'Staff';
@@ -404,9 +398,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get save => 'Save';
-
-  @override
-  String get sort => 'Sort';
 
   @override
   String duoAffinityTitle(int percent) {
@@ -615,6 +606,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filters => 'Filters';
+
+  @override
+  String get sortAndFilter => 'Sort and filter';
 
   @override
   String get clearSearch => 'Clear search';
@@ -1270,9 +1264,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String searchUserMangaHint(String username) {
     return 'Search @$username\'s manga...';
   }
-
-  @override
-  String get viewModeTooltip => 'View mode';
 
   @override
   String get friendScore => 'Friend\'s score';
@@ -2004,12 +1995,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortRemaining => 'Remaining';
-
-  @override
-  String get sortNewestFirst => 'newest';
-
-  @override
-  String get sortOldestFirst => 'oldest';
 
   @override
   String get onThisDeviceHeader => 'ON THIS DEVICE';
@@ -3225,21 +3210,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourLists => 'Your lists';
 
   @override
-  String get sortFlipHint => 'Tap the chosen one again to flip it';
-
-  @override
-  String get sortHighFirst => 'highest';
-
-  @override
-  String get sortLowFirst => 'lowest';
-
-  @override
-  String get sortAToZ => 'A–Z';
-
-  @override
-  String get sortZToA => 'Z–A';
-
-  @override
   String get yearSingle => 'One year';
 
   @override
@@ -3684,9 +3654,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get comments => 'Comments';
 
   @override
-  String get mediaTabCommunity => 'Community';
-
-  @override
   String get mediaGenresAndTags => 'Genres and tags';
 
   @override
@@ -3708,9 +3675,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mediaRankings => 'Ranking';
-
-  @override
-  String get mediaRankingPeriod => 'Period';
 
   @override
   String get mediaRankingAllTime => 'All time';
@@ -3816,5 +3780,94 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String readingTitleLine(String title) {
     return 'Reading $title';
+  }
+
+  @override
+  String get mediaTabCast => 'Cast';
+
+  @override
+  String get mediaTabSocial => 'Social';
+
+  @override
+  String seeAllOf(String section) {
+    return 'See all: $section';
+  }
+
+  @override
+  String get voiceLanguage => 'Voice language';
+
+  @override
+  String get mediaStudios => 'Studio and producers';
+
+  @override
+  String get mediaAuthors => 'Authors';
+
+  @override
+  String get mediaInformation => 'More info';
+
+  @override
+  String get mediaEpisodes => 'Episodes';
+
+  @override
+  String get mediaVolumes => 'Volumes';
+
+  @override
+  String get mediaAired => 'Aired';
+
+  @override
+  String get mediaPublished => 'Published';
+
+  @override
+  String dateRangeOngoing(String start) {
+    return '$start – now';
+  }
+
+  @override
+  String get titleRomajiShort => 'Romaji';
+
+  @override
+  String get titleNativeShort => 'Native';
+
+  @override
+  String minutesEach(int count) {
+    return '$count min';
+  }
+
+  @override
+  String get trailer => 'Trailer';
+
+  @override
+  String get showAsTable => 'Show as a table';
+
+  @override
+  String get showAsChart => 'Show as a chart';
+
+  @override
+  String get castEmptyTitle => 'No cast yet';
+
+  @override
+  String get castEmptyMessage =>
+      'AniList has no characters or staff for this title.';
+
+  @override
+  String threadEpisode(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Episodes',
+      one: 'Episode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String threadChapter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Chapters',
+      one: 'Chapter',
+    );
+    return '$_temp0';
   }
 }

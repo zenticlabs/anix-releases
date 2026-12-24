@@ -12,7 +12,6 @@ import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/inline_error_banner.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/core/widgets/suri_list_end.dart';
-import 'package:anix/ui/core/widgets/switch_fade.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
 import 'package:anix/ui/features/feed/views/activity_replies_sheet.dart';
@@ -321,19 +320,13 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
       else ...[
         SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SwitchFade(
-            value: vm.audience,
-            builder: (context, opacity) => SliverFadeTransition(
-              opacity: opacity,
-              sliver: FeedActivityList(
-                viewModel: vm,
-                now: now,
-                selectionMode: vm.hasSelection,
-                onOpenUser: _openUserProfile,
-                onOpenMedia: _openDetails,
-                onOpenReplies: _openActivityReplies,
-              ),
-            ),
+          sliver: FeedActivityList(
+            viewModel: vm,
+            now: now,
+            selectionMode: vm.hasSelection,
+            onOpenUser: _openUserProfile,
+            onOpenMedia: _openDetails,
+            onOpenReplies: _openActivityReplies,
           ),
         ),
         if (vm.hasNextPage)

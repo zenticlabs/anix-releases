@@ -1,10 +1,11 @@
+import 'package:anix/ui/core/widgets/section_blend.dart';
 import 'package:flutter/material.dart';
 
 /// Fades and lifts a list item in, a little after the one before it.
 ///
 /// Only items built within [window] of [startedAt] animate, so cards that
-/// scroll into view later (or back into view) just appear. Skipped when the
-/// system asks for reduced motion.
+/// scroll into view later (or back into view) just appear. Skipped while a
+/// [SectionBlend] brings them and when the system asks for reduced motion.
 class StaggeredEntrance extends StatefulWidget {
   const StaggeredEntrance({
     super.key,
@@ -37,7 +38,11 @@ class _StaggeredEntranceState extends State<StaggeredEntrance>
     if (_controller != null) return;
     final fresh =
         DateTime.now().difference(widget.startedAt) < StaggeredEntrance.window;
-    if (!fresh || MediaQuery.disableAnimationsOf(context)) return;
+    if (!fresh ||
+        SectionBlend.isBlending(context) ||
+        MediaQuery.disableAnimationsOf(context)) {
+      return;
+    }
     final slot = widget.index.clamp(0, StaggeredEntrance._maxStaggered);
     final delay = StaggeredEntrance._step * slot;
     final total = delay + StaggeredEntrance._duration;

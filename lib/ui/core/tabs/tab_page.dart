@@ -3,6 +3,7 @@ import 'package:anix/ui/core/tabs/tab_hero.dart';
 import 'package:anix/ui/core/tabs/tab_part.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_tab_header.dart';
+import 'package:anix/ui/core/widgets/section_blend.dart';
 import 'package:flutter/material.dart';
 
 /// A main tab in which everything scrolls as one page: the [hero]
@@ -21,6 +22,7 @@ class TabPage extends StatefulWidget {
     this.controller,
     this.overlay,
     this.resetKey,
+    this.section,
   });
 
   final Widget? actions;
@@ -36,6 +38,9 @@ class TabPage extends StatefulWidget {
 
   /// The page goes back to its top when this changes.
   final Object? resetKey;
+
+  /// What the page shows; it dissolves into the new one when this changes.
+  final Object? section;
 
   @override
   State<TabPage> createState() => _TabPageState();
@@ -175,7 +180,7 @@ class _TabPageState extends State<TabPage> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            page,
+            SectionBlend(section: widget.section, child: page),
             if (overlay != null)
               Align(
                 alignment: Alignment.topCenter,

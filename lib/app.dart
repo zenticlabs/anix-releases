@@ -2,6 +2,7 @@ import 'package:anix/core/config/app_config.dart';
 import 'package:anix/data/repositories/account_options_repository.dart';
 import 'package:anix/data/repositories/app_update_repository.dart';
 import 'package:anix/data/repositories/auth_repository.dart';
+import 'package:anix/data/repositories/credit_repository.dart';
 import 'package:anix/data/repositories/feed_preferences_repository.dart';
 import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/data/repositories/list_preferences_repository.dart';
@@ -67,6 +68,7 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
   late final UserRepository _userRepository;
   late final ReviewRepository _reviewRepository;
   late final ForumRepository _forumRepository;
+  late final CreditRepository _creditRepository;
   late final StreamingLinkRepository _streamingLinkRepository;
   late final AccountOptionsRepository _accountOptionsRepository;
   late final NotificationRepository _notificationRepository;
@@ -113,6 +115,10 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
         );
     _reviewRepository = ReviewRepository(graphqlService: _graphqlService);
     _forumRepository = ForumRepository(
+      graphqlService: _graphqlService,
+      accountOptions: _accountOptionsRepository,
+    );
+    _creditRepository = CreditRepository(
       graphqlService: _graphqlService,
       accountOptions: _accountOptionsRepository,
     );
@@ -218,6 +224,7 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
         Provider<UserRepository>.value(value: _userRepository),
         Provider<ReviewRepository>.value(value: _reviewRepository),
         Provider<ForumRepository>.value(value: _forumRepository),
+        Provider<CreditRepository>.value(value: _creditRepository),
         Provider<StreamingLinkRepository>.value(
           value: _streamingLinkRepository,
         ),

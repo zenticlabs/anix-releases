@@ -1,18 +1,18 @@
 import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
-import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/choice_field.dart';
 import 'package:anix/ui/core/widgets/filter_sheet_scaffold.dart';
 import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/core/widgets/multi_pick_field.dart';
 import 'package:anix/ui/core/widgets/tags_field.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
+import 'package:anix/ui/features/my_list/views/widgets/list_layout_field.dart';
+import 'package:anix/ui/features/my_list/views/widgets/list_sort_fields.dart';
 import 'package:flutter/material.dart';
 
-/// My List's filters as two-column fields: layout and status, format and
-/// genres, then tags (their own sheets: wanted or left out). The sort lives at the
-/// search field's end. Nothing changes until the apply button.
+/// My List's order and filters as two-column fields: the order, layout and
+/// status, format and genres, then tags (their own sheets: wanted or left
+/// out). Nothing changes until the apply button.
 Future<void> showMyListFilterSheet({
   required BuildContext context,
   required MyListViewModel viewModel,
@@ -36,6 +36,8 @@ class _FilterSheet extends StatefulWidget {
 
 class _FilterSheetState extends State<_FilterSheet> {
   late final _vm = widget.viewModel;
+  late var _sort = _vm.sortOption;
+  late var _ascending = _vm.sortAscending;
   late var _viewMode = _vm.viewMode;
   late var _quickFilter = _vm.quickFilter;
   late var _formatFilter = _vm.formatFilter;
@@ -58,7 +60,14 @@ class _FilterSheetState extends State<_FilterSheet> {
     _tags = TagFilter.none;
   });
 
+  /// Through the ViewModel's own steps: another order, then its direction.
+  void _applySort() {
+    if (_sort != _vm.sortOption) _vm.setSortOption(_sort);
+    if (_ascending != _vm.sortAscending) _vm.setSortOption(_sort);
+  }
+
   void _apply() {
+    _applySort();
     _vm
       ..setViewMode(_viewMode)
       ..applyFilters(
@@ -82,15 +91,14 @@ class _FilterSheetState extends State<_FilterSheet> {
       tags: _tags,
     );
     return FilterSheetScaffold(
-      title: l10n.filters,
+      title: l10n.sortAndFilter,
       onClear: _changed ? _clear : null,
       applyLabel: count == 1 ? l10n.showOneTitle : l10n.showTitlesCount(count),
       onApply: _apply,
       children: [
-        LabeledFieldRow(
-          left: _layoutField(context),
-          right: _statusField(context),
-        ),
+        _sortFields(context),
+        const SizedBox(height: 16),
+        LabeledFieldRow(left: _layoutField(), right: _statusField(context)),
         const SizedBox(height: 16),
         LabeledFieldRow(
           left: _vm.availableFormats.isEmpty
@@ -108,23 +116,20 @@ class _FilterSheetState extends State<_FilterSheet> {
     );
   }
 
-  Widget _layoutField(BuildContext context) {
-    final l10n = context.l10n;
-    return ChoiceField<ListViewMode>(
-      label: l10n.viewModeSection,
-      value: _viewMode,
-      leading: Icon(
-        _viewMode == ListViewMode.list ? AppIcons.viewCards : AppIcons.viewGrid,
-        size: 17,
-        color: AppTheme.textSecondary,
-      ),
-      options: [
-        for (final mode in ListViewMode.values)
-          (value: mode, label: mode.label(l10n)),
-      ],
-      onChanged: (mode) => setState(() => _viewMode = mode),
-    );
-  }
+  Widget _sortFields(BuildContext context) => ListSortFields(
+    options: _vm.sortOptions,
+    option: _sort,
+    ascending: _ascending,
+    onChanged: (option, ascending) => setState(() {
+      _sort = option;
+      _ascending = ascending;
+    }),
+  );
+
+  Widget _layoutField() => ListLayoutField(
+    value: _viewMode,
+    onChanged: (mode) => setState(() => _viewMode = mode),
+  );
 
   Widget _statusField(BuildContext context) {
     final l10n = context.l10n;

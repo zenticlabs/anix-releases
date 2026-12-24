@@ -33,6 +33,18 @@ class AppTheme {
   /// Airing: a title releasing, an episode out today.
   static const Color airingGreen = Color(0xFF4ADE80);
 
+  /// The color of a list status (AniList's code) in a chart that compares
+  /// them: soft, and [accent] for the completed.
+  static Color listStatusColor(String status, {required Color accent}) =>
+      switch (status) {
+        'CURRENT' => const Color(0xFF7FB2E5),
+        'REPEATING' => const Color(0xFF7CCFC6),
+        'PLANNING' => const Color(0xFFE0BE7A),
+        'PAUSED' => const Color(0xFFA99BD9),
+        'DROPPED' => const Color(0xFFD98282),
+        _ => accent,
+      };
+
   /// Skeleton placeholders pulse between these two, on the page and on cards.
   static const Color skeletonBase = Color(0x1AFFFFFF);
   static const Color skeletonHighlight = Color(0x2EFFFFFF);

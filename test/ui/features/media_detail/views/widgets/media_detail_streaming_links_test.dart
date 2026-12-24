@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../../../helpers/pump.dart';
 
 void main() {
-  testWidgets('opens a site, hides a long tail and survives large text', (
+  testWidgets('opens a site, on one row that survives large text', (
     tester,
   ) async {
     final opened = <String>[];
@@ -36,15 +36,38 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Where to read'), findsOneWidget);
-    // Two rows of one.
-    expect(find.textContaining('name 3'), findsNothing);
+    expect(
+      tester.getRect(find.textContaining('name 9')).top,
+      tester.getRect(find.textContaining('name 1')).top,
+    );
+    // The same words twice say what sets them apart; a name alone is enough.
+    expect(find.textContaining('about the channel'), findsNothing);
 
+    await tester.ensureVisible(find.textContaining('name 2'));
     await tester.tap(find.textContaining('name 2'));
     expect(opened, ['https://example.com/2']);
+  });
 
-    await tester.ensureVisible(find.text('See all (9)'));
-    await tester.tap(find.text('See all (9)'));
-    await tester.pump();
-    expect(find.textContaining('name 9'), findsOneWidget);
+  testWidgets('tells two channels of one service apart', (tester) async {
+    MediaLink youtube(String channel) => MediaLink(
+      url: 'https://example.com/$channel',
+      site: 'YouTube',
+      note: channel,
+    );
+    await tester.pumpWidget(
+      wrapScrollableCard(
+        MediaDetailStreamingLinks(
+          media: Media(
+            id: 1,
+            type: MediaType.anime,
+            title: const MediaTitle(userPreferred: 'Frieren'),
+            streamingLinks: [youtube('Muse Asia'), youtube('Ani-One')],
+          ),
+          onOpenUrl: (_) {},
+        ),
+      ),
+    );
+    expect(find.textContaining('Muse Asia'), findsOneWidget);
+    expect(find.textContaining('Ani-One'), findsOneWidget);
   });
 }

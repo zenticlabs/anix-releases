@@ -12,9 +12,9 @@ class BlurredCover extends StatelessWidget {
   final double opacity;
 
   /// Width the picture is decoded and blurred at; the result is upscaled.
-  static const int _bakeWidth = 96;
+  static const int bakeWidth = 96;
 
-  /// Blur radius in [_bakeWidth]-sized pixels (about 26 logical px on screen).
+  /// Blur radius in [bakeWidth]-sized pixels (about 26 logical px on screen).
   static const double _bakeSigma = 6;
 
   Future<ui.Image> _blur(ui.Image source) => BakedImage.draw(
@@ -36,7 +36,7 @@ class BlurredCover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => BakedImage(
     url: imageUrl,
-    decodeWidth: _bakeWidth,
+    decodeWidth: bakeWidth,
     bake: _blur,
     fadeIn: const Duration(milliseconds: 400),
   );

@@ -84,7 +84,7 @@ void main() {
       expect(find.text('My List'), findsOneWidget);
       expect(find.text('Search anime...'), findsOneWidget);
       expect(find.byType(MediaTypeSelector), findsOneWidget);
-      expect(find.byTooltip('Filters'), findsOneWidget);
+      expect(find.byTooltip('Sort and filter'), findsOneWidget);
       // Old 3rd-row sort dropdown and text labels in compact selector should be gone.
       expect(find.text('Automatic'), findsNothing);
       expect(find.text('Anime'), findsNothing);

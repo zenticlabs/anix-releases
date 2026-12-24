@@ -1,11 +1,9 @@
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
-import 'package:anix/ui/core/widgets/app_score_badge.dart';
-import 'package:anix/ui/core/widgets/media_cover.dart';
-import 'package:anix/ui/features/media_detail/views/widgets/media_detail_side_row.dart';
+import 'package:anix/ui/features/media_detail/views/media_detail_widgets.dart';
+import 'package:anix/ui/features/media_detail/views/widgets/following_entry_card.dart';
+import 'package:anix/ui/features/media_detail/views/widgets/media_detail_section_header.dart';
 import 'package:flutter/material.dart';
 
 /// How the people the viewer follows have this title on their lists.
@@ -23,89 +21,34 @@ class MediaDetailFollowingSection extends StatelessWidget {
   final Color accent;
   final ValueChanged<String> onOpenUser;
 
+  static const _inset = EdgeInsets.symmetric(horizontal: mediaDetailInset);
+
   @override
-  Widget build(BuildContext context) {
-    return MediaDetailSideRow(
-      title: context.l10n.detailFollowingTitle,
-      topGap: 12,
-      height: 74,
-      spacing: 10,
-      itemCount: entries.length,
-      itemBuilder: (context, index) {
-        final f = entries[index];
-        return InkWell(
-          onTap: () => onOpenUser(f.user.name),
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            width: 220,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: DynamicColorUtils.tintedSurface(accent),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: accent.withValues(alpha: 0.28)),
-            ),
-            child: Row(
-              children: [
-                ClipOval(
-                  child: MediaCover(
-                    imageUrl: f.user.avatarUrl,
-                    width: 38,
-                    height: 38,
-                    borderRadius: 19,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              f.user.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppTheme.textPrimary,
-                              ),
-                            ),
-                          ),
-                          if (f.score > 0) ...[
-                            const SizedBox(width: 6),
-                            AppScoreBadge(
-                              score100: AppScoreBadge.inferScore100(f.score),
-                              displayText: f.score % 1 == 0
-                                  ? f.score.toInt().toString()
-                                  : f.score.toStringAsFixed(1),
-                              contextType: AppScoreContext.table,
-                              fontSize: 10.5,
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${f.status.labelFor(context.l10n, media.type)} • ${f.progress} ${media.unitLabel(context.l10n)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: AppTheme.textSecondary,
-                          fontFeatures: AppTheme.tabularFigures,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: _inset,
+        child: MediaDetailSectionHeader(
+          title: context.l10n.detailFollowingTitle,
+        ),
+      ),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: _inset,
+        child: Row(
+          spacing: 8,
+          children: [
+            for (final entry in entries)
+              FollowingEntryCard(
+                entry: entry,
+                media: media,
+                accent: accent,
+                onTap: () => onOpenUser(entry.user.name),
+              ),
+          ],
+        ),
+      ),
+    ],
+  );
 }

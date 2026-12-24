@@ -127,6 +127,13 @@ mixin ListFiltering on ChangeNotifier {
       _excludedGenres.isNotEmpty ||
       _tagFilter.isActive;
 
+  int get activeFilterCount =>
+      (_quickFilter == ListQuickFilter.all ? 0 : 1) +
+      (_formatFilter == null ? 0 : 1) +
+      _genreFilters.length +
+      _excludedGenres.length +
+      _tagFilter.count;
+
   List<String> get availableFormats =>
       _availableFormats ??= MediaListQuery.availableFormats(allEntries);
 

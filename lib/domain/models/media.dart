@@ -1,9 +1,12 @@
+import 'package:anix/domain/models/fuzzy_date.dart';
+import 'package:anix/domain/models/media_credits.dart';
 import 'package:anix/domain/models/media_link.dart';
 import 'package:anix/domain/models/media_review.dart';
 import 'package:anix/domain/models/media_standing.dart';
 import 'package:anix/domain/utils/anilist_text_cleaner.dart';
 import 'package:anix/domain/utils/json_reading.dart';
-import 'package:anix/domain/utils/person_name.dart';
+
+export 'package:anix/domain/models/media_credits.dart';
 
 /// Media type in AniList (`ANIME` or `MANGA`).
 enum MediaType {
@@ -134,60 +137,6 @@ class MediaTrailer {
   }
 }
 
-class MediaCharacter {
-  const MediaCharacter({
-    required this.id,
-    required this.name,
-    required this.role,
-    this.imageUrl,
-    this.voiceActorName,
-  });
-
-  final int id;
-  final String name;
-  final String role;
-  final String? imageUrl;
-  final String? voiceActorName;
-
-  factory MediaCharacter.fromEdgeJson(Map<String, dynamic> edge) {
-    final node = edge.object('node');
-    final voiceActor = edge.objects('voiceActors').firstOrNull;
-    return MediaCharacter(
-      id: node.integer('id'),
-      name: preferredName(node['name']),
-      role: edge.text('role', 'SUPPORTING'),
-      imageUrl: node.pictureUrl('image'),
-      voiceActorName: voiceActor == null
-          ? null
-          : preferredName(voiceActor['name']),
-    );
-  }
-}
-
-class MediaStaffMember {
-  const MediaStaffMember({
-    required this.id,
-    required this.name,
-    required this.role,
-    this.imageUrl,
-  });
-
-  final int id;
-  final String name;
-  final String role;
-  final String? imageUrl;
-
-  factory MediaStaffMember.fromEdgeJson(Map<String, dynamic> edge) {
-    final node = edge.object('node');
-    return MediaStaffMember(
-      id: node.integer('id'),
-      name: preferredName(node['name']),
-      role: edge.text('role'),
-      imageUrl: node.pictureUrl('image'),
-    );
-  }
-}
-
 class MediaRelation {
   const MediaRelation({required this.relationType, required this.media});
 
@@ -259,6 +208,7 @@ class Media {
     this.startYear,
     this.startMonth,
     this.startDay,
+    this.endDate = FuzzyDate.empty,
     this.averageScore,
     this.genres = const [],
     this.isAdult = false,
@@ -270,7 +220,9 @@ class Media {
     this.studios = const [],
     this.trailer,
     this.characters = const [],
+    this.hasMoreCharacters = false,
     this.staff = const [],
+    this.hasMoreStaff = false,
     this.relations = const [],
     this.recommendations = const [],
     this.reviews = const [],
@@ -300,6 +252,9 @@ class Media {
   /// Month and day of the start date, when AniList knows them.
   final int? startMonth;
   final int? startDay;
+
+  /// When it ended; only the details have it.
+  final FuzzyDate endDate;
   final int? averageScore;
   final List<String> genres;
 
@@ -310,10 +265,14 @@ class Media {
   final String? coverColorHex;
   final String? bannerImage;
   final AiringEpisode? nextAiringEpisode;
-  final List<String> studios;
+
+  /// Who made an anime; only the details have them.
+  final List<MediaStudio> studios;
   final MediaTrailer? trailer;
   final List<MediaCharacter> characters;
+  final bool hasMoreCharacters;
   final List<MediaStaffMember> staff;
+  final bool hasMoreStaff;
   final List<MediaRelation> relations;
   final List<Media> recommendations;
 
@@ -379,6 +338,7 @@ class Media {
       startYear: startDate.integerOrNull('year'),
       startMonth: startDate.integerOrNull('month'),
       startDay: startDate.integerOrNull('day'),
+      endDate: FuzzyDate.fromJson(json['endDate']),
       averageScore: json.integerOrNull('averageScore'),
       genres: json.texts('genres'),
       isAdult: json.flag('isAdult'),
@@ -389,10 +349,7 @@ class Media {
       nextAiringEpisode: nextEpisode == null
           ? null
           : AiringEpisode.fromJson(nextEpisode),
-      studios: [
-        for (final studio in json.object('studios').objects('nodes'))
-          ?studio.textOrNull('name'),
-      ],
+      studios: MediaStudio.listFromJson(json.object('studios')),
       trailer: trailer.text('id').isEmpty
           ? null
           : MediaTrailer.fromJson(trailer),
@@ -401,11 +358,16 @@ class Media {
           .objects('edges')
           .map(MediaCharacter.fromEdgeJson)
           .toList(),
+      hasMoreCharacters: json
+          .object('characters')
+          .object('pageInfo')
+          .flag('hasNextPage'),
       staff: json
           .object('staff')
           .objects('edges')
           .map(MediaStaffMember.fromEdgeJson)
           .toList(),
+      hasMoreStaff: json.object('staff').object('pageInfo').flag('hasNextPage'),
       relations: json
           .object('relations')
           .objects('edges')

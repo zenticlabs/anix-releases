@@ -1,16 +1,14 @@
 import 'package:anix/domain/models/duo_comparison.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
+import 'package:anix/ui/core/search/search_row.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
-import 'package:anix/ui/core/widgets/menu_option_pill.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/core/widgets/underline_tabs.dart';
 import 'package:anix/ui/features/duo/view_models/duo_view_model.dart';
 import 'package:anix/ui/features/duo/views/widgets/duo_exclusive_row.dart';
 import 'package:anix/ui/features/duo/views/widgets/duo_list_shared.dart';
-import 'package:anix/ui/features/duo/views/widgets/duo_search_controls_row.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:flutter/material.dart';
 
@@ -44,7 +42,6 @@ class DuoExclusiveSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = viewModel;
     final comp = comparison;
-    final scheme = Theme.of(context).colorScheme;
     final items = vm.filteredExclusive;
     final ownerScoreFormat = comp.friend.scoreFormat;
 
@@ -70,14 +67,14 @@ class DuoExclusiveSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DuoSearchControlsRow(
+                SearchRow(
                   controller: searchController,
                   hintText: context.l10n.duoSearchExclusiveHint(
                     comp.friend.name,
                   ),
-                  onQueryChanged: vm.setExclusiveQuery,
-                  hasActiveFilters: vm.exclusiveAttributes.isActive,
-                  onTapFilter: () => showDuoAttributeFilterSheet(
+                  onChanged: vm.setExclusiveQuery,
+                  filterCount: vm.exclusiveAttributes.count,
+                  onFilters: () => showDuoAttributeFilterSheet(
                     context,
                     title: context.l10n.duoFilterExclusive,
                     mediaType: vm.selectedType,
@@ -86,6 +83,22 @@ class DuoExclusiveSection extends StatelessWidget {
                     loadTagCounts: vm.loadExclusiveTagCounts,
                     initial: vm.exclusiveAttributes,
                     onApply: vm.setExclusiveAttributes,
+                    sort: (
+                      labels: [
+                        for (final sort in DuoExclusiveSort.values)
+                          sort.label(context.l10n),
+                      ],
+                      selected: vm.exclusiveSort.index,
+                      ascending: vm.exclusiveSortAscending,
+                    ),
+                    onApplySort: (selected, ascending) {
+                      final sort = DuoExclusiveSort.values[selected];
+                      if (sort != vm.exclusiveSort) vm.setExclusiveSort(sort);
+                      // The same order again flips it.
+                      if (ascending != vm.exclusiveSortAscending) {
+                        vm.setExclusiveSort(sort);
+                      }
+                    },
                   ),
                 ),
                 if (vm.exclusiveAttributes.isActive) ...[
@@ -125,8 +138,6 @@ class DuoExclusiveSection extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    _buildExclusiveSortButton(context, vm, scheme),
                   ],
                 ),
               ],
@@ -162,53 +173,5 @@ class DuoExclusiveSection extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  Widget _buildExclusiveSortButton(
-    BuildContext context,
-    DuoViewModel vm,
-    ColorScheme scheme,
-  ) {
-    return PopupMenuButton<DuoExclusiveSort>(
-      onSelected: vm.setExclusiveSort,
-      tooltip: context.l10n.sort,
-      itemBuilder: (_) => [
-        for (final opt in DuoExclusiveSort.values)
-          PopupMenuItem(
-            value: opt,
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: MenuOptionPill(
-              icon: _exclusiveSortIcon(opt),
-              label: opt.label(context.l10n),
-              selected: vm.exclusiveSort == opt,
-              accent: scheme.primary,
-              trailingIcon: vm.exclusiveSort == opt
-                  ? (vm.exclusiveSortAscending
-                        ? AppIcons.arrowUp
-                        : AppIcons.arrowDown)
-                  : null,
-            ),
-          ),
-      ],
-      child: DuoSortTriggerPill(
-        label: vm.exclusiveSort.label(context.l10n),
-        ascending: vm.exclusiveSortAscending,
-        accent: scheme.primary,
-      ),
-    );
-  }
-
-  IconData _exclusiveSortIcon(DuoExclusiveSort opt) {
-    switch (opt) {
-      case DuoExclusiveSort.score:
-        return AppIcons.star;
-      case DuoExclusiveSort.communityScore:
-        return AppIcons.public;
-      case DuoExclusiveSort.updated:
-        return AppIcons.update;
-      case DuoExclusiveSort.title:
-        return AppIcons.sortAlpha;
-    }
   }
 }

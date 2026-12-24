@@ -3,8 +3,11 @@ import 'package:flutter/widgets.dart';
 /// Durations of the app's tab changes, so they feel like one gesture. Each
 /// is zero when the system asks for reduced motion.
 abstract final class AppMotion {
-  /// Content fading in under a filter or section tab.
-  static const Duration content = Duration(milliseconds: 110);
+  /// One section of a page dissolving into another.
+  static const Duration section = Duration(milliseconds: 180);
+
+  /// The picture on top turning into another.
+  static const Duration picture = Duration(milliseconds: 320);
 
   /// A main tab blending into another: barely slower than a cut.
   static const Duration tab = Duration(milliseconds: 100);

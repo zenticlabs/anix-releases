@@ -1,4 +1,5 @@
 import 'package:anix/core/theme/app_accent_preset.dart';
+import 'package:anix/data/repositories/credit_repository.dart';
 import 'package:anix/data/repositories/mal_import_repository.dart';
 import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/data/repositories/review_repository.dart';
@@ -94,6 +95,7 @@ Widget withProviders({
   MediaRepository? mediaRepository,
   UserRepository? userRepository,
   ReviewRepository? reviewRepository,
+  CreditRepository? creditRepository,
   MalImportRepository? malImportRepository,
   MyListViewModel? myListViewModel,
   ProfileViewModel? profileViewModel,
@@ -111,6 +113,8 @@ Widget withProviders({
         Provider<UserRepository>.value(value: userRepository),
       if (reviewRepository != null)
         Provider<ReviewRepository>.value(value: reviewRepository),
+      if (creditRepository != null)
+        Provider<CreditRepository>.value(value: creditRepository),
       if (malImportRepository != null)
         Provider<MalImportRepository>.value(value: malImportRepository),
       if (myListViewModel != null)

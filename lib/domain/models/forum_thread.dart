@@ -76,6 +76,20 @@ class ForumThread {
   String get address => 'https://anilist.co/forum/thread/$id';
   String commentAddress(int commentId) => '$address/comment/$commentId';
 
+  static final RegExp _partInTitle = RegExp(
+    r'\b(?:episodes?|chapters?)\s+(\d+)(?:\s*[-–]\s*(\d+))?\s+discussion',
+    caseSensitive: false,
+  );
+
+  /// The episodes or chapters it is about, when it is one of the
+  /// discussions AniList opens for each ("… - Episode 10 Discussion").
+  ({int from, int? to})? get part {
+    final match = _partInTitle.firstMatch(title);
+    final from = int.tryParse(match?[1] ?? '');
+    if (from == null) return null;
+    return (from: from, to: int.tryParse(match?[2] ?? ''));
+  }
+
   /// Null for what can't be shown, or was started by someone the viewer
   /// blocked.
   static ForumThread? tryParse(Map<String, dynamic> json) {

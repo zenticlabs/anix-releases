@@ -1,16 +1,14 @@
 import 'package:anix/domain/models/duo_comparison.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
+import 'package:anix/ui/core/search/search_row.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
-import 'package:anix/ui/core/widgets/menu_option_pill.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/core/widgets/underline_tabs.dart';
 import 'package:anix/ui/features/duo/view_models/duo_view_model.dart';
 import 'package:anix/ui/features/duo/views/widgets/duo_list_shared.dart';
-import 'package:anix/ui/features/duo/views/widgets/duo_search_controls_row.dart';
 import 'package:anix/ui/features/duo/views/widgets/duo_shared_list_card.dart';
 import 'package:flutter/material.dart';
 
@@ -62,12 +60,12 @@ class DuoSharedSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                DuoSearchControlsRow(
+                SearchRow(
                   controller: searchController,
                   hintText: context.l10n.duoSearchSharedHint,
-                  onQueryChanged: vm.setSharedQuery,
-                  hasActiveFilters: vm.sharedAttributes.isActive,
-                  onTapFilter: () => showDuoAttributeFilterSheet(
+                  onChanged: vm.setSharedQuery,
+                  filterCount: vm.sharedAttributes.count,
+                  onFilters: () => showDuoAttributeFilterSheet(
                     context,
                     title: context.l10n.duoFilterShared,
                     mediaType: vm.selectedType,
@@ -76,6 +74,22 @@ class DuoSharedSection extends StatelessWidget {
                     loadTagCounts: vm.loadSharedTagCounts,
                     initial: vm.sharedAttributes,
                     onApply: vm.setSharedAttributes,
+                    sort: (
+                      labels: [
+                        for (final sort in DuoSharedSort.values)
+                          sort.label(context.l10n),
+                      ],
+                      selected: vm.sharedSort.index,
+                      ascending: vm.sharedSortAscending,
+                    ),
+                    onApplySort: (selected, ascending) {
+                      final sort = DuoSharedSort.values[selected];
+                      if (sort != vm.sharedSort) vm.setSharedSort(sort);
+                      // The same order again flips it.
+                      if (ascending != vm.sharedSortAscending) {
+                        vm.setSharedSort(sort);
+                      }
+                    },
                   ),
                 ),
                 if (vm.sharedAttributes.isActive) ...[
@@ -111,8 +125,6 @@ class DuoSharedSection extends StatelessWidget {
                         fontFeatures: AppTheme.tabularFigures,
                       ),
                     ),
-                    const Spacer(),
-                    _buildSharedSortButton(context, vm, scheme),
                   ],
                 ),
                 ...[
@@ -164,56 +176,6 @@ class DuoSharedSection extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  Widget _buildSharedSortButton(
-    BuildContext context,
-    DuoViewModel vm,
-    ColorScheme scheme,
-  ) {
-    return PopupMenuButton<DuoSharedSort>(
-      onSelected: vm.setSharedSort,
-      tooltip: context.l10n.sort,
-      itemBuilder: (_) => [
-        for (final opt in DuoSharedSort.values)
-          PopupMenuItem(
-            value: opt,
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-            child: MenuOptionPill(
-              icon: _sharedSortIcon(opt),
-              label: opt.label(context.l10n),
-              selected: vm.sharedSort == opt,
-              accent: scheme.primary,
-              trailingIcon: vm.sharedSort == opt
-                  ? (vm.sharedSortAscending
-                        ? AppIcons.arrowUp
-                        : AppIcons.arrowDown)
-                  : null,
-            ),
-          ),
-      ],
-      child: DuoSortTriggerPill(
-        label: vm.sharedSort.label(context.l10n),
-        ascending: vm.sharedSortAscending,
-        accent: scheme.primary,
-      ),
-    );
-  }
-
-  IconData _sharedSortIcon(DuoSharedSort opt) {
-    switch (opt) {
-      case DuoSharedSort.agreement:
-        return AppIcons.heart;
-      case DuoSharedSort.disagreement:
-        return AppIcons.compare;
-      case DuoSharedSort.myScore:
-        return AppIcons.personFilled;
-      case DuoSharedSort.friendScore:
-        return AppIcons.people;
-      case DuoSharedSort.title:
-        return AppIcons.sortAlpha;
-    }
   }
 }
 

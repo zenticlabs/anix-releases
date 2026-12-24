@@ -1,4 +1,5 @@
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/search/search_pill.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
@@ -74,29 +75,13 @@ class _UserSearchSheetState extends State<UserSearchSheet> {
               ),
             ),
             const SizedBox(height: 12),
-            TextField(
+            SearchPill(
+              onSheet: true,
               controller: _controller,
               autofocus: true,
-              textInputAction: TextInputAction.search,
+              hintText: context.l10n.searchUsersHint,
               onChanged: _vm.onQueryChanged,
               onSubmitted: _openExact,
-              decoration: InputDecoration(
-                hintText: context.l10n.searchUsersHint,
-                prefixIcon: const Icon(AppIcons.search),
-                suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                  valueListenable: _controller,
-                  builder: (context, value, _) {
-                    if (value.text.isEmpty) return const SizedBox.shrink();
-                    return IconButton(
-                      onPressed: () {
-                        _controller.clear();
-                        _vm.onQueryChanged('');
-                      },
-                      icon: const Icon(AppIcons.close, size: 18),
-                    );
-                  },
-                ),
-              ),
             ),
             const SizedBox(height: 12),
             if (_vm.isLoading)

@@ -2,7 +2,7 @@ import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/tabs/face_fan.dart';
 import 'package:anix/ui/core/tabs/tab_hero.dart';
 import 'package:anix/ui/core/tabs/tab_page.dart';
-import 'package:anix/ui/core/tabs/tab_picture.dart';
+import 'package:anix/ui/core/tabs/tab_picture_switch.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
@@ -47,16 +47,15 @@ class FeedPage extends StatelessWidget {
     final hasFriends = friends.isNotEmpty;
     final faces = vm.recentPosters.isEmpty ? friends : vm.recentPosters;
     final openTop = hasFriends ? onOpenFriends : onFindPeople;
-    final picture = vm.pictureTitle;
     return TabPage(
       actions: actions,
       controller: controller,
+      // Also from the wait to what it brings.
+      section: (vm.audience, vm.activities.isEmpty),
       overlay: selectionBar,
       onRefresh: () => vm.loadFeed(force: true),
       hero: TabHero(
-        picture: picture == null
-            ? null
-            : TabPicture(media: picture, sharpCover: true),
+        picture: TabPictureSwitch(media: vm.pictureTitle, sharpCover: true),
         leading: Semantics(
           button: true,
           label: l10n.friendsYours,

@@ -23,8 +23,10 @@ import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/onboarding_view_model.dart';
 import 'package:anix/ui/features/auth/views/onboarding_view.dart';
 import 'package:anix/ui/features/discover/view_models/discover_browse_view_model.dart';
+import 'package:anix/ui/features/discover/view_models/studio_titles_view_model.dart';
 import 'package:anix/ui/features/discover/views/airing_calendar_view.dart';
 import 'package:anix/ui/features/discover/views/discover_browse_view.dart';
+import 'package:anix/ui/features/discover/views/studio_titles_view.dart';
 import 'package:anix/ui/features/duo/view_models/duo_card_view_model.dart';
 import 'package:anix/ui/features/duo/view_models/duo_view_model.dart';
 import 'package:anix/ui/features/duo/views/duo_card_sheet.dart';
@@ -42,8 +44,12 @@ import 'package:anix/ui/features/forum/views/forum_thread_view.dart';
 import 'package:anix/ui/features/forum/views/forum_threads_view.dart';
 import 'package:anix/ui/features/legal/views/legal_view.dart';
 import 'package:anix/ui/features/legal/views/posting_terms_sheet.dart';
+import 'package:anix/ui/features/media_detail/view_models/media_characters_view_model.dart';
 import 'package:anix/ui/features/media_detail/view_models/media_detail_view_model.dart';
+import 'package:anix/ui/features/media_detail/view_models/media_staff_view_model.dart';
+import 'package:anix/ui/features/media_detail/views/media_characters_view.dart';
 import 'package:anix/ui/features/media_detail/views/media_detail_view.dart';
+import 'package:anix/ui/features/media_detail/views/media_staff_view.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
 import 'package:anix/ui/features/my_list/views/edit_entry_sheet.dart';
@@ -121,6 +127,46 @@ abstract final class AppRoutes {
       ),
     );
   }
+
+  /// Every character of [media]; [voiceLanguage] is the one its page shows.
+  static Future<void> mediaCharacters(
+    BuildContext context,
+    Media media, {
+    String? voiceLanguage,
+  }) => _pushWithViewModel(
+    context,
+    create: (context) => MediaCharactersViewModel(
+      repository: context.read(),
+      mediaId: media.id,
+      voiceLanguage: voiceLanguage,
+    )..load(),
+    builder: (context, viewModel) =>
+        MediaCharactersView(viewModel: viewModel, mediaId: media.id),
+  );
+
+  /// Everyone who made [media].
+  static Future<void> mediaStaff(BuildContext context, Media media) =>
+      _pushWithViewModel(
+        context,
+        create: (context) =>
+            MediaStaffViewModel(repository: context.read(), mediaId: media.id)
+              ..load(),
+        builder: (context, viewModel) =>
+            MediaStaffView(viewModel: viewModel, mediaId: media.id),
+      );
+
+  /// What a studio or producer worked on.
+  static Future<void> studio(BuildContext context, MediaStudio studio) =>
+      _pushWithViewModel(
+        context,
+        create: (context) =>
+            StudioTitlesViewModel(repository: context.read(), studio: studio)
+              ..load(),
+        builder: (context, viewModel) => StudioTitlesView(
+          viewModel: viewModel,
+          myListViewModel: context.read(),
+        ),
+      );
 
   /// Every discussion of [media] on AniList's forum.
   static Future<void> forumThreads(BuildContext context, Media media) =>

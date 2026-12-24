@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
@@ -106,6 +107,11 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
     }
     return !_sameFilters(shown, initialFilter);
   }
+
+  /// How many filters the user added to the row's own.
+  int get changedFilterCount => hasChangedFilters
+      ? max(1, _filter.pickCount - initialFilter.pickCount)
+      : 0;
 
   List<Media> _items;
   List<Media> get items => _items;

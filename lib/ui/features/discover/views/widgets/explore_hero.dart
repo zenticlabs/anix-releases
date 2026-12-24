@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:anix/domain/models/media.dart';
+import 'package:anix/ui/core/tabs/picture_blend.dart';
 import 'package:anix/ui/core/tabs/tab_hero.dart';
 import 'package:anix/ui/core/tabs/tab_picture.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
@@ -16,6 +17,7 @@ import 'package:flutter/material.dart';
 class ExploreHero extends StatefulWidget {
   const ExploreHero({
     super.key,
+    this.group,
     required this.title,
     required this.items,
     required this.onTapMedia,
@@ -27,6 +29,8 @@ class ExploreHero extends StatefulWidget {
   /// How long each title stays before the next comes by itself.
   static const Duration autoAdvance = Duration(seconds: 6);
 
+  /// Which list [items] are from; another one starts at its first title.
+  final Object? group;
   final String title;
   final List<Media> items;
   final ValueChanged<Media> onTapMedia;
@@ -75,6 +79,11 @@ class _ExploreHeroState extends State<ExploreHero>
   @override
   void didUpdateWidget(ExploreHero oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.group != widget.group) {
+      _index = _previous = 0;
+      _blend.value = 1;
+      _restartTimer();
+    }
     if (_index >= _count) _index = 0;
     if (_previous >= _count) _previous = _index;
   }
@@ -180,10 +189,19 @@ class _ExploreHeroState extends State<ExploreHero>
         onHorizontalDragEnd: _endDrag,
         onHorizontalDragCancel: _restartTimer,
         child: TabHero(
-          picture: _pictures(),
-          leading: _CoverPile(items: widget.items, front: _index),
+          picture: PictureBlend(
+            id: widget.group,
+            image: TabPicture.imageOf(media),
+            child: _pictures(),
+          ),
+          leading: _CoverPile(
+            key: ValueKey(widget.group),
+            items: widget.items,
+            front: _index,
+          ),
           title: widget.title,
           line: AnimatedSwitcher(
+            key: ValueKey(widget.group),
             duration: _isStill
                 ? Duration.zero
                 : const Duration(milliseconds: 360),
@@ -218,7 +236,7 @@ class _ExploreHeroState extends State<ExploreHero>
 /// The covers of [items] from [front] on, three at a time: the one in front
 /// leaves to the left and the others move up.
 class _CoverPile extends StatelessWidget {
-  const _CoverPile({required this.items, required this.front});
+  const _CoverPile({super.key, required this.items, required this.front});
 
   final List<Media> items;
   final int front;

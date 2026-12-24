@@ -1,19 +1,21 @@
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/widgets/choice_field.dart';
 import 'package:anix/ui/core/widgets/filter_sheet_scaffold.dart';
 import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/core/widgets/multi_pick_field.dart';
 import 'package:anix/ui/core/widgets/tags_field.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
+import 'package:anix/ui/features/my_list/views/widgets/list_layout_field.dart';
+import 'package:anix/ui/features/my_list/views/widgets/list_sort_fields.dart';
 import 'package:flutter/material.dart';
 
 /// Filter and sort sheet shared by My List and other users' lists.
 Future<void> showMediaListFilterSheet({
   required BuildContext context,
   required MediaType mediaType,
+  required ListViewMode initialViewMode,
   required ListQuickFilter initialQuickFilter,
   required String? initialFormatFilter,
   required Set<String> initialGenreFilters,
@@ -40,6 +42,7 @@ Future<void> showMediaListFilterSheet({
     required Set<String> genreFilters,
     required Set<String> excludedGenres,
     required TagFilter tags,
+    required ListViewMode viewMode,
     required ListSortOption sortOption,
     required bool sortAscending,
   })
@@ -51,6 +54,7 @@ Future<void> showMediaListFilterSheet({
     useSafeArea: true,
     builder: (_) => _ListFilterSheet(
       mediaType: mediaType,
+      initialViewMode: initialViewMode,
       initialQuickFilter: initialQuickFilter,
       initialFormatFilter: initialFormatFilter,
       initialGenreFilters: initialGenreFilters,
@@ -72,6 +76,7 @@ Future<void> showMediaListFilterSheet({
 class _ListFilterSheet extends StatefulWidget {
   const _ListFilterSheet({
     required this.mediaType,
+    required this.initialViewMode,
     required this.initialQuickFilter,
     required this.initialFormatFilter,
     required this.initialGenreFilters,
@@ -89,6 +94,7 @@ class _ListFilterSheet extends StatefulWidget {
   });
 
   final MediaType mediaType;
+  final ListViewMode initialViewMode;
   final ListQuickFilter initialQuickFilter;
   final String? initialFormatFilter;
   final Set<String> initialGenreFilters;
@@ -115,6 +121,7 @@ class _ListFilterSheet extends StatefulWidget {
     required Set<String> genreFilters,
     required Set<String> excludedGenres,
     required TagFilter tags,
+    required ListViewMode viewMode,
     required ListSortOption sortOption,
     required bool sortAscending,
   })
@@ -125,6 +132,7 @@ class _ListFilterSheet extends StatefulWidget {
 }
 
 class _ListFilterSheetState extends State<_ListFilterSheet> {
+  late var _viewMode = widget.initialViewMode;
   late ListQuickFilter _quickFilter;
   late String? _formatFilter;
   late Set<String> _genreFilters;
@@ -164,6 +172,7 @@ class _ListFilterSheetState extends State<_ListFilterSheet> {
       genreFilters: _genreFilters,
       excludedGenres: _excludedGenres,
       tags: _tags,
+      viewMode: _viewMode,
       sortOption: _sortOption,
       sortAscending: _sortAscending,
     );
@@ -202,46 +211,27 @@ class _ListFilterSheetState extends State<_ListFilterSheet> {
     ];
 
     return FilterSheetScaffold(
-      title: l10n.filters,
+      title: l10n.sortAndFilter,
       onClear: hasAnyDraft ? _clear : null,
       applyLabel: previewCount == 1
           ? l10n.showOneTitle
           : l10n.showTitlesCount(previewCount),
       onApply: _apply,
       children: [
-        LabeledFieldRow(
-          left: ChoiceField<ListSortOption>(
-            label: l10n.sortBy,
-            value: _sortOption,
-            options: [
-              for (final opt in ListSorts.forOthers)
-                (
-                  value: opt,
-                  label: opt == ListSortOption.score
-                      ? widget.scoreSortLabel
-                      : opt.label(l10n),
-                ),
-            ],
-            onChanged: (opt) => setState(() {
-              if (opt == _sortOption) return;
-              _sortOption = opt;
-              _sortAscending = ListSorts.startsAscending(opt);
-            }),
-          ),
-          right: ChoiceField<bool>(
-            label: l10n.sortOrder,
-            value: _sortAscending,
-            leading: Icon(
-              _sortAscending ? AppIcons.arrowUp : AppIcons.arrowDown,
-              size: 17,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-            options: [
-              (value: false, label: l10n.descending),
-              (value: true, label: l10n.ascending),
-            ],
-            onChanged: (asc) => setState(() => _sortAscending = asc),
-          ),
+        ListSortFields(
+          options: ListSorts.forOthers,
+          option: _sortOption,
+          ascending: _sortAscending,
+          scoreLabel: widget.scoreSortLabel,
+          onChanged: (option, ascending) => setState(() {
+            _sortOption = option;
+            _sortAscending = ascending;
+          }),
+        ),
+        const SizedBox(height: 16),
+        ListLayoutField(
+          value: _viewMode,
+          onChanged: (mode) => setState(() => _viewMode = mode),
         ),
         const SizedBox(height: 16),
         LabeledFieldRow(

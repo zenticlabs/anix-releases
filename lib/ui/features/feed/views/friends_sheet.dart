@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/search/search_pill.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
@@ -124,26 +125,11 @@ class _FriendsSheetState extends State<FriendsSheet> {
                 const SheetDragHandle(),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                  child: TextField(
+                  child: SearchPill(
+                    onSheet: true,
                     controller: _controller,
-                    textInputAction: TextInputAction.search,
+                    hintText: l10n.friendsSearchHint,
                     onChanged: (raw) => setState(() => _vm.onQueryChanged(raw)),
-                    decoration: InputDecoration(
-                      hintText: l10n.friendsSearchHint,
-                      prefixIcon: const Icon(AppIcons.search, size: 20),
-                      suffixIcon: _controller.text.isEmpty
-                          ? null
-                          : IconButton(
-                              tooltip: MaterialLocalizations.of(
-                                context,
-                              ).deleteButtonTooltip,
-                              icon: const Icon(AppIcons.close, size: 18),
-                              onPressed: () {
-                                _controller.clear();
-                                setState(() => _vm.onQueryChanged(''));
-                              },
-                            ),
-                    ),
                   ),
                 ),
                 if (_isPicking)

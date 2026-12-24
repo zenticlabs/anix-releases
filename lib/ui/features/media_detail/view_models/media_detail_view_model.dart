@@ -126,14 +126,64 @@ class MediaDetailViewModel extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  /// How many discussions the Community tab shows.
-  static const int _threadsShown = 3;
+  /// The languages the characters are voiced in; none for a manga.
+  List<String> get voiceLanguages =>
+      MediaCharacter.voiceLanguages(_media.characters);
+
+  /// The language of the voices shown: Japanese when there is one.
+  String? get voiceLanguage {
+    final languages = voiceLanguages;
+    return languages.contains(MediaVoice.japanese)
+        ? MediaVoice.japanese
+        : languages.firstOrNull;
+  }
+
+  /// As many discussions as AniList gives at once, to find those of the
+  /// episodes among them.
+  static const int _threadsAsked = 50;
+
+  /// How many of the others the Social tab shows, and from how many
+  /// episodes on they go in a row of their own.
+  static const int _otherThreadsShown = 3;
+  static const int _episodesFrom = 3;
 
   List<ForumThread> _threads = const [];
-  List<ForumThread> get threads => _threads;
+
+  /// The discussions of each episode or chapter, in order (while it airs the
+  /// newest first); none when they are few.
+  List<ForumThread> get episodeThreads {
+    final byPart = <int, ForumThread>{};
+    for (final thread in _threads) {
+      if (thread.part case final part?) {
+        final other = byPart[part.from];
+        if (other == null || other.replyCount < thread.replyCount) {
+          byPart[part.from] = thread;
+        }
+      }
+    }
+    if (byPart.length < _episodesFrom) return const [];
+    final parts = byPart.keys.toList()..sort();
+    return [
+      for (final part in _media.isReleasing ? parts.reversed : parts)
+        byPart[part]!,
+    ];
+  }
+
+  /// The other discussions with the newest comments.
+  List<ForumThread> get otherThreads {
+    final apart = {for (final thread in episodeThreads) thread.id};
+    return [
+      for (final thread in _threads)
+        if (!apart.contains(thread.id)) thread,
+    ].take(_otherThreadsShown).toList();
+  }
 
   bool _hasMoreThreads = false;
-  bool get hasMoreThreads => _hasMoreThreads;
+
+  /// Whether there are discussions that aren't shown.
+  bool get hasMoreThreads =>
+      _hasMoreThreads ||
+      episodeThreads.length + otherThreads.length < _threads.length;
 
   bool _isLoadingThreads = false;
   bool get isLoadingThreads => _isLoadingThreads;
@@ -143,9 +193,9 @@ class MediaDetailViewModel extends ChangeNotifier with SafeChangeNotifier {
 
   bool _askedForThreads = false;
 
-  /// Loads the discussions the first time the Community tab opens, so a
+  /// Loads the discussions the first time the Social tab opens, so a
   /// title's page asks for them only when they are looked at.
-  Future<void> openCommunity() async {
+  Future<void> openSocial() async {
     if (!_askedForThreads) await loadThreads();
   }
 
@@ -160,7 +210,7 @@ class MediaDetailViewModel extends ChangeNotifier with SafeChangeNotifier {
       final page = await repository.getMediaThreads(
         _media.id,
         sort: ForumThreadSort.recent,
-        perPage: _threadsShown,
+        perPage: _threadsAsked,
         forceRefresh: forceRefresh,
       );
       _threads = page.items;

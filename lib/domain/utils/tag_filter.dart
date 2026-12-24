@@ -8,6 +8,8 @@ class TagFilter {
   final Set<String> included;
   final Set<String> excluded;
 
+  int get count => included.length + excluded.length;
+
   bool get isActive => included.isNotEmpty || excluded.isNotEmpty;
 
   bool matches(Set<String> tags) =>

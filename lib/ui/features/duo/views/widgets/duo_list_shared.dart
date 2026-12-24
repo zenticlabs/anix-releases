@@ -1,9 +1,9 @@
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/utils/attribute_filter.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/active_filter_row.dart';
+import 'package:anix/ui/core/widgets/choice_field.dart';
 import 'package:anix/ui/core/widgets/filter_sheet_scaffold.dart';
 import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/core/widgets/multi_pick_field.dart';
@@ -81,7 +81,11 @@ Widget buildDuoActiveFilters(
   );
 }
 
-/// Format, genre and tag filters of a Duo list; calls [onApply] with the choice.
+/// The order of a Duo list for its filter sheet: what there is to pick, by
+/// its place in [labels], and what is picked.
+typedef DuoSortChoice = ({List<String> labels, int selected, bool ascending});
+
+/// Format, genre and tag filters of a Duo list, below its order; calls [onApplySort] and [onApply] with the choice.
 Future<void> showDuoAttributeFilterSheet(
   BuildContext context, {
   required String title,
@@ -91,8 +95,11 @@ Future<void> showDuoAttributeFilterSheet(
   required Future<Map<String, int>> Function() loadTagCounts,
   required AttributeFilter initial,
   required ValueChanged<AttributeFilter> onApply,
+  required DuoSortChoice sort,
+  required void Function(int selected, bool ascending) onApplySort,
 }) async {
   var draft = initial;
+  var draftSort = sort;
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -151,9 +158,45 @@ Future<void> showDuoAttributeFilterSheet(
               : null,
           onApply: () {
             Navigator.of(ctx).pop();
+            if (draftSort != sort) {
+              onApplySort(draftSort.selected, draftSort.ascending);
+            }
             onApply(draft);
           },
           children: [
+            LabeledFieldRow(
+              left: ChoiceField<int>(
+                label: l10n.sortBy,
+                value: draftSort.selected,
+                options: [
+                  for (final (i, label) in draftSort.labels.indexed)
+                    (value: i, label: label),
+                ],
+                onChanged: (i) => setSheetState(
+                  () => draftSort = (
+                    labels: draftSort.labels,
+                    selected: i,
+                    ascending: draftSort.ascending,
+                  ),
+                ),
+              ),
+              right: ChoiceField<bool>(
+                label: l10n.sortOrder,
+                value: draftSort.ascending,
+                options: [
+                  (value: false, label: l10n.descending),
+                  (value: true, label: l10n.ascending),
+                ],
+                onChanged: (ascending) => setSheetState(
+                  () => draftSort = (
+                    labels: draftSort.labels,
+                    selected: draftSort.selected,
+                    ascending: ascending,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             if (formatField == null && genreField == null)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
@@ -180,53 +223,6 @@ Future<void> showDuoAttributeFilterSheet(
       },
     ),
   );
-}
-
-/// The "sort by" trigger of a Duo list.
-class DuoSortTriggerPill extends StatelessWidget {
-  const DuoSortTriggerPill({
-    super.key,
-    required this.label,
-    required this.ascending,
-    required this.accent,
-  });
-
-  final String label;
-  final bool ascending;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 44),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            ascending ? AppIcons.arrowUp : AppIcons.arrowDown,
-            size: 14,
-            color: accent,
-          ),
-          const SizedBox(width: 5),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.textPrimary,
-            ),
-          ),
-          const SizedBox(width: 2),
-          const Icon(
-            AppIcons.chevronDown,
-            size: 16,
-            color: AppTheme.textSecondary,
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 extension DuoSharedFilterLabel on DuoSharedFilter {

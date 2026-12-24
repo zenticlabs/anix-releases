@@ -13,9 +13,9 @@ import 'package:anix/ui/core/utils/open_external_link.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/inline_error_banner.dart';
+import 'package:anix/ui/core/widgets/section_blend.dart';
 import 'package:anix/ui/core/widgets/skeleton_loader.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
-import 'package:anix/ui/core/widgets/switch_fade.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
@@ -270,216 +270,202 @@ class _UserProfileViewState extends State<UserProfileView> {
                 await _viewModel.loadUserList(_statsType, force: true);
               }
             },
-            child: CustomScrollView(
-              controller: _scrollController,
-              scrollCacheExtent: const ScrollCacheExtent.pixels(600),
-              slivers: [
-                SliverToBoxAdapter(
-                  child: ProfileHeroHeader(
-                    key: _headerKey,
-                    bannerUrl: profile.bannerUrl,
-                    fallbackCoverUrl: data.favourites.anime.isEmpty
-                        ? null
-                        : data
-                              .favourites
-                              .anime[_heroPick % data.favourites.anime.length]
-                              .bestCover,
-                    avatarUrl: profile.avatarUrl,
-                    leading: const BackButton(),
-                    actions: [
-                      if (session.isAuthenticated &&
-                          !isOwnProfile &&
-                          data.siteUrl != null &&
-                          data.siteUrl!.isNotEmpty)
-                        BlockUserButton(
-                          name: profile.name,
-                          siteUrl: data.siteUrl!,
-                          isBlocked: data.isBlocked,
-                          onReturn: () => _viewModel.loadProfile(force: true),
-                        ),
-                      if (data.siteUrl != null && data.siteUrl!.isNotEmpty)
-                        IconButton(
-                          onPressed: () => _openExternalUrl(data.siteUrl!),
-                          icon: const Icon(AppIcons.openExternal, size: 20),
-                          tooltip: context.l10n.openOnAniList,
-                        ),
-                    ],
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (_viewModel.error != null)
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                            child: InlineErrorBanner(
-                              error: _viewModel.error!,
-                              showsSaved: true,
-                              onRetry: () =>
-                                  _viewModel.loadProfile(force: true),
-                            ),
+            child: SectionBlend(
+              section: (_tab, _statsType),
+              child: CustomScrollView(
+                controller: _scrollController,
+                scrollCacheExtent: const ScrollCacheExtent.pixels(600),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: ProfileHeroHeader(
+                      key: _headerKey,
+                      bannerUrl: profile.bannerUrl,
+                      fallbackCoverUrl: data.favourites.anime.isEmpty
+                          ? null
+                          : data
+                                .favourites
+                                .anime[_heroPick % data.favourites.anime.length]
+                                .bestCover,
+                      avatarUrl: profile.avatarUrl,
+                      leading: const BackButton(),
+                      actions: [
+                        if (session.isAuthenticated &&
+                            !isOwnProfile &&
+                            data.siteUrl != null &&
+                            data.siteUrl!.isNotEmpty)
+                          BlockUserButton(
+                            name: profile.name,
+                            siteUrl: data.siteUrl!,
+                            isBlocked: data.isBlocked,
+                            onReturn: () => _viewModel.loadProfile(force: true),
                           ),
-                        ProfileIdentityBlock(
-                          centered: true,
-                          data: data,
-                          isOwnProfile: isOwnProfile,
-                          aboutExpanded: _aboutExpanded,
-                          onToggleAbout: () =>
-                              setState(() => _aboutExpanded = !_aboutExpanded),
-                          onTapFollowers: () => AppRoutes.userConnections(
-                            context,
-                            userId: profile.id,
-                            username: profile.name,
-                            followersCount: data.followersCount,
-                            followingCount: data.followingCount,
-                            initialShowFollowers: true,
-                            onSelectProfile: _openUserProfile,
-                            onSelectCompare: _openCompare,
+                        if (data.siteUrl != null && data.siteUrl!.isNotEmpty)
+                          IconButton(
+                            onPressed: () => _openExternalUrl(data.siteUrl!),
+                            icon: const Icon(AppIcons.openExternal, size: 20),
+                            tooltip: context.l10n.openOnAniList,
                           ),
-                          onTapFollowing: () => AppRoutes.userConnections(
-                            context,
-                            userId: profile.id,
-                            username: profile.name,
-                            followersCount: data.followersCount,
-                            followingCount: data.followingCount,
-                            initialShowFollowers: false,
-                            onSelectProfile: _openUserProfile,
-                            onSelectCompare: _openCompare,
-                          ),
-                          isTogglingFollow: _viewModel.isTogglingFollow,
-                          onToggleFollow:
-                              session.isAuthenticated && !isOwnProfile
-                              ? _handleFollow
-                              : null,
-                          onTapCompare: session.isAuthenticated && !isOwnProfile
-                              ? () => _openCompare(profile.name)
-                              : null,
-                        ),
                       ],
-                    ),
-                  ),
-                ),
-                SliverPersistentHeader(
-                  pinned: true,
-                  delegate: ProfileStickyTabBarDelegate(
-                    tabs: [
-                      context.l10n.overview,
-                      context.l10n.activity,
-                      context.l10n.lists,
-                      context.l10n.stats,
-                    ],
-                    selectedIndex: _tab.clamp(0, 3),
-                    onSelect: _selectTab,
-                    solidBackground: _tabBarPinned,
-                    topInset: MediaQuery.paddingOf(context).top,
-                    extent:
-                        52 *
-                        MediaQuery.textScalerOf(
-                          context,
-                        ).scale(1.0).clamp(1.0, 1.5),
-                  ),
-                ),
-                SwitchFade(
-                  value: _tab,
-                  builder: (context, opacity) => SliverFadeTransition(
-                    opacity: opacity,
-                    sliver: SliverMainAxisGroup(
-                      slivers: [
-                        if (_tab == 0)
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                16,
-                                14,
-                                16,
-                                32,
-                              ),
-                              child: ProfileOverviewTabContent(
-                                data: data,
-                                isOwnProfile: isOwnProfile,
-                                myFavAnimeIds: myFavAnimeIds,
-                                myFavMangaIds: myFavMangaIds,
-                                myFavCharIds: myFavCharIds,
-                                isMediaInMyList: (id) =>
-                                    widget.myListViewModel.findEntry(id) !=
-                                    null,
-                                onTapMedia: _openDetails,
-                                onTapCharacter: (ch) => AppRoutes.character(
-                                  context,
-                                  ch,
-                                  isSharedFavourite: myFavCharIds.contains(
-                                    ch.id,
-                                  ),
-                                ),
-                                onTapStaff: (person) =>
-                                    AppRoutes.staff(context, person),
-                                onTapSeeStats: () => _selectTab(3),
-                                onOpenUrl: _openExternalUrl,
-                                animeEntries: _viewModel.listFor(
-                                  MediaType.anime,
-                                ),
-                                mangaEntries: _viewModel.listFor(
-                                  MediaType.manga,
-                                ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_viewModel.error != null)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                              child: InlineErrorBanner(
+                                error: _viewModel.error!,
+                                showsSaved: true,
+                                onRetry: () =>
+                                    _viewModel.loadProfile(force: true),
                               ),
                             ),
-                          )
-                        else if (_tab == 1)
-                          ...buildProfileActivitySlivers(
-                            context: context,
-                            activities: data.activities,
-                            hasNextPage: data.activitiesHasNextPage,
-                            selectedFilter: _viewModel.activityFilter,
-                            isLoadingFilter: _viewModel.isLoadingActivities,
-                            isLoadingMore: _viewModel.isLoadingMoreActivities,
-                            isOwnProfile: false,
-                            onSelectFilter: _viewModel.setActivityFilter,
-                            onLoadMore: _viewModel.loadMoreActivities,
-                            onTapMedia: _openDetails,
-                            onToggleLike: _handleLike,
-                            onTapCard: _openActivityReplies,
-                            onTapComment: _openActivityReplies,
-                            activityError: context.l10n.errorTextOrNull(
-                              _viewModel.activityError,
-                            ),
-                          )
-                        else if (_tab == 2)
-                          UserProfileListsSection(
-                            viewModel: _viewModel,
+                          ProfileIdentityBlock(
+                            centered: true,
                             data: data,
-                            searchController: _listSearchController,
-                            myListViewModel: widget.myListViewModel,
-                            canQuickAdd:
-                                session.isAuthenticated && !isOwnProfile,
-                            myScoreFormat:
-                                widget.profileViewModel.profile?.scoreFormat ??
-                                'POINT_10_DECIMAL',
-                            useDynamicCoverTheme: session.useDynamicCoverTheme,
-                            onOpenMedia: _openDetails,
-                            onQuickAdd: _quickAddToPlanning,
-                          )
-                        else
-                          ...buildProfileStatsSlivers(
-                            context: context,
-                            profile: profile,
-                            statsType: _statsType,
-                            entries: _viewModel.listFor(_statsType),
-                            isLoadingEntries: _viewModel.isLoadingList(
-                              _statsType,
+                            isOwnProfile: isOwnProfile,
+                            aboutExpanded: _aboutExpanded,
+                            onToggleAbout: () => setState(
+                              () => _aboutExpanded = !_aboutExpanded,
                             ),
-                            isOwnProfile: false,
-                            onTapMedia: _openDetails,
-                            onChangeStatsType: (next) {
-                              setState(() => _statsType = next);
-                              if (_viewModel.listFor(next).isEmpty) {
-                                _viewModel.loadUserList(next);
-                              }
-                            },
+                            onTapFollowers: () => AppRoutes.userConnections(
+                              context,
+                              userId: profile.id,
+                              username: profile.name,
+                              followersCount: data.followersCount,
+                              followingCount: data.followingCount,
+                              initialShowFollowers: true,
+                              onSelectProfile: _openUserProfile,
+                              onSelectCompare: _openCompare,
+                            ),
+                            onTapFollowing: () => AppRoutes.userConnections(
+                              context,
+                              userId: profile.id,
+                              username: profile.name,
+                              followersCount: data.followersCount,
+                              followingCount: data.followingCount,
+                              initialShowFollowers: false,
+                              onSelectProfile: _openUserProfile,
+                              onSelectCompare: _openCompare,
+                            ),
+                            isTogglingFollow: _viewModel.isTogglingFollow,
+                            onToggleFollow:
+                                session.isAuthenticated && !isOwnProfile
+                                ? _handleFollow
+                                : null,
+                            onTapCompare:
+                                session.isAuthenticated && !isOwnProfile
+                                ? () => _openCompare(profile.name)
+                                : null,
                           ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                const SliverToBoxAdapter(child: SizedBox(height: 24)),
-              ],
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: ProfileStickyTabBarDelegate(
+                      tabs: [
+                        context.l10n.overview,
+                        context.l10n.activity,
+                        context.l10n.lists,
+                        context.l10n.stats,
+                      ],
+                      selectedIndex: _tab.clamp(0, 3),
+                      onSelect: _selectTab,
+                      solidBackground: _tabBarPinned,
+                      topInset: MediaQuery.paddingOf(context).top,
+                      extent:
+                          52 *
+                          MediaQuery.textScalerOf(
+                            context,
+                          ).scale(1.0).clamp(1.0, 1.5),
+                    ),
+                  ),
+                  SliverMainAxisGroup(
+                    slivers: [
+                      if (_tab == 0)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 32),
+                            child: ProfileOverviewTabContent(
+                              data: data,
+                              isOwnProfile: isOwnProfile,
+                              myFavAnimeIds: myFavAnimeIds,
+                              myFavMangaIds: myFavMangaIds,
+                              myFavCharIds: myFavCharIds,
+                              isMediaInMyList: (id) =>
+                                  widget.myListViewModel.findEntry(id) != null,
+                              onTapMedia: _openDetails,
+                              onTapCharacter: (ch) => AppRoutes.character(
+                                context,
+                                ch,
+                                isSharedFavourite: myFavCharIds.contains(ch.id),
+                              ),
+                              onTapStaff: (person) =>
+                                  AppRoutes.staff(context, person),
+                              onTapSeeStats: () => _selectTab(3),
+                              onOpenUrl: _openExternalUrl,
+                              animeEntries: _viewModel.listFor(MediaType.anime),
+                              mangaEntries: _viewModel.listFor(MediaType.manga),
+                            ),
+                          ),
+                        )
+                      else if (_tab == 1)
+                        ...buildProfileActivitySlivers(
+                          context: context,
+                          activities: data.activities,
+                          hasNextPage: data.activitiesHasNextPage,
+                          selectedFilter: _viewModel.activityFilter,
+                          isLoadingFilter: _viewModel.isLoadingActivities,
+                          isLoadingMore: _viewModel.isLoadingMoreActivities,
+                          isOwnProfile: false,
+                          onSelectFilter: _viewModel.setActivityFilter,
+                          onLoadMore: _viewModel.loadMoreActivities,
+                          onTapMedia: _openDetails,
+                          onToggleLike: _handleLike,
+                          onTapCard: _openActivityReplies,
+                          onTapComment: _openActivityReplies,
+                          activityError: context.l10n.errorTextOrNull(
+                            _viewModel.activityError,
+                          ),
+                        )
+                      else if (_tab == 2)
+                        UserProfileListsSection(
+                          viewModel: _viewModel,
+                          data: data,
+                          searchController: _listSearchController,
+                          myListViewModel: widget.myListViewModel,
+                          canQuickAdd: session.isAuthenticated && !isOwnProfile,
+                          myScoreFormat:
+                              widget.profileViewModel.profile?.scoreFormat ??
+                              'POINT_10_DECIMAL',
+                          useDynamicCoverTheme: session.useDynamicCoverTheme,
+                          onOpenMedia: _openDetails,
+                          onQuickAdd: _quickAddToPlanning,
+                        )
+                      else
+                        ...buildProfileStatsSlivers(
+                          context: context,
+                          profile: profile,
+                          statsType: _statsType,
+                          entries: _viewModel.listFor(_statsType),
+                          isLoadingEntries: _viewModel.isLoadingList(
+                            _statsType,
+                          ),
+                          isOwnProfile: false,
+                          onTapMedia: _openDetails,
+                          onChangeStatsType: (next) {
+                            setState(() => _statsType = next);
+                            if (_viewModel.listFor(next).isEmpty) {
+                              _viewModel.loadUserList(next);
+                            }
+                          },
+                        ),
+                    ],
+                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 24)),
+                ],
+              ),
             ),
           ),
         );

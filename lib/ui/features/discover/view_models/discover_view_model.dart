@@ -169,6 +169,17 @@ class DiscoverViewModel extends ChangeNotifier
   /// Shows what [type] showed in an earlier launch until the fresh lists
   /// arrive.
   Future<void> _showSavedShowcase(MediaType type, int requestId) async {
+    final saved = await _savedShowcase(type);
+    if (requestId != _showcaseRequestId ||
+        _showcases[type] != null ||
+        saved == null) {
+      return;
+    }
+    _show(saved);
+    notifyListeners();
+  }
+
+  Future<_Showcase?> _savedShowcase(MediaType type) async {
     Future<MediaPageResult?> saved(String sort, {bool inSeason = false}) =>
         _mediaRepository.savedDiscoverMedia(
           perPage: 15,
@@ -182,20 +193,13 @@ class DiscoverViewModel extends ChangeNotifier
       saved('SCORE_DESC'),
       if (type == MediaType.anime) saved('POPULARITY_DESC', inSeason: true),
     ]);
-    if (requestId != _showcaseRequestId ||
-        _showcases[type] != null ||
-        results.contains(null)) {
-      return;
-    }
-    _show(
-      _Showcase(
-        trending: results[0]!.items,
-        topRated: results[1]!.items,
-        seasonal: results.length > 2 ? results[2]!.items : const [],
-        loadedAt: DateTime.now(),
-      ),
+    if (results.contains(null)) return null;
+    return _Showcase(
+      trending: results[0]!.items,
+      topRated: results[1]!.items,
+      seasonal: results.length > 2 ? results[2]!.items : const [],
+      loadedAt: DateTime.now(),
     );
-    notifyListeners();
   }
 
   void _show(_Showcase? showcase) {
@@ -208,11 +212,20 @@ class DiscoverViewModel extends ChangeNotifier
   /// back at once, without a request (or a skeleton).
   Future<void> setMediaType(MediaType type) async {
     if (_filter.type == type) return;
-    _showcaseRequestId++;
+    final requestId = ++_showcaseRequestId;
     _isLoadingHome = false;
+    final isSearching =
+        _filter.hasActiveFilters || _filter.sort != const DiscoverFilter().sort;
+    var showcase = _showcases[type];
+    if (showcase == null && !isSearching) {
+      // What is on screen stays while the saved one is read: no skeleton for
+      // a blink.
+      showcase = await _savedShowcase(type);
+      if (requestId != _showcaseRequestId) return;
+    }
     _filter = _filter.copyWith(type: type, formats: const []);
     cancelSuggestions();
-    _show(_showcases[type]);
+    _show(showcase);
     _searchResults = const [];
     _searchPage = 1;
     _hasNextSearchPage = false;

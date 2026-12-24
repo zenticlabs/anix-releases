@@ -40,6 +40,14 @@ class DiscoverFilter {
       season != null ||
       years != null;
 
+  /// Everything narrowed besides the text and the order.
+  int get pickCount =>
+      genres.length +
+      excludedGenres.length +
+      tags.count +
+      formats.length +
+      [status, season, years].nonNulls.length;
+
   DiscoverFilter copyWith({
     MediaType? type,
     String? search,

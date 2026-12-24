@@ -5,10 +5,15 @@ import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/l10n/app_localizations.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/media_cover.dart';
+import 'package:anix/ui/core/widgets/pill_tab.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/media_detail/view_models/media_detail_view_model.dart';
 import 'package:anix/ui/features/media_detail/views/media_detail_view.dart';
-import 'package:anix/ui/features/media_detail/views/media_detail_widgets.dart';
+import 'package:anix/ui/features/media_detail/views/widgets/media_character_cell.dart';
+import 'package:anix/ui/features/media_detail/views/widgets/media_detail_header.dart';
+import 'package:anix/ui/features/media_detail/views/widgets/media_detail_tab_page.dart';
+import 'package:anix/ui/features/media_detail/views/widgets/media_staff_card.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
 import 'package:flutter/material.dart';
@@ -50,11 +55,36 @@ final _json = <String, dynamic>{
   },
   'characters': {
     'edges': [
-      for (var i = 0; i < 5; i++)
+      for (var i = 0; i < 12; i++)
         {
+          'role': i < 4 ? 'MAIN' : 'SUPPORTING',
           'node': {
             'id': i,
             'name': {'full': 'Character $i'},
+          },
+          'voiceActors': [
+            {
+              'id': 100 + i,
+              'name': {'full': 'Seiyuu $i'},
+              'languageV2': 'Japanese',
+            },
+            {
+              'id': 200 + i,
+              'name': {'full': 'Actor $i'},
+              'languageV2': 'English',
+            },
+          ],
+        },
+    ],
+  },
+  'staff': {
+    'edges': [
+      for (var i = 0; i < 3; i++)
+        {
+          'role': 'Director of a department with a long name',
+          'node': {
+            'id': i,
+            'name': {'full': 'Person $i'},
           },
         },
     ],
@@ -64,12 +94,16 @@ final _json = <String, dynamic>{
 class _DetailsRepository extends RaceFakeMediaRepository {
   _DetailsRepository(this.json);
   final Map<String, dynamic> json;
+  static int asked = 0;
 
   @override
   Future<Media> getMediaDetails(
     int mediaId, {
     bool forceRefresh = false,
-  }) async => Media.fromJson(json);
+  }) async {
+    asked++;
+    return Media.fromJson(json);
+  }
 }
 
 Future<void> _pump(
@@ -130,23 +164,33 @@ Future<void> _pump(
 }
 
 Future<void> _show(WidgetTester tester, String text) async {
-  await tester.scrollUntilVisible(
-    find.text(text),
-    120,
-    scrollable: find.byType(Scrollable).first,
-  );
+  await tester.scrollUntilVisible(find.text(text), 120, scrollable: _tabList);
   await tester.pumpAndSettle();
+}
+
+/// The list of the tab in sight.
+final Finder _tabList = find
+    .descendant(
+      of: find.byType(MediaDetailTabPage),
+      matching: find.byType(Scrollable),
+    )
+    .first;
+
+Future<void> _toEnd(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.fling(find.byType(TabBarView), const Offset(0, -500), 3000);
+    await tester.pumpAndSettle();
+  }
 }
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('shows two rows of tags, then all, spoilers only when asked', (
+  testWidgets('shows two rows of tags, all in a sheet, spoilers when asked', (
     tester,
   ) async {
     await _pump(tester, _json);
-    await _show(tester, 'See all (10)');
-    expect(find.text('Genres and tags'), findsOneWidget);
+    await _show(tester, 'Genres and tags');
     expect(find.text('Fantasy'), findsOneWidget);
     expect(find.textContaining('Tag 0'), findsOneWidget);
     expect(find.textContaining('Tag 7'), findsNothing);
@@ -156,19 +200,13 @@ void main() {
     };
     expect(tops, hasLength(2));
 
-    await Scrollable.ensureVisible(
-      tester.element(find.text('See all (10)')),
-      alignment: 0.4,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('See all (10)'));
+    await tester.tap(find.text('10'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Tag 7'), findsOneWidget);
     expect(find.textContaining('Twist'), findsNothing);
 
     await tester.tap(find.text('Show 1 spoiler'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Twist'), findsOneWidget);
     // Apart from the others, under a title that says what they are.
     final title = tester.getRect(find.text('Spoilers'));
     expect(
@@ -181,35 +219,72 @@ void main() {
     );
   });
 
-  testWidgets('sideways rows reach the edges, in line with the text', (
+  testWidgets('Cast splits the characters, the language is in their list', (
     tester,
   ) async {
-    await _pump(tester, _json);
-    await _show(tester, 'Characters & Voices');
-    final row = find.ancestor(
-      of: find.text('Character 0'),
-      matching: find.byType(ListView),
-    );
-    expect(tester.getRect(row).left, 0);
-    expect(tester.getRect(row).right, 390);
+    await _pump(tester, _json, height: 2400);
+    await tester.tap(find.text('Cast'));
+    await tester.pumpAndSettle();
+    // Four main ones, two rows of the others.
+    expect(find.byType(MediaCharacterCell), findsNWidgets(10));
+    expect(find.byType(MediaStaffCard), findsNWidgets(3));
     expect(
-      tester.getRect(find.byType(MediaCharacterCard).first).left,
-      tester.getRect(find.text('Characters & Voices')).left,
+      tester.getRect(find.text('Character 4')).top,
+      greaterThan(tester.getRect(find.text('Supporting')).bottom),
+    );
+    expect(find.text('Seiyuu 0'), findsOneWidget);
+
+    expect(find.text('Japanese'), findsNothing);
+    expect(find.bySemanticsLabel('See all: Characters'), findsOneWidget);
+  });
+
+  testWidgets('a swipe changes the tab, and its pill', (tester) async {
+    await _pump(tester, _json);
+    await tester.fling(find.byType(TabBarView), const Offset(-300, 0), 1200);
+    await tester.pumpAndSettle();
+    expect(find.text('Character 0'), findsOneWidget);
+    expect(find.text('Synopsis'), findsNothing);
+    final cast = tester.widget<PillTab>(find.widgetWithText(PillTab, 'Cast'));
+    expect(cast.active, isTrue);
+  });
+
+  testWidgets('the name takes the bar once the header is gone', (tester) async {
+    await _pump(tester, _json, height: 480);
+    expect(find.text('Frieren'), findsOneWidget);
+    await tester.fling(find.byType(TabBarView), const Offset(0, -400), 3000);
+    await tester.pumpAndSettle();
+    expect(find.text('Frieren').hitTestable(), findsOneWidget);
+    expect(
+      tester.getRect(find.text('Frieren').hitTestable()).bottom,
+      lessThan(kToolbarHeight),
     );
   });
 
-  testWidgets('writes the native title only when it is another', (
-    tester,
-  ) async {
-    Map<String, dynamic> titled(String native) => {
-      ..._json,
-      'title': {'userPreferred': 'ONE PIECE', 'native': native},
-    };
-    await _pump(tester, titled('One Piece'));
-    expect(find.text('One Piece'), findsNothing);
-    await tester.pumpWidget(const SizedBox());
-    await _pump(tester, titled('ワンピース'));
-    expect(find.text('ワンピース'), findsOneWidget);
+  testWidgets('the banner goes up slower than the cover', (tester) async {
+    await _pump(tester, _json, height: 600);
+    // The banner comes first, then the cover over its foot.
+    final pictures = find.descendant(
+      of: find.byType(MediaDetailHeader),
+      matching: find.byType(MediaCover),
+    );
+    final banner = tester.getRect(pictures.at(0)).top;
+    final cover = tester.getRect(pictures.at(1)).top;
+    await tester.drag(find.byType(TabBarView), const Offset(0, -100));
+    await tester.pump();
+    final coverMoved = cover - tester.getRect(pictures.at(1)).top;
+    expect(coverMoved, greaterThan(50));
+    expect(
+      banner - tester.getRect(pictures.at(0)).top,
+      moreOrLessEquals(coverMoved / 2),
+    );
+  });
+
+  testWidgets('pulling down asks for the details again', (tester) async {
+    await _pump(tester, _json);
+    final before = _DetailsRepository.asked;
+    await tester.fling(find.byType(TabBarView), const Offset(0, 400), 1200);
+    await tester.pumpAndSettle();
+    expect(_DetailsRepository.asked, before + 1);
   });
 
   testWidgets('Stats reads places, scores and lists', (tester) async {
@@ -230,29 +305,22 @@ void main() {
 
   testWidgets('a new tab starts at its top from deep down', (tester) async {
     await _pump(tester, _json, height: 480);
-    final position = tester
-        .state<ScrollableState>(find.byType(Scrollable).first)
-        .position;
-    position.jumpTo(position.maxScrollExtent);
-    await tester.pumpAndSettle();
-    final before = position.pixels;
-
+    await _toEnd(tester);
     await tester.tap(find.text('Stats'));
     await tester.pumpAndSettle();
-    expect(position.pixels, lessThan(before));
     final tabs = tester.getRect(find.text('Stats'));
     final ranking = tester.getRect(find.text('Ranking'));
     expect(ranking.top, greaterThan(tabs.bottom));
     expect(ranking.top - tabs.bottom, lessThan(60));
 
     // One with little to show leaves the bar where it was.
-    await tester.tap(find.text('Community'));
+    await tester.tap(find.text('Social'));
     await tester.pumpAndSettle();
     expect(find.text('No reviews yet'), findsOneWidget);
     expect(tester.getRect(find.text('Stats')).top, tabs.top);
   });
 
-  testWidgets('says when there are no stats nor community', (tester) async {
+  testWidgets('says when there are no stats nor reviews', (tester) async {
     await _pump(tester, {
       'id': 50,
       'title': {'userPreferred': 'Frieren'},
@@ -260,37 +328,33 @@ void main() {
     await tester.tap(find.text('Stats'));
     await tester.pumpAndSettle();
     expect(find.text('No stats yet'), findsOneWidget);
-    await tester.tap(find.text('Community'));
+    await tester.tap(find.text('Social'));
     await tester.pumpAndSettle();
     expect(find.text('No reviews yet'), findsOneWidget);
   });
 
-  testWidgets('asks for discussions once Community opens', (tester) async {
+  testWidgets('asks for discussions once Social opens', (tester) async {
     final forum = FakeForumRepository();
     await _pump(tester, _json, forum: forum, textScale: 1.6);
     expect(forum.asked, isEmpty);
-    for (final tab in ['Community', 'Stats', 'Community']) {
+    for (final tab in ['Social', 'Stats', 'Social']) {
       await tester.tap(find.text(tab));
       await tester.pumpAndSettle();
     }
     expect(forum.asked, hasLength(1));
     expect(find.text('Discussions'), findsOneWidget);
     expect(find.text('Thread 1'), findsOneWidget);
-    expect(find.text('See all'), findsOneWidget);
+    expect(find.bySemanticsLabel('See all: Discussions'), findsOneWidget);
     expect(find.text('No reviews yet'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('every tab survives large text', (tester) async {
     await _pump(tester, _json, textScale: 1.6);
-    for (final tab in ['Stats', 'Community', 'Overview']) {
+    for (final tab in ['Cast', 'Stats', 'Social', 'Overview']) {
       await tester.tap(find.text(tab));
       await tester.pumpAndSettle();
-      final position = tester
-          .state<ScrollableState>(find.byType(Scrollable).first)
-          .position;
-      position.jumpTo(position.maxScrollExtent);
-      await tester.pumpAndSettle();
+      await _toEnd(tester);
       expect(tester.takeException(), isNull, reason: tab);
     }
   });

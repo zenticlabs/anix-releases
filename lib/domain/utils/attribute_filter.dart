@@ -24,6 +24,9 @@ class AttributeFilter {
       excludedGenres.isNotEmpty ||
       tags.isActive;
 
+  int get count =>
+      formats.length + genres.length + excludedGenres.length + tags.count;
+
   /// [mediaTags] are read apart from [media], see `listTagsQuery`.
   bool matches(Media media, {Set<String> mediaTags = const {}}) =>
       (formats.isEmpty || formats.contains(media.format)) &&

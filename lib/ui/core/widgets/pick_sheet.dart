@@ -1,4 +1,5 @@
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/search/search_pill.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/sheet_drag_handle.dart';
@@ -112,13 +113,10 @@ class _PickSheetFrameState extends State<PickSheetFrame> {
               if (onSearch != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                  child: TextField(
+                  child: SearchPill(
+                    onSheet: true,
+                    hintText: searchHint ?? '',
                     onChanged: onSearch,
-                    decoration: InputDecoration(
-                      hintText: searchHint,
-                      prefixIcon: const Icon(AppIcons.search, size: 20),
-                      isDense: true,
-                    ),
                   ),
                 ),
               if (hint != null)

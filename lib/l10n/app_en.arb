@@ -148,7 +148,6 @@
   "signInToFavorite": "Sign in with your AniList account to save favorites.",
   "whereToWatch": "Where to watch",
   "whereToRead": "Where to read",
-  "linksAvailabilityNote": "Availability may vary by country.",
   "linkLanguageArabic": "Arabic",
   "linkLanguageChinese": "Chinese",
   "linkLanguageEnglish": "English",
@@ -178,7 +177,6 @@
       }
     }
   },
-  "detailCharacters": "Characters & Voices",
   "staff": "Staff",
   "detailRelations": "Relations",
   "detailRecommendations": "Recommendations",
@@ -239,7 +237,6 @@
   "nothingFound": "Nothing found",
   "nothingFoundHint": "Try clearing the filters or changing the search.",
   "save": "Save",
-  "sort": "Sort",
   "duoAffinityTitle": "Affinity: {percent}%",
   "@duoAffinityTitle": {
     "placeholders": {
@@ -378,6 +375,7 @@
   "searchAnimeHint": "Search anime...",
   "searchMangaHint": "Search manga...",
   "filters": "Filters",
+  "sortAndFilter": "Sort and filter",
   "clearSearch": "Clear search",
   "couldNotLoad": "Couldn't load",
   "trendingNow": "Trending now",
@@ -855,7 +853,6 @@
       }
     }
   },
-  "viewModeTooltip": "View mode",
   "friendScore": "Friend's score",
   "score": "Score",
   "clearAll": "Clear all",
@@ -1272,8 +1269,6 @@
   "sortRecommended": "Recommended",
   "sortCompletion": "Finished on",
   "sortRemaining": "Remaining",
-  "sortNewestFirst": "newest",
-  "sortOldestFirst": "oldest",
   "onThisDeviceHeader": "ON THIS DEVICE",
   "aniListAccountHeader": "YOUR ANILIST ACCOUNT",
   "dataHeader": "DATA",
@@ -2264,11 +2259,6 @@
     }
   },
   "yourLists": "Your lists",
-  "sortFlipHint": "Tap the chosen one again to flip it",
-  "sortHighFirst": "highest",
-  "sortLowFirst": "lowest",
-  "sortAToZ": "A–Z",
-  "sortZToA": "Z–A",
   "yearSingle": "One year",
   "yearSince": "Since",
   "yearBetween": "Between",
@@ -2656,7 +2646,6 @@
   "openInBrowser": "Open in browser",
   "signInToLike": "Sign in with your AniList account to like posts.",
   "comments": "Comments",
-  "mediaTabCommunity": "Community",
   "mediaGenresAndTags": "Genres and tags",
   "mediaTags": "Tags",
   "mediaTagSpoilersTitle": "Spoilers",
@@ -2669,7 +2658,6 @@
     }
   },
   "mediaRankings": "Ranking",
-  "mediaRankingPeriod": "Period",
   "mediaRankingAllTime": "All time",
   "mediaHighestRated": "Highest rated",
   "mediaMostPopular": "Most popular",
@@ -2744,6 +2732,63 @@
     "placeholders": {
       "title": {
         "type": "String"
+      }
+    }
+  },
+  "mediaTabCast": "Cast",
+  "mediaTabSocial": "Social",
+  "seeAllOf": "See all: {section}",
+  "@seeAllOf": {
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceLanguage": "Voice language",
+  "mediaStudios": "Studio and producers",
+  "mediaAuthors": "Authors",
+  "mediaInformation": "More info",
+  "mediaEpisodes": "Episodes",
+  "mediaVolumes": "Volumes",
+  "mediaAired": "Aired",
+  "mediaPublished": "Published",
+  "dateRangeOngoing": "{start} – now",
+  "@dateRangeOngoing": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      }
+    }
+  },
+  "titleRomajiShort": "Romaji",
+  "titleNativeShort": "Native",
+  "minutesEach": "{count} min",
+  "@minutesEach": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trailer": "Trailer",
+  "showAsTable": "Show as a table",
+  "showAsChart": "Show as a chart",
+  "castEmptyTitle": "No cast yet",
+  "castEmptyMessage": "AniList has no characters or staff for this title.",
+  "threadEpisode": "{count, plural, =1{Episode} other{Episodes}}",
+  "@threadEpisode": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "threadChapter": "{count, plural, =1{Chapter} other{Chapters}}",
+  "@threadChapter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
       }
     }
   }

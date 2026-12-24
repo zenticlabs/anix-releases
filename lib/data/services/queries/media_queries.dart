@@ -4,6 +4,7 @@
 /// `AniListFragments`; queries interpolate them as `${AniListFragments.x}`.
 library;
 
+import 'package:anix/data/services/queries/credit_queries.dart';
 import 'package:anix/data/services/queries/fragments.dart';
 import 'package:anix/data/services/queries/review_queries.dart';
 
@@ -351,54 +352,30 @@ abstract final class MediaQueries {
           isDisabled
         }
         description(asHtml: false)
-        studios(isMain: true) {
-          nodes {
-            id
-            name
+        endDate {
+          year
+          month
+          day
+        }
+        studios {
+          edges {
+            isMain
+            node {
+              id
+              name
+              isAnimationStudio
+            }
           }
         }
         trailer {
           id
           site
         }
-        characters(page: 1, perPage: 16, sort: [ROLE, RELEVANCE]) {
-          edges {
-            role
-            node {
-              id
-              name {
-                full
-                userPreferred
-              }
-              image {
-                large
-                medium
-              }
-            }
-            voiceActors(language: JAPANESE, sort: [RELEVANCE]) {
-              id
-              name {
-                full
-                userPreferred
-              }
-            }
-          }
+        characters(page: 1, perPage: 18, sort: [ROLE, RELEVANCE, ID]) {
+          ${CreditQueries.characterEdges}
         }
-        staff(page: 1, perPage: 10, sort: [RELEVANCE]) {
-          edges {
-            role
-            node {
-              id
-              name {
-                full
-                userPreferred
-              }
-              image {
-                large
-                medium
-              }
-            }
-          }
+        staff(page: 1, perPage: 10, sort: [RELEVANCE, ID]) {
+          ${CreditQueries.staffEdges}
         }
         relations {
           edges {

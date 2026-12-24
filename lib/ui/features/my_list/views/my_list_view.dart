@@ -4,26 +4,25 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/search/search_row.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/app_tab_header.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/inline_error_banner.dart';
-import 'package:anix/ui/core/widgets/media_type_selector.dart';
 import 'package:anix/ui/core/widgets/skeleton_loader.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/list_milestone_watch.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
+import 'package:anix/ui/features/my_list/views/my_list_filter_sheet.dart';
 import 'package:anix/ui/features/my_list/views/widgets/list_active_filters.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_discover_prompt.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_empty_state.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_entries_body.dart';
-import 'package:anix/ui/features/my_list/views/widgets/my_list_header_actions.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_page.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_planned_prompt.dart';
-import 'package:anix/ui/features/my_list/views/widgets/my_list_search_field.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_sections.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_signed_out.dart';
 import 'package:anix/ui/features/my_list/views/widgets/series_card.dart';
@@ -304,21 +303,17 @@ class _MyListViewState extends State<MyListView> {
             context.l10n.all;
         final isAllView = vm.selectedStatus == null;
 
-        final tools = Row(
-          children: [
-            Expanded(
-              child: MyListSearchField(
-                controller: _searchController,
-                viewModel: vm,
-              ),
-            ),
-            const SizedBox(width: 8),
-            MediaTypeSelector(
-              selected: vm.selectedType,
-              onChanged: vm.setSelectedType,
-              compact: true,
-            ),
-          ],
+        final tools = SearchRow(
+          controller: _searchController,
+          hintText: vm.selectedType == MediaType.anime
+              ? context.l10n.searchAnimeHint
+              : context.l10n.searchMangaHint,
+          onChanged: vm.setFilterQuery,
+          type: vm.selectedType,
+          onTypeChanged: vm.setSelectedType,
+          filterCount: vm.activeFilterCount,
+          onFilters: () =>
+              showMyListFilterSheet(context: context, viewModel: vm),
         );
         Widget body(List<MyListSection> sections) => MyListEntriesBody(
           // Each list starts at its own top.
@@ -377,10 +372,7 @@ class _MyListViewState extends State<MyListView> {
           body: SafeArea(
             child: Column(
               children: [
-                AppTabHeader(
-                  title: context.l10n.myList,
-                  trailing: MyListHeaderActions(viewModel: vm),
-                ),
+                AppTabHeader(title: context.l10n.myList),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: tools,

@@ -3,87 +3,96 @@ import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/favourite_button.dart';
-import 'package:anix/ui/core/widgets/media_cover.dart';
 import 'package:flutter/material.dart';
 
-/// The title's banner behind the favourite and "open on AniList" buttons.
+/// The buttons over a title's picture, always in place. Once the header has
+/// scrolled away ([solidity] 1) they sit on the page's color, with the name.
 class MediaDetailAppBar extends StatelessWidget {
   const MediaDetailAppBar({
     super.key,
     required this.media,
-    required this.accent,
+    required this.solidity,
     required this.isFavourite,
     required this.onToggleFavourite,
     required this.onOpenUrl,
   });
 
-  static const double _expandedHeight = 235;
-
-  /// How much of it scrolls away before only the buttons' row is left.
-  static const double collapsibleHeight = _expandedHeight - kToolbarHeight;
-
   final Media media;
-  final Color accent;
+  final double solidity;
   final bool? isFavourite;
   final VoidCallback onToggleFavourite;
   final ValueChanged<String> onOpenUrl;
 
+  static final IconButtonThemeData _round = IconButtonThemeData(
+    style: IconButton.styleFrom(
+      backgroundColor: AppTheme.surfaceElevated,
+      disabledBackgroundColor: AppTheme.surfaceElevated,
+      foregroundColor: AppTheme.textPrimary,
+      fixedSize: const Size.square(44),
+      minimumSize: const Size.square(44),
+      padding: EdgeInsets.zero,
+      iconSize: 21,
+      shape: const CircleBorder(),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    return SliverAppBar(
-      expandedHeight: _expandedHeight,
-      pinned: true,
-      backgroundColor: AppTheme.amoledBlack,
-      actions: [
-        FavouriteButton(isFavourite: isFavourite, onPressed: onToggleFavourite),
-        if (media.siteUrl != null && media.siteUrl!.isNotEmpty)
-          IconButton(
-            onPressed: () => onOpenUrl(media.siteUrl!),
-            icon: const Icon(AppIcons.openExternal),
-            tooltip: context.l10n.openOnAniList,
-          ),
-      ],
-      flexibleSpace: FlexibleSpaceBar(
-        background: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (media.bannerImage != null)
-              MediaCover(
-                imageUrl: media.bannerImage,
-                coverColorHex: media.coverColorHex,
-                borderRadius: 0,
-                decodeWidth: 1080,
-              )
-            else
-              Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      accent.withValues(alpha: 0.45),
-                      AppTheme.amoledBlack,
-                    ],
+    final siteUrl = media.siteUrl ?? '';
+    return ColoredBox(
+      color: AppTheme.amoledBlack.withValues(alpha: solidity),
+      child: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+        child: SizedBox(
+          height: kToolbarHeight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: IconButtonTheme(
+              data: _round,
+              child: Row(
+                spacing: 10,
+                children: [
+                  if (Navigator.canPop(context))
+                    IconButton(
+                      onPressed: () => Navigator.maybePop(context),
+                      icon: const Icon(AppIcons.chevronLeft),
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).backButtonTooltip,
+                    ),
+                  Expanded(
+                    child: solidity == 0
+                        ? const SizedBox.shrink()
+                        // The header already says it.
+                        : ExcludeSemantics(
+                            child: Text(
+                              media.title.userPreferred,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w800,
+                                color: AppTheme.textPrimary.withValues(
+                                  alpha: solidity,
+                                ),
+                              ),
+                            ),
+                          ),
                   ),
-                ),
-              ),
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    // Dark behind the buttons: a bright banner hid them.
-                    Colors.black.withValues(alpha: 0.6),
-                    Colors.black.withValues(alpha: 0.5),
-                    accent.withValues(alpha: 0.22),
-                    AppTheme.amoledBlack,
-                  ],
-                  stops: const [0.0, 0.26, 0.6, 1.0],
-                ),
+                  FavouriteButton(
+                    isFavourite: isFavourite,
+                    onPressed: onToggleFavourite,
+                  ),
+                  if (siteUrl.isNotEmpty)
+                    IconButton(
+                      onPressed: () => onOpenUrl(siteUrl),
+                      icon: const Icon(AppIcons.openExternal),
+                      tooltip: context.l10n.openOnAniList,
+                    ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

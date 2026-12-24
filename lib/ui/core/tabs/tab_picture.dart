@@ -2,6 +2,7 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/blurred_cover.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 /// The picture of a `TabHero`: a title's banner in its own colors, fading into the page; its
@@ -11,6 +12,24 @@ class TabPicture extends StatelessWidget {
 
   final Media media;
   final bool sharpCover;
+
+  /// The width a banner or a sharp cover is decoded at.
+  static const int _decodeWidth = 1900;
+
+  static bool _isBlurred(Media media, bool sharpCover) =>
+      media.bannerImage == null && media.bestCover != null && !sharpCover;
+
+  /// What the picture of [media] is drawn from, to load it beforehand.
+  static ImageProvider? imageOf(Media media, {bool sharpCover = false}) {
+    final url = media.bannerImage ?? media.bestCover;
+    if (url == null || url.isEmpty) return null;
+    return ResizeImage(
+      CachedNetworkImageProvider(url),
+      width: _isBlurred(media, sharpCover)
+          ? BlurredCover.bakeWidth
+          : _decodeWidth,
+    );
+  }
 
   /// How it darkens from top to bottom.
   static const _shade = (stops: [0.0, 0.45, 1.0], alphas: [0.55, 0.18, 1.0]);
@@ -26,8 +45,8 @@ class TabPicture extends StatelessWidget {
           // Ends a little above the shade, whose last row may be see-through.
           Padding(
             padding: const EdgeInsets.only(bottom: 2),
-            child: banner == null && cover != null && !sharpCover
-                ? BlurredCover(imageUrl: cover)
+            child: _isBlurred(media, sharpCover)
+                ? BlurredCover(imageUrl: cover!)
                 : MediaCover(
                     imageUrl: banner ?? cover,
                     // Faces are in the upper half of most covers.
@@ -35,7 +54,7 @@ class TabPicture extends StatelessWidget {
                         ? const Alignment(0, -0.5)
                         : Alignment.center,
                     borderRadius: 0,
-                    decodeWidth: 1900,
+                    decodeWidth: _decodeWidth,
                     hero: false,
                   ),
           ),

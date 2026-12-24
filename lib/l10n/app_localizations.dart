@@ -526,12 +526,6 @@ abstract class AppLocalizations {
   /// **'Where to read'**
   String get whereToRead;
 
-  /// No description provided for @linksAvailabilityNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Availability may vary by country.'**
-  String get linksAvailabilityNote;
-
   /// No description provided for @linkLanguageArabic.
   ///
   /// In en, this message translates to:
@@ -645,12 +639,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Episode {episode} airs in {countdown}'**
   String detailNextEpisode(int episode, String countdown);
-
-  /// No description provided for @detailCharacters.
-  ///
-  /// In en, this message translates to:
-  /// **'Characters & Voices'**
-  String get detailCharacters;
 
   /// No description provided for @staff.
   ///
@@ -801,12 +789,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get save;
-
-  /// No description provided for @sort.
-  ///
-  /// In en, this message translates to:
-  /// **'Sort'**
-  String get sort;
 
   /// No description provided for @duoAffinityTitle.
   ///
@@ -1167,6 +1149,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Filters'**
   String get filters;
+
+  /// No description provided for @sortAndFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort and filter'**
+  String get sortAndFilter;
 
   /// No description provided for @clearSearch.
   ///
@@ -2259,12 +2247,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search @{username}\'s manga...'**
   String searchUserMangaHint(String username);
-
-  /// No description provided for @viewModeTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'View mode'**
-  String get viewModeTooltip;
 
   /// No description provided for @friendScore.
   ///
@@ -3549,18 +3531,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remaining'**
   String get sortRemaining;
-
-  /// No description provided for @sortNewestFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'newest'**
-  String get sortNewestFirst;
-
-  /// No description provided for @sortOldestFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'oldest'**
-  String get sortOldestFirst;
 
   /// No description provided for @onThisDeviceHeader.
   ///
@@ -5506,36 +5476,6 @@ abstract class AppLocalizations {
   /// **'Your lists'**
   String get yourLists;
 
-  /// No description provided for @sortFlipHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap the chosen one again to flip it'**
-  String get sortFlipHint;
-
-  /// No description provided for @sortHighFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'highest'**
-  String get sortHighFirst;
-
-  /// No description provided for @sortLowFirst.
-  ///
-  /// In en, this message translates to:
-  /// **'lowest'**
-  String get sortLowFirst;
-
-  /// No description provided for @sortAToZ.
-  ///
-  /// In en, this message translates to:
-  /// **'A–Z'**
-  String get sortAToZ;
-
-  /// No description provided for @sortZToA.
-  ///
-  /// In en, this message translates to:
-  /// **'Z–A'**
-  String get sortZToA;
-
   /// No description provided for @yearSingle.
   ///
   /// In en, this message translates to:
@@ -6184,12 +6124,6 @@ abstract class AppLocalizations {
   /// **'Comments'**
   String get comments;
 
-  /// No description provided for @mediaTabCommunity.
-  ///
-  /// In en, this message translates to:
-  /// **'Community'**
-  String get mediaTabCommunity;
-
   /// No description provided for @mediaGenresAndTags.
   ///
   /// In en, this message translates to:
@@ -6219,12 +6153,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ranking'**
   String get mediaRankings;
-
-  /// No description provided for @mediaRankingPeriod.
-  ///
-  /// In en, this message translates to:
-  /// **'Period'**
-  String get mediaRankingPeriod;
 
   /// No description provided for @mediaRankingAllTime.
   ///
@@ -6393,6 +6321,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reading {title}'**
   String readingTitleLine(String title);
+
+  /// No description provided for @mediaTabCast.
+  ///
+  /// In en, this message translates to:
+  /// **'Cast'**
+  String get mediaTabCast;
+
+  /// No description provided for @mediaTabSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get mediaTabSocial;
+
+  /// No description provided for @seeAllOf.
+  ///
+  /// In en, this message translates to:
+  /// **'See all: {section}'**
+  String seeAllOf(String section);
+
+  /// No description provided for @voiceLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice language'**
+  String get voiceLanguage;
+
+  /// No description provided for @mediaStudios.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio and producers'**
+  String get mediaStudios;
+
+  /// No description provided for @mediaAuthors.
+  ///
+  /// In en, this message translates to:
+  /// **'Authors'**
+  String get mediaAuthors;
+
+  /// No description provided for @mediaInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'More info'**
+  String get mediaInformation;
+
+  /// No description provided for @mediaEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Episodes'**
+  String get mediaEpisodes;
+
+  /// No description provided for @mediaVolumes.
+  ///
+  /// In en, this message translates to:
+  /// **'Volumes'**
+  String get mediaVolumes;
+
+  /// No description provided for @mediaAired.
+  ///
+  /// In en, this message translates to:
+  /// **'Aired'**
+  String get mediaAired;
+
+  /// No description provided for @mediaPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get mediaPublished;
+
+  /// No description provided for @dateRangeOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – now'**
+  String dateRangeOngoing(String start);
+
+  /// No description provided for @titleRomajiShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Romaji'**
+  String get titleRomajiShort;
+
+  /// No description provided for @titleNativeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Native'**
+  String get titleNativeShort;
+
+  /// No description provided for @minutesEach.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesEach(int count);
+
+  /// No description provided for @trailer.
+  ///
+  /// In en, this message translates to:
+  /// **'Trailer'**
+  String get trailer;
+
+  /// No description provided for @showAsTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a table'**
+  String get showAsTable;
+
+  /// No description provided for @showAsChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a chart'**
+  String get showAsChart;
+
+  /// No description provided for @castEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No cast yet'**
+  String get castEmptyTitle;
+
+  /// No description provided for @castEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'AniList has no characters or staff for this title.'**
+  String get castEmptyMessage;
+
+  /// No description provided for @threadEpisode.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Episode} other{Episodes}}'**
+  String threadEpisode(int count);
+
+  /// No description provided for @threadChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Chapter} other{Chapters}}'**
+  String threadChapter(int count);
 }
 
 class _AppLocalizationsDelegate

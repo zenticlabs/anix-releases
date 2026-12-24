@@ -15,6 +15,7 @@ class StatsDonutChart extends StatelessWidget {
     required this.onSelect,
     required this.minHeight,
     this.legendFlex = 9,
+    this.colors,
   });
 
   final List<({String label, int count})> items;
@@ -24,6 +25,9 @@ class StatsDonutChart extends StatelessWidget {
 
   /// Width of the list against 11 for the ring; more for long names.
   final int legendFlex;
+
+  /// One per item, when they mean something; else shades of the accent.
+  final List<Color>? colors;
 
   static List<Color> _colors(Color primary) => [
     primary,
@@ -37,7 +41,8 @@ class StatsDonutChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = _colors(Theme.of(context).colorScheme.primary);
+    final colors =
+        this.colors ?? _colors(Theme.of(context).colorScheme.primary);
     final total = items.fold<int>(0, (sum, item) => sum + item.count);
     final share = items[selectedIndex].count / math.max(1, total) * 100;
 

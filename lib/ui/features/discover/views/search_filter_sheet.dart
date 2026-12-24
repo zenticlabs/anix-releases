@@ -8,6 +8,7 @@ import 'package:anix/ui/core/widgets/multi_pick_field.dart';
 import 'package:anix/ui/core/widgets/tags_field.dart';
 import 'package:anix/ui/core/widgets/year_range_field.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
+import 'package:anix/ui/features/discover/views/widgets/discover_filter_labels.dart';
 import 'package:flutter/material.dart';
 
 class SearchFilterSheet extends StatefulWidget {
@@ -57,20 +58,6 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
 
   static const _animeFormats = ['TV', 'MOVIE', 'OVA', 'ONA', 'SPECIAL'];
   static const _mangaFormats = ['MANGA', 'NOVEL', 'ONE_SHOT'];
-
-  Map<String, String> get _statuses => {
-    'RELEASING': context.l10n.mediaStatusReleasing,
-    'FINISHED': context.l10n.mediaStatusFinished,
-    'NOT_YET_RELEASED': context.l10n.comingSoon,
-    'HIATUS': context.l10n.hiatus,
-  };
-
-  Map<String, String> get _sorts => {
-    'TRENDING_DESC': context.l10n.sortTrending,
-    'POPULARITY_DESC': context.l10n.sortPopularity,
-    'SCORE_DESC': context.l10n.sortTopScore,
-    'START_DATE_DESC': context.l10n.sortNewest,
-  };
 
   late DiscoverFilter _draft;
 
@@ -140,7 +127,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
     );
 
     return FilterSheetScaffold(
-      title: l10n.filters,
+      title: l10n.sortAndFilter,
       onClear: _draft.hasActiveFilters || _draft.sort != 'TRENDING_DESC'
           ? () => setState(() {
               _draft = (widget.resetFilter ?? DiscoverFilter(type: _draft.type))
@@ -158,7 +145,8 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
             label: l10n.sortBy,
             value: _draft.sort,
             options: [
-              for (final e in _sorts.entries) (value: e.key, label: e.value),
+              for (final e in discoverSortLabels(l10n).entries)
+                (value: e.key, label: e.value),
             ],
             onChanged: (sort) =>
                 setState(() => _draft = _draft.copyWith(sort: sort)),
@@ -168,7 +156,8 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
             value: _draft.status,
             options: [
               (value: null, label: l10n.all),
-              for (final e in _statuses.entries) (value: e.key, label: e.value),
+              for (final e in discoverStatusLabels(l10n).entries)
+                (value: e.key, label: e.value),
             ],
             onChanged: (status) => setState(
               () => _draft = status == null

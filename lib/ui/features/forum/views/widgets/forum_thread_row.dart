@@ -1,17 +1,25 @@
 import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_date.dart';
+import 'package:anix/ui/features/forum/views/widgets/forum_reply_count.dart';
 import 'package:flutter/material.dart';
 
 /// A discussion in a list, flat on the page. Its text stays out: it may
 /// spoil. A tap opens it.
 class ForumThreadRow extends StatelessWidget {
-  const ForumThreadRow({super.key, required this.thread, required this.onTap});
+  const ForumThreadRow({
+    super.key,
+    required this.thread,
+    required this.onTap,
+    this.sideInset = 0,
+  });
 
   final ForumThread thread;
   final VoidCallback onTap;
+
+  /// Between its text and its edges, inside a card.
+  final double sideInset;
 
   static const TextStyle _detailStyle = TextStyle(
     fontSize: 12,
@@ -29,7 +37,7 @@ class ForumThreadRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: EdgeInsets.symmetric(vertical: 14, horizontal: sideInset),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -60,17 +68,7 @@ class ForumThreadRow extends StatelessWidget {
                 ),
                 if (hasReplies) ...[
                   const SizedBox(width: 12),
-                  const Icon(
-                    AppIcons.comment,
-                    size: 14,
-                    color: AppTheme.textMuted,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${thread.replyCount}',
-                    semanticsLabel: l10n.commentsCount(thread.replyCount),
-                    style: _detailStyle,
-                  ),
+                  ForumReplyCount(thread.replyCount),
                 ],
               ],
             ),

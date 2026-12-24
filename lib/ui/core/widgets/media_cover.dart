@@ -4,6 +4,7 @@ import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/core/widgets/cover_hero.dart';
+import 'package:anix/ui/core/widgets/section_blend.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
@@ -72,7 +73,9 @@ class MediaCover extends StatelessWidget {
               fit: BoxFit.cover,
               alignment: alignment,
               memCacheWidth: _decodeWidth(context),
-              fadeInDuration: const Duration(milliseconds: 120),
+              fadeInDuration: SectionBlend.isBlending(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 120),
               fadeOutDuration: Duration.zero,
               placeholder: (context, url) => Container(
                 decoration: BoxDecoration(
