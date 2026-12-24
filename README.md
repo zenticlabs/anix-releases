@@ -27,7 +27,7 @@ A free, unofficial Android app for <a href="https://anilist.co">AniList</a>.</p>
 </p>
 
 <p align="center">
-<img src="docs/img/readme/detail.webp" width="49.3%" alt="Get to know every title: its synopsis, tags, where to watch and characters">
+<img src="docs/img/readme/detail.webp" width="49.3%" alt="Get to know every title: its synopsis, what friends think of it, tags, studio and where to watch">
 <img src="docs/img/readme/year.webp" width="49.3%" alt="Your year in pictures: two of the pictures AniX makes to share">
 </p>
 
