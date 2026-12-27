@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:anix/data/services/auth_storage_service.dart';
+import 'package:anix/domain/models/social_page.dart';
 import 'package:anix/domain/models/social_user.dart';
 
 /// What the Feed keeps on the device between launches.
@@ -8,6 +9,14 @@ class FeedPreferencesRepository {
   FeedPreferencesRepository({required this._storage});
 
   final AuthStorageService _storage;
+
+  /// The page the Feed tab was left on.
+  Future<SocialPage> loadSocialPage() async =>
+      SocialPage.values.asNameMap()[await _storage.getSocialPage()] ??
+      SocialPage.feed;
+
+  Future<void> saveSocialPage(SocialPage page) =>
+      _storage.saveSocialPage(page.name);
 
   /// The "watching now" row of [userId]: the updates already shown in front
   /// (`watchingUpdateKey`) and the turn of the others (media ids).

@@ -65,6 +65,30 @@ Future<bool> confirmDeleteActivityDialog(
   return confirmed == true;
 }
 
+Future<bool> confirmDeleteCommentDialog(BuildContext context) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: Text(context.l10n.deleteCommentQuestion),
+      content: Text(context.l10n.deleteCommentExplanation),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: Text(context.l10n.cancel),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: Text(
+            context.l10n.delete,
+            style: TextStyle(color: Theme.of(dialogContext).colorScheme.error),
+          ),
+        ),
+      ],
+    ),
+  );
+  return confirmed == true;
+}
+
 class ActivityRepliesSheet extends StatefulWidget {
   const ActivityRepliesSheet({
     super.key,
@@ -144,29 +168,8 @@ class _ActivityRepliesSheetState extends State<ActivityRepliesSheet> {
   }
 
   Future<void> _confirmDeleteReply(ActivityReplyItem reply) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(context.l10n.deleteCommentQuestion),
-        content: Text(context.l10n.deleteCommentExplanation),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(
-              context.l10n.delete,
-              style: TextStyle(
-                color: Theme.of(dialogContext).colorScheme.error,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
+    final confirmed = await confirmDeleteCommentDialog(context);
+    if (!confirmed || !mounted) return;
     await _vm.deleteReply(reply);
   }
 

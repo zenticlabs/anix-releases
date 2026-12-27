@@ -17,10 +17,14 @@ class ForumCommentTile extends StatelessWidget {
     required this.revealed,
     required this.onReveal,
     required this.onOpenUrl,
-    required this.onOpenUser,
-    required this.onOpenImage,
-    required this.onLike,
+    this.onOpenUser,
+    this.onOpenImage,
+    this.onLike,
+    this.onReply,
     this.onReport,
+    this.onDelete,
+    this.picture,
+    this.state,
   });
 
   final ForumCommentRow row;
@@ -29,18 +33,30 @@ class ForumCommentTile extends StatelessWidget {
   final Set<int> revealed;
   final ValueChanged<int> onReveal;
   final ValueChanged<String> onOpenUrl;
-  final ValueChanged<String> onOpenUser;
-  final ValueChanged<String> onOpenImage;
-  final VoidCallback onLike;
 
-  /// Null for the viewer's own.
+  /// Null when the names lead nowhere.
+  final ValueChanged<String>? onOpenUser;
+  final ValueChanged<String>? onOpenImage;
+
+  /// Null for one others don't see.
+  final VoidCallback? onLike;
+
+  /// See [ForumPostActions].
+  final VoidCallback? onReply;
   final VoidCallback? onReport;
+  final VoidCallback? onDelete;
 
-  static const double _avatarSize = 28;
+  /// In place of the author's.
+  final Widget? picture;
+
+  /// Before what can be done with it.
+  final Widget? state;
+
+  static const double avatarSize = 28;
   static const double _headerHeight = 44;
 
   /// From one picture to the next step's, which sits under the text.
-  static const double _step = _avatarSize + 10;
+  static const double _step = avatarSize + 10;
 
   @override
   Widget build(BuildContext context) {
@@ -74,6 +90,11 @@ class ForumCommentTile extends StatelessWidget {
                 ),
               ),
             ),
+            if (state case final state?)
+              Padding(
+                padding: const EdgeInsets.only(left: _step, top: 8),
+                child: state,
+              ),
             // The heart's own padding hangs left of the text's edge.
             Padding(
               padding: const EdgeInsets.only(left: _step - 8),
@@ -81,7 +102,9 @@ class ForumCommentTile extends StatelessWidget {
                 isLiked: comment.isLiked,
                 likeCount: comment.likeCount,
                 onLike: onLike,
+                onReply: onReply,
                 onReport: onReport,
+                onDelete: onDelete,
               ),
             ),
           ],
@@ -100,7 +123,9 @@ class ForumCommentTile extends StatelessWidget {
       comment.createdAt,
     ).replaceAll(' ', '\u00A0');
     return InkWell(
-      onTap: name.isEmpty ? null : () => onOpenUser(name),
+      onTap: name.isEmpty || onOpenUser == null
+          ? null
+          : () => onOpenUser!(name),
       borderRadius: BorderRadius.circular(10),
       child: Row(
         // The lines point at the picture, however tall the name gets.
@@ -109,16 +134,18 @@ class ForumCommentTile extends StatelessWidget {
           SizedBox(
             height: _headerHeight,
             child: Center(
-              child: ClipOval(
-                child: MediaCover(
-                  imageUrl: comment.user.avatarUrl,
-                  width: _avatarSize,
-                  height: _avatarSize,
-                ),
-              ),
+              child:
+                  picture ??
+                  ClipOval(
+                    child: MediaCover(
+                      imageUrl: comment.user.avatarUrl,
+                      width: avatarSize,
+                      height: avatarSize,
+                    ),
+                  ),
             ),
           ),
-          const SizedBox(width: _step - _avatarSize),
+          const SizedBox(width: _step - avatarSize),
           Expanded(
             child: Container(
               constraints: const BoxConstraints(minHeight: _headerHeight),
@@ -174,7 +201,7 @@ class _AnswerLines extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const picture = ForumCommentTile._avatarSize / 2;
+    const picture = ForumCommentTile.avatarSize / 2;
     const middle = ForumCommentTile._headerHeight / 2;
     final paint = Paint()
       ..color = AppTheme.borderSubtle

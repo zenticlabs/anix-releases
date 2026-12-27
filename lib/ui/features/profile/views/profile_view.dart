@@ -37,8 +37,11 @@ class ProfileView extends StatefulWidget {
     required this.authViewModel,
     required this.myListViewModel,
     this.scrollController,
+    this.onOpenAniXForum,
   });
 
+  /// Leads to AniX's own forum, when there is one.
+  final VoidCallback? onOpenAniXForum;
   final ProfileViewModel viewModel;
   final AuthViewModel authViewModel;
   final MyListViewModel myListViewModel;
@@ -127,7 +130,11 @@ class ProfileViewState extends State<ProfileView> {
   }
 
   void _openSettings() {
-    AppRoutes.settings(context, onOpenMalImport: _openMalImport);
+    AppRoutes.settings(
+      context,
+      onOpenMalImport: _openMalImport,
+      onOpenAniXForum: widget.onOpenAniXForum,
+    );
   }
 
   Future<void> _openMalImport() async {

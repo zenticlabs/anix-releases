@@ -1306,58 +1306,94 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get continueAction;
 
-  /// No description provided for @watching.
+  /// No description provided for @onboardingTrack.
   ///
   /// In en, this message translates to:
-  /// **'Watching'**
-  String get watching;
+  /// **'Track'**
+  String get onboardingTrack;
 
-  /// No description provided for @onboardingDemoProgress.
+  /// No description provided for @onboardingEpisodes.
   ///
   /// In en, this message translates to:
-  /// **'Ep 12 / 24'**
-  String get onboardingDemoProgress;
+  /// **'New episodes'**
+  String get onboardingEpisodes;
 
-  /// No description provided for @onboardingDemoFeedLabel.
+  /// No description provided for @onboardingCompare.
   ///
   /// In en, this message translates to:
-  /// **'Feed · now'**
-  String get onboardingDemoFeedLabel;
+  /// **'Compare'**
+  String get onboardingCompare;
 
-  /// No description provided for @onboardingDemoFeedText.
+  /// No description provided for @onboardingTrackTitle.
   ///
   /// In en, this message translates to:
-  /// **'Bia watched ep 5'**
-  String get onboardingDemoFeedText;
+  /// **'Always know where you left off.'**
+  String get onboardingTrackTitle;
 
-  /// No description provided for @onboardingDemoDuoLabel.
+  /// No description provided for @onboardingTrackMessage.
   ///
   /// In en, this message translates to:
-  /// **'in common on Duo'**
-  String get onboardingDemoDuoLabel;
+  /// **'Track anime and manga, and pick up right at the next episode or chapter.'**
+  String get onboardingTrackMessage;
 
-  /// No description provided for @onboardingMascotLabel.
+  /// No description provided for @onboardingEpisodesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Suri, the AniX mascot, waving'**
-  String get onboardingMascotLabel;
+  /// **'Be there when it comes out.'**
+  String get onboardingEpisodesTitle;
 
-  /// No description provided for @onboardingTagline.
+  /// No description provided for @onboardingEpisodesMessage.
   ///
   /// In en, this message translates to:
-  /// **'Track your anime and manga, rate them and compare your taste with your friends\'.'**
-  String get onboardingTagline;
+  /// **'Get a notification when an episode of something you watch comes out.'**
+  String get onboardingEpisodesMessage;
 
-  /// No description provided for @onboardingNoAccount.
+  /// No description provided for @onboardingCompareTitle.
   ///
   /// In en, this message translates to:
-  /// **'No account yet? AniList is free and you can create one when you sign in.'**
-  String get onboardingNoAccount;
+  /// **'See how well you two match.'**
+  String get onboardingCompareTitle;
+
+  /// No description provided for @onboardingCompareMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare your list with a friend’s and see what you have in common.'**
+  String get onboardingCompareMessage;
+
+  /// No description provided for @onboardingDemoEpisodeOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode {episode} is out'**
+  String onboardingDemoEpisodeOut(int episode);
+
+  /// No description provided for @onboardingDemoPair.
+  ///
+  /// In en, this message translates to:
+  /// **'You and mika'**
+  String get onboardingDemoPair;
+
+  /// No description provided for @onboardingDemoInCommon.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} titles in common'**
+  String onboardingDemoInCommon(int count);
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with AniList'**
+  String get onboardingContinue;
+
+  /// No description provided for @onboardingCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get onboardingCreateAccount;
 
   /// No description provided for @onboardingJustBrowsing.
   ///
   /// In en, this message translates to:
-  /// **'I just want to look around'**
+  /// **'Look around first'**
   String get onboardingJustBrowsing;
 
   /// No description provided for @favoriteInCommon.
@@ -6453,6 +6489,1266 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{Chapter} other{Chapters}}'**
   String threadChapter(int count);
+
+  /// No description provided for @forumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forum'**
+  String get forumTitle;
+
+  /// No description provided for @forumSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search the forum'**
+  String get forumSearchHint;
+
+  /// No description provided for @forumBusiest.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get forumBusiest;
+
+  /// No description provided for @forumLastReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reply {when}'**
+  String forumLastReply(String when);
+
+  /// No description provided for @forumReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No replies} =1{1 reply} other{{count} replies}}'**
+  String forumReplies(int count);
+
+  /// No description provided for @forumLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the forum'**
+  String get forumLoadError;
+
+  /// No description provided for @forumNoMatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No discussion found'**
+  String get forumNoMatchTitle;
+
+  /// No description provided for @forumNoMatchMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try other words or another category.'**
+  String get forumNoMatchMessage;
+
+  /// No description provided for @threadSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get threadSortNewest;
+
+  /// No description provided for @threadOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get threadOrder;
+
+  /// No description provided for @threadLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked: takes no new replies'**
+  String get threadLocked;
+
+  /// No description provided for @forumCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get forumCategory;
+
+  /// No description provided for @forumCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get forumCategoryAll;
+
+  /// No description provided for @forumCategoryAnime.
+  ///
+  /// In en, this message translates to:
+  /// **'Anime'**
+  String get forumCategoryAnime;
+
+  /// No description provided for @forumCategoryManga.
+  ///
+  /// In en, this message translates to:
+  /// **'Manga'**
+  String get forumCategoryManga;
+
+  /// No description provided for @forumCategoryReleases.
+  ///
+  /// In en, this message translates to:
+  /// **'Episodes and chapters'**
+  String get forumCategoryReleases;
+
+  /// No description provided for @forumCategoryRecommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get forumCategoryRecommendations;
+
+  /// No description provided for @forumCategoryNews.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get forumCategoryNews;
+
+  /// No description provided for @forumCategoryGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get forumCategoryGeneral;
+
+  /// No description provided for @forumCategoryLightNovels.
+  ///
+  /// In en, this message translates to:
+  /// **'Light novels'**
+  String get forumCategoryLightNovels;
+
+  /// No description provided for @forumCategoryVisualNovels.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual novels'**
+  String get forumCategoryVisualNovels;
+
+  /// No description provided for @forumCategoryGaming.
+  ///
+  /// In en, this message translates to:
+  /// **'Gaming'**
+  String get forumCategoryGaming;
+
+  /// No description provided for @forumCategoryMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get forumCategoryMusic;
+
+  /// No description provided for @forumCategoryForumGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Forum games'**
+  String get forumCategoryForumGames;
+
+  /// No description provided for @forumCategoryEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get forumCategoryEvents;
+
+  /// No description provided for @forumCategoryApps.
+  ///
+  /// In en, this message translates to:
+  /// **'AniList apps'**
+  String get forumCategoryApps;
+
+  /// No description provided for @forumCategoryListCustomisation.
+  ///
+  /// In en, this message translates to:
+  /// **'List customisation'**
+  String get forumCategoryListCustomisation;
+
+  /// No description provided for @forumCategorySiteFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Site feedback'**
+  String get forumCategorySiteFeedback;
+
+  /// No description provided for @forumCategoryBugReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug reports'**
+  String get forumCategoryBugReports;
+
+  /// No description provided for @forumCategoryAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'Site announcements'**
+  String get forumCategoryAnnouncements;
+
+  /// No description provided for @reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get reply;
+
+  /// No description provided for @replyWriteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your reply'**
+  String get replyWriteHint;
+
+  /// No description provided for @replySend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get replySend;
+
+  /// No description provided for @replyPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get replyPreview;
+
+  /// No description provided for @replyKeepWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get replyKeepWriting;
+
+  /// No description provided for @replyPosted.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply posted on AniList!'**
+  String get replyPosted;
+
+  /// No description provided for @signInToReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your AniList account to reply.'**
+  String get signInToReply;
+
+  /// No description provided for @markBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get markBold;
+
+  /// No description provided for @markItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get markItalic;
+
+  /// No description provided for @markLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get markLink;
+
+  /// No description provided for @markSpoiler.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiler'**
+  String get markSpoiler;
+
+  /// No description provided for @aniXForumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AniX forum'**
+  String get aniXForumTitle;
+
+  /// No description provided for @aniXForumLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Help make the app better'**
+  String get aniXForumLine;
+
+  /// No description provided for @aniXForumAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s missing in AniX?'**
+  String get aniXForumAsk;
+
+  /// No description provided for @aniXWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get aniXWrite;
+
+  /// No description provided for @aniXSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get aniXSuggestions;
+
+  /// No description provided for @aniXProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get aniXProblems;
+
+  /// No description provided for @aniXQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get aniXQuestions;
+
+  /// No description provided for @aniXCriticisms.
+  ///
+  /// In en, this message translates to:
+  /// **'Criticism'**
+  String get aniXCriticisms;
+
+  /// No description provided for @aniXOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Other topics'**
+  String get aniXOthers;
+
+  /// No description provided for @aniXSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get aniXSuggestion;
+
+  /// No description provided for @aniXProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get aniXProblem;
+
+  /// No description provided for @aniXQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get aniXQuestion;
+
+  /// No description provided for @aniXCriticism.
+  ///
+  /// In en, this message translates to:
+  /// **'Criticism'**
+  String get aniXCriticism;
+
+  /// No description provided for @aniXOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get aniXOther;
+
+  /// No description provided for @aniXSuggestionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Something new or different'**
+  String get aniXSuggestionHint;
+
+  /// No description provided for @aniXProblemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Something broken'**
+  String get aniXProblemHint;
+
+  /// No description provided for @aniXQuestionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How to do something'**
+  String get aniXQuestionHint;
+
+  /// No description provided for @aniXCriticismHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What isn\'t good'**
+  String get aniXCriticismHint;
+
+  /// No description provided for @aniXSuggest.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest'**
+  String get aniXSuggest;
+
+  /// No description provided for @aniXTellProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report one'**
+  String get aniXTellProblem;
+
+  /// No description provided for @aniXAskQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get aniXAskQuestion;
+
+  /// No description provided for @aniXCriticize.
+  ///
+  /// In en, this message translates to:
+  /// **'Criticize'**
+  String get aniXCriticize;
+
+  /// No description provided for @aniXMostVotedFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Most voted first'**
+  String get aniXMostVotedFirst;
+
+  /// No description provided for @aniXNewestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get aniXNewestFirst;
+
+  /// No description provided for @aniXLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get aniXLatest;
+
+  /// No description provided for @aniXMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Yours'**
+  String get aniXMine;
+
+  /// No description provided for @aniXMineOnlyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this phone opens this list'**
+  String get aniXMineOnlyHere;
+
+  /// No description provided for @aniXMineCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing yet} =1{1 post} other{{count} posts}}'**
+  String aniXMineCount(int count);
+
+  /// No description provided for @aniXMineNews.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing new} =1{1 with news from AniX} other{{count} with news from AniX}}'**
+  String aniXMineNews(int count);
+
+  /// No description provided for @aniXMineEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing of yours here'**
+  String get aniXMineEmptyTitle;
+
+  /// No description provided for @aniXMineEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'What you write shows in this list.'**
+  String get aniXMineEmptyMessage;
+
+  /// No description provided for @aniXEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet'**
+  String get aniXEmptyTitle;
+
+  /// No description provided for @aniXEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first to send an idea, a question or criticism.'**
+  String get aniXEmptyMessage;
+
+  /// No description provided for @aniXEmptyTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'What you approve shows up here.'**
+  String get aniXEmptyTeam;
+
+  /// No description provided for @aniXProgressReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get aniXProgressReceived;
+
+  /// No description provided for @aniXProgressPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get aniXProgressPlanned;
+
+  /// No description provided for @aniXProgressStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get aniXProgressStarted;
+
+  /// No description provided for @aniXProgressDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get aniXProgressDone;
+
+  /// No description provided for @aniXProgressDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Not planned'**
+  String get aniXProgressDeclined;
+
+  /// No description provided for @aniXProgressAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get aniXProgressAnswered;
+
+  /// No description provided for @aniXProblemReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get aniXProblemReceived;
+
+  /// No description provided for @aniXProblemStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Being fixed'**
+  String get aniXProblemStarted;
+
+  /// No description provided for @aniXProblemDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get aniXProblemDone;
+
+  /// No description provided for @aniXProblemDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Not planned'**
+  String get aniXProblemDeclined;
+
+  /// No description provided for @aniXWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for approval'**
+  String get aniXWaiting;
+
+  /// No description provided for @aniXRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not published'**
+  String get aniXRefused;
+
+  /// No description provided for @aniXWaitingExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'For now only you see it. We\'ll let you know when everyone can.'**
+  String get aniXWaitingExplanation;
+
+  /// No description provided for @aniXRefusedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'It wasn\'t published'**
+  String get aniXRefusedTitle;
+
+  /// No description provided for @aniXRefusalOffTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'This place is only about the app.'**
+  String get aniXRefusalOffTopic;
+
+  /// No description provided for @aniXRefusalDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already one like it.'**
+  String get aniXRefusalDuplicate;
+
+  /// No description provided for @aniXRefusalOffensive.
+  ///
+  /// In en, this message translates to:
+  /// **'It has something offensive, or spam.'**
+  String get aniXRefusalOffensive;
+
+  /// No description provided for @aniXRefusalOther.
+  ///
+  /// In en, this message translates to:
+  /// **'It does not fit here.'**
+  String get aniXRefusalOther;
+
+  /// No description provided for @aniXTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to AniX'**
+  String get aniXTalk;
+
+  /// No description provided for @aniXAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'AniX answered'**
+  String get aniXAnswered;
+
+  /// No description provided for @aniXReceivedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We got it'**
+  String get aniXReceivedTitle;
+
+  /// No description provided for @aniXReceivedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'AniX hasn\'t answered yet. It shows here when something changes.'**
+  String get aniXReceivedMessage;
+
+  /// No description provided for @aniXWantToo.
+  ///
+  /// In en, this message translates to:
+  /// **'Me too'**
+  String get aniXWantToo;
+
+  /// No description provided for @aniXHappensToo.
+  ///
+  /// In en, this message translates to:
+  /// **'Happens to me too'**
+  String get aniXHappensToo;
+
+  /// No description provided for @aniXPeopleToo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{} =1{1 person too} other{{count} people too}}'**
+  String aniXPeopleToo(int count);
+
+  /// No description provided for @aniXReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies'**
+  String get aniXReplies;
+
+  /// No description provided for @aniXNoReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody else has replied yet.'**
+  String get aniXNoReplies;
+
+  /// No description provided for @aniXPrivateTalk.
+  ///
+  /// In en, this message translates to:
+  /// **'Private conversation'**
+  String get aniXPrivateTalk;
+
+  /// No description provided for @aniXPrivateExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you and AniX see this conversation'**
+  String get aniXPrivateExplanation;
+
+  /// No description provided for @aniXMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get aniXMessage;
+
+  /// No description provided for @aniXAskType.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to tell us?'**
+  String get aniXAskType;
+
+  /// No description provided for @aniXTitleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get aniXTitleHint;
+
+  /// No description provided for @aniXTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us more'**
+  String get aniXTextHint;
+
+  /// No description provided for @aniXWhoSees.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it?'**
+  String get aniXWhoSees;
+
+  /// No description provided for @aniXEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get aniXEveryone;
+
+  /// No description provided for @aniXEveryoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shows after it is approved'**
+  String get aniXEveryoneHint;
+
+  /// No description provided for @aniXOnlyAniX.
+  ///
+  /// In en, this message translates to:
+  /// **'Only AniX'**
+  String get aniXOnlyAniX;
+
+  /// No description provided for @aniXOnlyAniXHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A private conversation'**
+  String get aniXOnlyAniXHint;
+
+  /// No description provided for @aniXSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We got it!'**
+  String get aniXSentTitle;
+
+  /// No description provided for @aniXSentPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone sees it after it is approved. We\'ll let you know when AniX answers.'**
+  String get aniXSentPublic;
+
+  /// No description provided for @aniXSentPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you and AniX see it. We\'ll let you know when it answers.'**
+  String get aniXSentPrivate;
+
+  /// No description provided for @aniXSeeMine.
+  ///
+  /// In en, this message translates to:
+  /// **'See mine'**
+  String get aniXSeeMine;
+
+  /// No description provided for @aniXShowsAfterApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone sees it after it is approved.'**
+  String get aniXShowsAfterApproval;
+
+  /// No description provided for @aniXReportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s wrong?'**
+  String get aniXReportTitle;
+
+  /// No description provided for @aniXReportSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or advertising'**
+  String get aniXReportSpam;
+
+  /// No description provided for @aniXReportAbuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Insults or harassment'**
+  String get aniXReportAbuse;
+
+  /// No description provided for @aniXReportSpoiler.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoiler without warning'**
+  String get aniXReportSpoiler;
+
+  /// No description provided for @aniXReportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get aniXReportOther;
+
+  /// No description provided for @aniXReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get aniXReported;
+
+  /// No description provided for @aniXBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block this person'**
+  String get aniXBlock;
+
+  /// No description provided for @aniXBlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You no longer see what they write here'**
+  String get aniXBlockHint;
+
+  /// No description provided for @aniXBlockedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Person blocked'**
+  String get aniXBlockedDone;
+
+  /// No description provided for @aniXBlockedPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked people'**
+  String get aniXBlockedPeople;
+
+  /// No description provided for @aniXUnblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get aniXUnblock;
+
+  /// No description provided for @aniXDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete it?'**
+  String get aniXDeleteQuestion;
+
+  /// No description provided for @aniXDeleteExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'The replies go with it. This can\'t be undone.'**
+  String get aniXDeleteExplanation;
+
+  /// No description provided for @aniXDeleteReplyExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This can\'t be undone.'**
+  String get aniXDeleteReplyExplanation;
+
+  /// No description provided for @aniXDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted'**
+  String get aniXDeleted;
+
+  /// No description provided for @aniXErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my forum data'**
+  String get aniXErase;
+
+  /// No description provided for @aniXEraseQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything in the forum?'**
+  String get aniXEraseQuestion;
+
+  /// No description provided for @aniXEraseExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'What was written and voted on this phone, in AniX\'s forum, goes away, and this can\'t be undone. Your AniList account doesn\'t change.'**
+  String get aniXEraseExplanation;
+
+  /// No description provided for @aniXErased.
+  ///
+  /// In en, this message translates to:
+  /// **'Forum data deleted'**
+  String get aniXErased;
+
+  /// No description provided for @aniXTermsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'What you write in AniX\'s forum shows with your AniList name and picture. If it is for everyone, only after it is approved. No harassment, hate, threats, sexual content, spam or anything illegal.'**
+  String get aniXTermsMessage;
+
+  /// No description provided for @aniXKeeps.
+  ///
+  /// In en, this message translates to:
+  /// **'What the forum keeps'**
+  String get aniXKeeps;
+
+  /// No description provided for @aniXKeepsName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your AniList name and picture'**
+  String get aniXKeepsName;
+
+  /// No description provided for @aniXKeepsPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'What you write and your votes'**
+  String get aniXKeepsPosts;
+
+  /// No description provided for @aniXKeepsNoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Never access to your account, nor your lists'**
+  String get aniXKeepsNoAccess;
+
+  /// No description provided for @aniXKeepsOnlyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'“Yours” only opens on this phone. If you change phones or reinstall the app, you no longer see what you wrote'**
+  String get aniXKeepsOnlyHere;
+
+  /// No description provided for @aniXKeepsErase.
+  ///
+  /// In en, this message translates to:
+  /// **'You delete everything whenever you want, in “Yours”'**
+  String get aniXKeepsErase;
+
+  /// No description provided for @helpAndSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and suggestions'**
+  String get helpAndSuggestions;
+
+  /// No description provided for @helpAndSuggestionsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas, problems and questions'**
+  String get helpAndSuggestionsSubtitle;
+
+  /// No description provided for @aniXErrorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The forum is not answering now. Try again later.'**
+  String get aniXErrorUnavailable;
+
+  /// No description provided for @aniXErrorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This is no longer here.'**
+  String get aniXErrorNotFound;
+
+  /// No description provided for @aniXErrorLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You sent a lot already. Wait for AniX to see it or try again tomorrow.'**
+  String get aniXErrorLimit;
+
+  /// No description provided for @aniXErrorTooFast.
+  ///
+  /// In en, this message translates to:
+  /// **'Too fast. Try again in a minute.'**
+  String get aniXErrorTooFast;
+
+  /// No description provided for @aniXErrorTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'The text is too long.'**
+  String get aniXErrorTooLong;
+
+  /// No description provided for @aniXErrorBanned.
+  ///
+  /// In en, this message translates to:
+  /// **'You can no longer write in this forum.'**
+  String get aniXErrorBanned;
+
+  /// No description provided for @aniXErrorLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This discussion no longer takes replies.'**
+  String get aniXErrorLocked;
+
+  /// No description provided for @aniXErrorNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This was not published yet.'**
+  String get aniXErrorNotOpen;
+
+  /// No description provided for @aniXErrorKey.
+  ///
+  /// In en, this message translates to:
+  /// **'The phone couldn\'t save what opens your posts. Try again.'**
+  String get aniXErrorKey;
+
+  /// No description provided for @aniXSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your AniList account to take part.'**
+  String get aniXSignIn;
+
+  /// No description provided for @aniXPublicKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, suggestion{Public suggestion} problem{Public problem} question{Public question} criticism{Public criticism} other{Public, other topic}}'**
+  String aniXPublicKind(String type);
+
+  /// No description provided for @aniXPrivateKind.
+  ///
+  /// In en, this message translates to:
+  /// **'{type, select, suggestion{Private suggestion} problem{Private problem} question{Private question} criticism{Private criticism} other{Private, other topic}}'**
+  String aniXPrivateKind(String type);
+
+  /// No description provided for @aniXSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone sees it'**
+  String get aniXSeen;
+
+  /// No description provided for @aniXMoreOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get aniXMoreOptions;
+
+  /// No description provided for @aniXNewAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'News from AniX'**
+  String get aniXNewAnswer;
+
+  /// No description provided for @aniXModeration.
+  ///
+  /// In en, this message translates to:
+  /// **'Moderation'**
+  String get aniXModeration;
+
+  /// No description provided for @aniXWaitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing waiting} =1{1 waiting} other{{count} waiting}}'**
+  String aniXWaitingCount(int count);
+
+  /// No description provided for @aniXWaitsForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Something waits for you'**
+  String get aniXWaitsForYou;
+
+  /// No description provided for @aniXQueueEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All caught up'**
+  String get aniXQueueEmptyTitle;
+
+  /// No description provided for @aniXQueueEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing waits for you now.'**
+  String get aniXQueueEmptyMessage;
+
+  /// No description provided for @aniXQueueNext.
+  ///
+  /// In en, this message translates to:
+  /// **'After this one'**
+  String get aniXQueueNext;
+
+  /// No description provided for @aniXQueueReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get aniXQueueReply;
+
+  /// No description provided for @aniXQueueIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In “{title}”'**
+  String aniXQueueIn(String title);
+
+  /// No description provided for @aniXQueueReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported: {reasons}'**
+  String aniXQueueReport(String reasons);
+
+  /// No description provided for @aniXApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get aniXApprove;
+
+  /// No description provided for @aniXApproveOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Just approve'**
+  String get aniXApproveOnly;
+
+  /// No description provided for @aniXApproveAndAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve and answer'**
+  String get aniXApproveAndAnswer;
+
+  /// No description provided for @aniXRefuse.
+  ///
+  /// In en, this message translates to:
+  /// **'Refuse'**
+  String get aniXRefuse;
+
+  /// No description provided for @aniXRefuseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why refuse it?'**
+  String get aniXRefuseTitle;
+
+  /// No description provided for @aniXRefuseExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'The person sees the reason and can talk to AniX.'**
+  String get aniXRefuseExplanation;
+
+  /// No description provided for @aniXRefuseOffTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'Off topic'**
+  String get aniXRefuseOffTopic;
+
+  /// No description provided for @aniXRefuseDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'There is one like it'**
+  String get aniXRefuseDuplicate;
+
+  /// No description provided for @aniXRefuseOffensive.
+  ///
+  /// In en, this message translates to:
+  /// **'Offensive or spam'**
+  String get aniXRefuseOffensive;
+
+  /// No description provided for @aniXRefuseOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another reason'**
+  String get aniXRefuseOther;
+
+  /// No description provided for @aniXRefuseWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'You write it'**
+  String get aniXRefuseWrite;
+
+  /// No description provided for @aniXRefuseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What the person will read'**
+  String get aniXRefuseHint;
+
+  /// No description provided for @aniXKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get aniXKeep;
+
+  /// No description provided for @aniXDeleteAndBan.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete and ban the person'**
+  String get aniXDeleteAndBan;
+
+  /// No description provided for @aniXBanQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban this person?'**
+  String get aniXBanQuestion;
+
+  /// No description provided for @aniXBanExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'This is deleted for good, the rest they wrote stops showing, and they can no longer write in AniX\'s forum.'**
+  String get aniXBanExplanation;
+
+  /// No description provided for @aniXBan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ban'**
+  String get aniXBan;
+
+  /// No description provided for @aniXBanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Person banned'**
+  String get aniXBanned;
+
+  /// No description provided for @aniXLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get aniXLater;
+
+  /// No description provided for @aniXNoAnswerNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs no answer'**
+  String get aniXNoAnswerNeeded;
+
+  /// No description provided for @aniXAnswerAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer as AniX'**
+  String get aniXAnswerAs;
+
+  /// No description provided for @aniXProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get aniXProgress;
+
+  /// No description provided for @aniXChangeProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Change progress'**
+  String get aniXChangeProgress;
+
+  /// No description provided for @aniXPublishAndAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish and answer'**
+  String get aniXPublishAndAnswer;
+
+  /// No description provided for @aniXLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Close to replies'**
+  String get aniXLock;
+
+  /// No description provided for @aniXUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Open to replies'**
+  String get aniXUnlock;
+
+  /// No description provided for @aniXPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get aniXPublished;
+
+  /// No description provided for @aniXRefusedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused'**
+  String get aniXRefusedDone;
+
+  /// No description provided for @aniXKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept'**
+  String get aniXKept;
+
+  /// No description provided for @aniXAnswerSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer sent'**
+  String get aniXAnswerSent;
+
+  /// No description provided for @aniXSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed'**
+  String get aniXSaved;
+
+  /// No description provided for @aniXPrivateWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {name} and AniX see this conversation'**
+  String aniXPrivateWith(String name);
+
+  /// No description provided for @aniXTeamOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone speaks as AniX, so it doesn\'t write, vote or like as a person.'**
+  String get aniXTeamOnly;
+
+  /// No description provided for @aniXPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone now moderates AniX\'s forum'**
+  String get aniXPaired;
+
+  /// No description provided for @aniXStopModerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop moderating on this phone'**
+  String get aniXStopModerating;
+
+  /// No description provided for @aniXStopExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Its answers stay. To moderate again you need another QR.'**
+  String get aniXStopExplanation;
+
+  /// No description provided for @aniXStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get aniXStop;
+
+  /// No description provided for @aniXErrorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This code no longer works. Make another one on the computer.'**
+  String get aniXErrorCode;
+
+  /// No description provided for @aniXAlertsChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'AniX forum'**
+  String get aniXAlertsChannel;
+
+  /// No description provided for @aniXAlertsChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'When AniX answers what you wrote'**
+  String get aniXAlertsChannelDescription;
 }
 
 class _AppLocalizationsDelegate

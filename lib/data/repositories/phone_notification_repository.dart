@@ -1,3 +1,4 @@
+import 'package:anix/data/repositories/anix_forum_alert_repository.dart';
 import 'package:anix/data/repositories/episode_alert_repository.dart';
 import 'package:anix/data/repositories/inbox_alert_repository.dart';
 import 'package:anix/data/services/phone_notification_service.dart';
@@ -10,11 +11,15 @@ class PhoneNotificationRepository {
     required this._service,
     required this.episodes,
     required this.inbox,
+    this.forum,
   });
 
   final PhoneNotificationService _service;
   final EpisodeAlertRepository episodes;
   final InboxAlertRepository inbox;
+
+  /// AniX's own forum, which is not AniList's.
+  final AniXForumAlertRepository? forum;
 
   /// Turns phone notifications on for the signed-in account. Asks for the
   /// Android permission the first time only; afterwards the user changes it
@@ -35,6 +40,7 @@ class PhoneNotificationRepository {
     await _service.stopBackgroundRefresh();
     await episodes.clear();
     await inbox.clear();
+    await forum?.clear();
   }
 
   Future<bool> notificationsAllowed() => _service.areNotificationsAllowed();
@@ -55,6 +61,11 @@ class PhoneNotificationRepository {
 
   /// The periodic background work.
   Future<void> runBackgroundCheck() async {
+    try {
+      await forum?.check();
+    } catch (_) {
+      // Its next check tells the same: not worth repeating AniList's now.
+    }
     await inbox.check();
     await episodes.syncStored();
   }

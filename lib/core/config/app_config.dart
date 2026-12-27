@@ -14,6 +14,9 @@ class AppConfig {
     '?client_id=$aniListClientId&response_type=token',
   );
 
+  /// Where a new AniList account is made.
+  static const String aniListSignUpUrl = 'https://anilist.co/signup';
+
   /// AniList's own list importer: it reads MyAnimeList export XML on its
   /// servers, far faster than importing through the rate-limited API.
   static const String aniListImportUrl = 'https://anilist.co/settings/import';
@@ -44,6 +47,21 @@ class AppConfig {
   /// Where anyone can ask about the app or its privacy.
   static const String contactUrl =
       'https://github.com/$updateRepository/issues';
+
+  /// The server of AniX's own forum, given when building with
+  /// `--dart-define=ANIX_FORUM_URL=…` (`tool/release/build.sh` does it for what
+  /// goes out to people). Without it the app has only AniList's forum.
+  static const String aniXForumUrl = String.fromEnvironment('ANIX_FORUM_URL');
+
+  /// The version of the terms (`assets/legal/terms_*.md`) accepted before
+  /// posting on AniList, and before writing in AniX's own forum. Raise one when
+  /// what people agree to there changes: they are asked again.
+  static const int termsVersion = 1;
+  static const int aniXForumTermsVersion = 1;
+
+  /// Where the QR that lets a phone moderate that forum leads; its code comes
+  /// after a "#". In `AndroidManifest.xml` too.
+  static const String aniXPairingUri = 'anix://forum/pair';
 
   /// For testing: shows the appearance setup on every launch instead of once
   /// after the first sign-in. Must be false in a release.

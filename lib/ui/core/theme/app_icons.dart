@@ -23,8 +23,11 @@ abstract final class AppIcons {
   static const IconData bookmarkAdd = SolarIconsLinear.bookmark;
   static const IconData bookmarkFilled = SolarIconsBold.bookmark;
   static const IconData bookmarkOutline = SolarIconsLinear.bookmark;
+  static const IconData bold = SolarIconsLinear.textBold;
+  static const IconData bug = SolarIconsLinear.bug;
   static const IconData brokenImage = SolarIconsLinear.galleryRemove;
   static const IconData calendar = SolarIconsLinear.calendar;
+  static const IconData criticism = SolarIconsLinear.chatRoundDots;
   static const IconData customList = SolarIconsLinear.list;
   static const IconData cancel = SolarIconsLinear.closeCircle;
   static const IconData check = SolarIconsLinear.unread;
@@ -58,9 +61,13 @@ abstract final class AppIcons {
   static const IconData dislikeFilled = SolarIconsBold.dislike;
   static const IconData heart = SolarIconsBold.heart;
   static const IconData heartOutline = SolarIconsLinear.heart;
+  static const IconData help = SolarIconsLinear.questionCircle;
   static const IconData history = SolarIconsLinear.history;
+  static const IconData idea = SolarIconsLinear.lightbulb;
   static const IconData info = SolarIconsLinear.infoCircle;
+  static const IconData italic = SolarIconsLinear.textItalic;
   static const IconData language = SolarIconsLinear.global;
+  static const IconData link = SolarIconsLinear.linkMinimalistic;
   static const IconData lock = SolarIconsLinear.lockKeyhole;
   static const IconData login = SolarIconsLinear.login2;
   static const IconData logout = SolarIconsLinear.logout2;
@@ -69,6 +76,7 @@ abstract final class AppIcons {
   static const IconData mention = SolarIconsLinear.mentionCircle;
   static const IconData minus = SolarIconsLinear.minus;
   static const IconData minusCircleFilled = SolarIconsBold.minusCircle;
+  static const IconData more = SolarIconsLinear.menuDots;
   static const IconData movie = SolarIconsLinear.videoFrame;
   static const IconData navExplore = SolarIconsBold.compass;
   static const IconData navExploreOutline = SolarIconsLinear.compass;
@@ -108,6 +116,7 @@ abstract final class AppIcons {
   static const IconData sortAlpha = SolarIconsLinear.sort;
   static const IconData sort = SolarIconsLinear.sortVertical;
   static const IconData sparkle = SolarIconsLinear.stars;
+  static const IconData spoiler = SolarIconsLinear.eyeClosed;
   static const IconData star = SolarIconsBold.star;
   static const IconData starOutline = SolarIconsLinear.star;
   static const IconData studio = SolarIconsLinear.clapperboardText;

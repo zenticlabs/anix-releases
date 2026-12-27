@@ -33,15 +33,21 @@ class AppTheme {
   /// Airing: a title releasing, an episode out today.
   static const Color airingGreen = Color(0xFF4ADE80);
 
-  /// The color of a list status (AniList's code) in a chart that compares
-  /// them: soft, and [accent] for the completed.
+  /// Soft colors for the dot of a state.
+  static const Color softBlue = Color(0xFF7FB2E5);
+  static const Color softTeal = Color(0xFF7CCFC6);
+  static const Color softAmber = Color(0xFFE0BE7A);
+  static const Color softRed = Color(0xFFD98282);
+
+  /// The color of a list status (AniList's code) on a person's card: soft,
+  /// and [accent] for the completed.
   static Color listStatusColor(String status, {required Color accent}) =>
       switch (status) {
-        'CURRENT' => const Color(0xFF7FB2E5),
-        'REPEATING' => const Color(0xFF7CCFC6),
-        'PLANNING' => const Color(0xFFE0BE7A),
+        'CURRENT' => softBlue,
+        'REPEATING' => softTeal,
+        'PLANNING' => softAmber,
         'PAUSED' => const Color(0xFFA99BD9),
-        'DROPPED' => const Color(0xFFD98282),
+        'DROPPED' => softRed,
         _ => accent,
       };
 

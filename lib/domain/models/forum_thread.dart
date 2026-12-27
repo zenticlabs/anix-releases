@@ -1,9 +1,12 @@
+import 'package:anix/domain/models/forum_category.dart';
+import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/social_user.dart';
 import 'package:anix/domain/utils/json_reading.dart';
 import 'package:anix/domain/utils/review_text.dart';
 
 enum ForumThreadSort {
   recent('REPLIED_AT_DESC'),
+  newest('CREATED_AT_DESC'),
   mostReplied('REPLY_COUNT_DESC');
 
   const ForumThreadSort(this.apiValue);
@@ -35,6 +38,11 @@ class ForumThread {
     this.isAdult = false,
     this.isLiked = false,
     this.likeCount = 0,
+    this.isLocked = false,
+    this.categories = const [],
+    this.media,
+    this.lastReplier,
+    this.hasBody = true,
   });
 
   ForumThread._fromJson(Map<String, dynamic> json)
@@ -50,7 +58,17 @@ class ForumThread {
       likeCount = json.integer('likeCount'),
       isAdult = json
           .objects('mediaCategories')
-          .any((media) => media.flag('isAdult'));
+          .any((media) => media.flag('isAdult')),
+      isLocked = json.flag('isLocked'),
+      categories = [
+        for (final category in json.objects('categories'))
+          ?ForumCategory.fromId(category.integer('id')),
+      ],
+      media = json.objects('mediaCategories').map(Media.fromJson).firstOrNull,
+      lastReplier = json.object('replyUser').integer('id') > 0
+          ? SocialUserSummary.fromJson(json.object('replyUser'))
+          : null,
+      hasBody = json.containsKey('body');
 
   final int id;
   final String title;
@@ -71,6 +89,26 @@ class ForumThread {
   /// Whether the viewer likes the opening post.
   final bool isLiked;
   final int likeCount;
+
+  /// Whether it takes no more comments.
+  final bool isLocked;
+  final List<ForumCategory> categories;
+
+  /// The first title it is about: only what its picture needs.
+  final Media? media;
+
+  /// Who wrote the last comment; the author without any.
+  final SocialUserSummary? lastReplier;
+
+  /// Whether [blocks] came: the lists of the whole forum leave the post out.
+  final bool hasBody;
+
+  /// What tells it best: nearly every thread is also in Anime or Manga.
+  ForumCategory? get category =>
+      categories
+          .where((c) => c != ForumCategory.anime && c != ForumCategory.manga)
+          .firstOrNull ??
+      categories.firstOrNull;
 
   /// Its page on AniList's site, and that of one of its comments.
   String get address => 'https://anilist.co/forum/thread/$id';
@@ -98,7 +136,12 @@ class ForumThread {
     return thread.title.isEmpty ? null : thread;
   }
 
-  ForumThread withLike(ForumLike like) => ForumThread(
+  ForumThread withLike(ForumLike like) => _with(like, replyCount);
+
+  ForumThread withReplyCount(int count) =>
+      _with((isLiked: isLiked, count: likeCount), count < 0 ? 0 : count);
+
+  ForumThread _with(ForumLike like, int replyCount) => ForumThread(
     id: id,
     title: title,
     user: user,
@@ -110,13 +153,18 @@ class ForumThread {
     isAdult: isAdult,
     isLiked: like.isLiked,
     likeCount: like.count,
+    isLocked: isLocked,
+    categories: categories,
+    media: media,
+    lastReplier: lastReplier,
+    hasBody: hasBody,
   );
 
-  /// [threads] with the likes of this one brought up to date.
+  /// [threads] with the likes and answers of this one brought up to date.
   List<ForumThread> updatedIn(List<ForumThread> threads) => [
     for (final thread in threads)
       thread.id == id
-          ? thread.withLike((isLiked: isLiked, count: likeCount))
+          ? thread._with((isLiked: isLiked, count: likeCount), replyCount)
           : thread,
   ];
 }
@@ -150,6 +198,20 @@ class ForumComment {
     likeCount: id == this.id ? like.count : likeCount,
     createdAt: createdAt,
     replies: [for (final reply in replies) reply.withLike(id, like)],
+  );
+
+  /// This comment without the answer with that [id], nor what answers it.
+  ForumComment without(int id) => ForumComment(
+    id: this.id,
+    user: user,
+    blocks: blocks,
+    isLiked: isLiked,
+    likeCount: likeCount,
+    createdAt: createdAt,
+    replies: [
+      for (final reply in replies)
+        if (reply.id != id) reply.without(id),
+    ],
   );
 
   /// Null for an empty one, or one by someone the viewer blocked: what was

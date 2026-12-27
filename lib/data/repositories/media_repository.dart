@@ -13,6 +13,7 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/search_suggestions.dart';
 import 'package:anix/domain/models/series_group.dart';
+import 'package:anix/domain/models/trending_title.dart';
 import 'package:anix/domain/models/year_range.dart';
 import 'package:anix/domain/utils/json_reading.dart';
 import 'package:anix/domain/utils/tag_filter.dart';
@@ -259,6 +260,24 @@ class MediaRepository {
       optional: optional,
     );
     return _parseMediaPage(data, page);
+  }
+
+  /// The [perPage] most trending anime with their characters' pictures, for
+  /// the opening screen (cached for 5 min, 1 point).
+  Future<List<TrendingTitle>> trendingTitles({required int perPage}) async {
+    final data = await _graphql.query(
+      MediaQueries.trendingTitlesQuery,
+      variables: {
+        'perPage': perPage,
+        if (!_accountOptions.showsAdult) 'isAdult': false,
+      },
+      cacheTtl: const Duration(minutes: 5),
+      publicData: true,
+    );
+    return [
+      for (final json in data.object('Page').objects('media'))
+        TrendingTitle.fromJson(json),
+    ];
   }
 
   /// What the same [discoverMedia] read answered last, maybe in an earlier

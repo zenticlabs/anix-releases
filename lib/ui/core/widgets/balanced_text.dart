@@ -12,11 +12,13 @@ class BalancedText extends SingleChildRenderObjectWidget {
     super.key,
     required TextStyle style,
     required int maxLines,
+    TextAlign? textAlign,
   }) : super(
          child: Text(
            text,
            style: style,
            maxLines: maxLines,
+           textAlign: textAlign,
            overflow: TextOverflow.ellipsis,
          ),
        );

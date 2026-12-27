@@ -1,6 +1,5 @@
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/utils/score_scale.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
@@ -78,13 +77,6 @@ class MediaDetailStats extends StatelessWidget {
             shareOf: l10n.mediaShareOfLists,
             chart: (items, selected, onSelect) => StatsDonutChart(
               items: items,
-              colors: [
-                for (final item in standing.statuses)
-                  AppTheme.listStatusColor(
-                    item.status,
-                    accent: Theme.of(context).colorScheme.primary,
-                  ),
-              ],
               selectedIndex: selected,
               onSelect: onSelect,
               minHeight: 0,

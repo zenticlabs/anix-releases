@@ -1,6 +1,7 @@
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/banner_card.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
 import 'package:flutter/material.dart';
 
@@ -28,100 +29,31 @@ class FollowingBannerCard extends StatelessWidget {
   final String? viewerAvatarUrl;
 
   @override
-  Widget build(BuildContext context) {
-    final media = group.media;
-    final banner = media.bannerImage;
-    final radius = BorderRadius.circular(16);
-    const foot = AppTheme.amoledBlack;
-    return SizedBox(
-      width: fills ? double.infinity : width,
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            MediaCover(
-              imageUrl: banner ?? media.bestCover,
-              coverColorHex: media.coverColorHex,
-              borderRadius: 16,
-              decodeWidth: 1900,
-              heroUrl: media.bestCover,
-            ),
-            Align(
-              alignment: Alignment.bottomCenter,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: const [0, 0.58, 1],
-                    colors: [
-                      foot.withValues(alpha: 0),
-                      foot.withValues(alpha: 0.86),
-                      foot.withValues(alpha: 0.96),
-                    ],
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(13, 44, 13, 11),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        media.title.userPreferred,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Row(
-                        children: [
-                          _Faces(
-                            urls: [
-                              if (group.includesViewer) ?viewerAvatarUrl,
-                              for (final entry in group.entries)
-                                entry.user.avatarUrl,
-                            ],
-                          ),
-                          const SizedBox(width: 7),
-                          Expanded(
-                            child: Text(
-                              group.watchersLabel(context.l10n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                                color: AppTheme.textPrimary.withValues(
-                                  alpha: 0.8,
-                                ),
-                                fontFeatures: AppTheme.tabularFigures,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned.fill(
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(onTap: onTap),
-              ),
-            ),
+  Widget build(BuildContext context) => BannerCard(
+    media: group.media,
+    title: group.media.title.userPreferred,
+    width: fills ? double.infinity : width,
+    onTap: onTap,
+    line: Row(
+      children: [
+        _Faces(
+          urls: [
+            if (group.includesViewer) ?viewerAvatarUrl,
+            for (final entry in group.entries) entry.user.avatarUrl,
           ],
         ),
-      ),
-    );
-  }
+        const SizedBox(width: 7),
+        Expanded(
+          child: Text(
+            group.watchersLabel(context.l10n),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: BannerCard.lineStyle,
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Up to three overlapping avatars.

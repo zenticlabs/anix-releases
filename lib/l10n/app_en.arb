@@ -449,15 +449,35 @@
   "colorThemeHeader": "COLOR THEME",
   "scoreStyleHeader": "SCORE STYLE",
   "continueAction": "Continue",
-  "watching": "Watching",
-  "onboardingDemoProgress": "Ep 12 / 24",
-  "onboardingDemoFeedLabel": "Feed · now",
-  "onboardingDemoFeedText": "Bia watched ep 5",
-  "onboardingDemoDuoLabel": "in common on Duo",
-  "onboardingMascotLabel": "Suri, the AniX mascot, waving",
-  "onboardingTagline": "Track your anime and manga, rate them and compare your taste with your friends'.",
-  "onboardingNoAccount": "No account yet? AniList is free and you can create one when you sign in.",
-  "onboardingJustBrowsing": "I just want to look around",
+  "onboardingTrack": "Track",
+  "onboardingEpisodes": "New episodes",
+  "onboardingCompare": "Compare",
+  "onboardingTrackTitle": "Always know where you left off.",
+  "onboardingTrackMessage": "Track anime and manga, and pick up right at the next episode or chapter.",
+  "onboardingEpisodesTitle": "Be there when it comes out.",
+  "onboardingEpisodesMessage": "Get a notification when an episode of something you watch comes out.",
+  "onboardingCompareTitle": "See how well you two match.",
+  "onboardingCompareMessage": "Compare your list with a friend’s and see what you have in common.",
+  "onboardingDemoEpisodeOut": "Episode {episode} is out",
+  "@onboardingDemoEpisodeOut": {
+    "placeholders": {
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingDemoPair": "You and mika",
+  "onboardingDemoInCommon": "{count} titles in common",
+  "@onboardingDemoInCommon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingContinue": "Continue with AniList",
+  "onboardingCreateAccount": "Create account",
+  "onboardingJustBrowsing": "Look around first",
   "favoriteInCommon": "Favorite in common",
   "favoritesCount": "{count} favorites",
   "@favoritesCount": {
@@ -2791,5 +2811,293 @@
         "type": "int"
       }
     }
-  }
+  },
+  "forumTitle": "Forum",
+  "forumSearchHint": "Search the forum",
+  "forumBusiest": "Trending",
+  "forumLastReply": "Last reply {when}",
+  "@forumLastReply": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "forumReplies": "{count, plural, =0{No replies} =1{1 reply} other{{count} replies}}",
+  "@forumReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "forumLoadError": "Could not load the forum",
+  "forumNoMatchTitle": "No discussion found",
+  "forumNoMatchMessage": "Try other words or another category.",
+  "threadSortNewest": "Newest",
+  "threadOrder": "Order",
+  "threadLocked": "Locked: takes no new replies",
+  "forumCategory": "Category",
+  "forumCategoryAll": "All",
+  "forumCategoryAnime": "Anime",
+  "forumCategoryManga": "Manga",
+  "forumCategoryReleases": "Episodes and chapters",
+  "forumCategoryRecommendations": "Recommendations",
+  "forumCategoryNews": "News",
+  "forumCategoryGeneral": "General",
+  "forumCategoryLightNovels": "Light novels",
+  "forumCategoryVisualNovels": "Visual novels",
+  "forumCategoryGaming": "Gaming",
+  "forumCategoryMusic": "Music",
+  "forumCategoryForumGames": "Forum games",
+  "forumCategoryEvents": "Events",
+  "forumCategoryApps": "AniList apps",
+  "forumCategoryListCustomisation": "List customisation",
+  "forumCategorySiteFeedback": "Site feedback",
+  "forumCategoryBugReports": "Bug reports",
+  "forumCategoryAnnouncements": "Site announcements",
+  "reply": "Reply",
+  "replyWriteHint": "Write your reply",
+  "replySend": "Send",
+  "replyPreview": "Preview",
+  "replyKeepWriting": "Edit",
+  "replyPosted": "Reply posted on AniList!",
+  "signInToReply": "Sign in with your AniList account to reply.",
+  "markBold": "Bold",
+  "markItalic": "Italic",
+  "markLink": "Link",
+  "markSpoiler": "Spoiler",
+  "aniXForumTitle": "AniX forum",
+  "aniXForumLine": "Help make the app better",
+  "aniXForumAsk": "What's missing in AniX?",
+  "aniXWrite": "Write",
+  "aniXSuggestions": "Suggestions",
+  "aniXProblems": "Problems",
+  "aniXQuestions": "Questions",
+  "aniXCriticisms": "Criticism",
+  "aniXOthers": "Other topics",
+  "aniXSuggestion": "Suggestion",
+  "aniXProblem": "Problem",
+  "aniXQuestion": "Question",
+  "aniXCriticism": "Criticism",
+  "aniXOther": "Something else",
+  "aniXSuggestionHint": "Something new or different",
+  "aniXProblemHint": "Something broken",
+  "aniXQuestionHint": "How to do something",
+  "aniXCriticismHint": "What isn't good",
+  "aniXSuggest": "Suggest",
+  "aniXTellProblem": "Report one",
+  "aniXAskQuestion": "Ask",
+  "aniXCriticize": "Criticize",
+  "aniXMostVotedFirst": "Most voted first",
+  "aniXNewestFirst": "Newest first",
+  "aniXLatest": "What's new",
+  "aniXMine": "Yours",
+  "aniXMineOnlyHere": "Only this phone opens this list",
+  "aniXMineCount": "{count, plural, =0{Nothing yet} =1{1 post} other{{count} posts}}",
+  "@aniXMineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aniXMineNews": "{count, plural, =0{Nothing new} =1{1 with news from AniX} other{{count} with news from AniX}}",
+  "@aniXMineNews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aniXMineEmptyTitle": "Nothing of yours here",
+  "aniXMineEmptyMessage": "What you write shows in this list.",
+  "aniXEmptyTitle": "Nothing here yet",
+  "aniXEmptyMessage": "Be the first to send an idea, a question or criticism.",
+  "aniXEmptyTeam": "What you approve shows up here.",
+  "aniXProgressReceived": "Received",
+  "aniXProgressPlanned": "Planned",
+  "aniXProgressStarted": "In progress",
+  "aniXProgressDone": "Done",
+  "aniXProgressDeclined": "Not planned",
+  "aniXProgressAnswered": "Answered",
+  "aniXProblemReceived": "Received",
+  "aniXProblemStarted": "Being fixed",
+  "aniXProblemDone": "Fixed",
+  "aniXProblemDeclined": "Not planned",
+  "aniXWaiting": "Waiting for approval",
+  "aniXRefused": "Not published",
+  "aniXWaitingExplanation": "For now only you see it. We'll let you know when everyone can.",
+  "aniXRefusedTitle": "It wasn't published",
+  "aniXRefusalOffTopic": "This place is only about the app.",
+  "aniXRefusalDuplicate": "There is already one like it.",
+  "aniXRefusalOffensive": "It has something offensive, or spam.",
+  "aniXRefusalOther": "It does not fit here.",
+  "aniXTalk": "Talk to AniX",
+  "aniXAnswered": "AniX answered",
+  "aniXReceivedTitle": "We got it",
+  "aniXReceivedMessage": "AniX hasn't answered yet. It shows here when something changes.",
+  "aniXWantToo": "Me too",
+  "aniXHappensToo": "Happens to me too",
+  "aniXPeopleToo": "{count, plural, =0{} =1{1 person too} other{{count} people too}}",
+  "@aniXPeopleToo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aniXReplies": "Replies",
+  "aniXNoReplies": "Nobody else has replied yet.",
+  "aniXPrivateTalk": "Private conversation",
+  "aniXPrivateExplanation": "Only you and AniX see this conversation",
+  "aniXMessage": "Message",
+  "aniXAskType": "What do you want to tell us?",
+  "aniXTitleHint": "Title",
+  "aniXTextHint": "Tell us more",
+  "aniXWhoSees": "Who can see it?",
+  "aniXEveryone": "Everyone",
+  "aniXEveryoneHint": "Shows after it is approved",
+  "aniXOnlyAniX": "Only AniX",
+  "aniXOnlyAniXHint": "A private conversation",
+  "aniXSentTitle": "We got it!",
+  "aniXSentPublic": "Everyone sees it after it is approved. We'll let you know when AniX answers.",
+  "aniXSentPrivate": "Only you and AniX see it. We'll let you know when it answers.",
+  "aniXSeeMine": "See mine",
+  "aniXShowsAfterApproval": "Everyone sees it after it is approved.",
+  "aniXReportTitle": "What's wrong?",
+  "aniXReportSpam": "Spam or advertising",
+  "aniXReportAbuse": "Insults or harassment",
+  "aniXReportSpoiler": "Spoiler without warning",
+  "aniXReportOther": "Something else",
+  "aniXReported": "Report sent",
+  "aniXBlock": "Block this person",
+  "aniXBlockHint": "You no longer see what they write here",
+  "aniXBlockedDone": "Person blocked",
+  "aniXBlockedPeople": "Blocked people",
+  "aniXUnblock": "Unblock",
+  "aniXDeleteQuestion": "Delete it?",
+  "aniXDeleteExplanation": "The replies go with it. This can't be undone.",
+  "aniXDeleteReplyExplanation": "This can't be undone.",
+  "aniXDeleted": "Deleted",
+  "aniXErase": "Delete my forum data",
+  "aniXEraseQuestion": "Delete everything in the forum?",
+  "aniXEraseExplanation": "What was written and voted on this phone, in AniX's forum, goes away, and this can't be undone. Your AniList account doesn't change.",
+  "aniXErased": "Forum data deleted",
+  "aniXTermsMessage": "What you write in AniX's forum shows with your AniList name and picture. If it is for everyone, only after it is approved. No harassment, hate, threats, sexual content, spam or anything illegal.",
+  "aniXKeeps": "What the forum keeps",
+  "aniXKeepsName": "Your AniList name and picture",
+  "aniXKeepsPosts": "What you write and your votes",
+  "aniXKeepsNoAccess": "Never access to your account, nor your lists",
+  "aniXKeepsOnlyHere": "“Yours” only opens on this phone. If you change phones or reinstall the app, you no longer see what you wrote",
+  "aniXKeepsErase": "You delete everything whenever you want, in “Yours”",
+  "helpAndSuggestions": "Help and suggestions",
+  "helpAndSuggestionsSubtitle": "Ideas, problems and questions",
+  "aniXErrorUnavailable": "The forum is not answering now. Try again later.",
+  "aniXErrorNotFound": "This is no longer here.",
+  "aniXErrorLimit": "You sent a lot already. Wait for AniX to see it or try again tomorrow.",
+  "aniXErrorTooFast": "Too fast. Try again in a minute.",
+  "aniXErrorTooLong": "The text is too long.",
+  "aniXErrorBanned": "You can no longer write in this forum.",
+  "aniXErrorLocked": "This discussion no longer takes replies.",
+  "aniXErrorNotOpen": "This was not published yet.",
+  "aniXErrorKey": "The phone couldn't save what opens your posts. Try again.",
+  "aniXSignIn": "Sign in with your AniList account to take part.",
+  "aniXPublicKind": "{type, select, suggestion{Public suggestion} problem{Public problem} question{Public question} criticism{Public criticism} other{Public, other topic}}",
+  "@aniXPublicKind": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "aniXPrivateKind": "{type, select, suggestion{Private suggestion} problem{Private problem} question{Private question} criticism{Private criticism} other{Private, other topic}}",
+  "@aniXPrivateKind": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "aniXSeen": "Everyone sees it",
+  "aniXMoreOptions": "More options",
+  "aniXNewAnswer": "News from AniX",
+  "aniXModeration": "Moderation",
+  "aniXWaitingCount": "{count, plural, =0{Nothing waiting} =1{1 waiting} other{{count} waiting}}",
+  "@aniXWaitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aniXWaitsForYou": "Something waits for you",
+  "aniXQueueEmptyTitle": "All caught up",
+  "aniXQueueEmptyMessage": "Nothing waits for you now.",
+  "aniXQueueNext": "After this one",
+  "aniXQueueReply": "Reply",
+  "aniXQueueIn": "In “{title}”",
+  "@aniXQueueIn": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "aniXQueueReport": "Reported: {reasons}",
+  "@aniXQueueReport": {
+    "placeholders": {
+      "reasons": {
+        "type": "String"
+      }
+    }
+  },
+  "aniXApprove": "Approve",
+  "aniXApproveOnly": "Just approve",
+  "aniXApproveAndAnswer": "Approve and answer",
+  "aniXRefuse": "Refuse",
+  "aniXRefuseTitle": "Why refuse it?",
+  "aniXRefuseExplanation": "The person sees the reason and can talk to AniX.",
+  "aniXRefuseOffTopic": "Off topic",
+  "aniXRefuseDuplicate": "There is one like it",
+  "aniXRefuseOffensive": "Offensive or spam",
+  "aniXRefuseOther": "Another reason",
+  "aniXRefuseWrite": "You write it",
+  "aniXRefuseHint": "What the person will read",
+  "aniXKeep": "Keep it",
+  "aniXDeleteAndBan": "Delete and ban the person",
+  "aniXBanQuestion": "Ban this person?",
+  "aniXBanExplanation": "This is deleted for good, the rest they wrote stops showing, and they can no longer write in AniX's forum.",
+  "aniXBan": "Ban",
+  "aniXBanned": "Person banned",
+  "aniXLater": "Later",
+  "aniXNoAnswerNeeded": "Needs no answer",
+  "aniXAnswerAs": "Answer as AniX",
+  "aniXProgress": "Progress",
+  "aniXChangeProgress": "Change progress",
+  "aniXPublishAndAnswer": "Publish and answer",
+  "aniXLock": "Close to replies",
+  "aniXUnlock": "Open to replies",
+  "aniXPublished": "Published",
+  "aniXRefusedDone": "Refused",
+  "aniXKept": "Kept",
+  "aniXAnswerSent": "Answer sent",
+  "aniXSaved": "Changed",
+  "aniXPrivateWith": "Only {name} and AniX see this conversation",
+  "@aniXPrivateWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aniXTeamOnly": "This phone speaks as AniX, so it doesn't write, vote or like as a person.",
+  "aniXPaired": "This phone now moderates AniX's forum",
+  "aniXStopModerating": "Stop moderating on this phone",
+  "aniXStopExplanation": "Its answers stay. To moderate again you need another QR.",
+  "aniXStop": "Stop",
+  "aniXErrorCode": "This code no longer works. Make another one on the computer.",
+  "aniXAlertsChannel": "AniX forum",
+  "aniXAlertsChannelDescription": "When AniX answers what you wrote"
 }

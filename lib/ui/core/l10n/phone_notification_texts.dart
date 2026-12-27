@@ -1,9 +1,11 @@
 import 'dart:ui';
 
 import 'package:anix/data/repositories/phone_notification_texts.dart';
+import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/domain/models/episode_alert.dart';
 import 'package:anix/domain/models/notification_models.dart';
 import 'package:anix/l10n/app_localizations.dart';
+import 'package:anix/ui/core/l10n/anix_forum_labels.dart';
 import 'package:anix/ui/core/l10n/domain_labels.dart';
 
 /// Phone notification texts in the app's language.
@@ -50,4 +52,17 @@ class L10nPhoneNotificationTexts implements PhoneNotificationTexts {
 
   @override
   String inboxBody(AppNotification n) => n.detail ?? '';
+
+  @override
+  String forumChannelName() => l10n.aniXAlertsChannel;
+
+  @override
+  String forumChannelDescription() => l10n.aniXAlertsChannelDescription;
+
+  @override
+  String forumTitle(AniXThread thread) => l10n.aniXNewAnswer;
+
+  @override
+  String forumBody(AniXThread thread) =>
+      '${thread.title}: ${thread.stateLabel(l10n)}';
 }

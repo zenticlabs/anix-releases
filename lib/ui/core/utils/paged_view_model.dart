@@ -25,6 +25,9 @@ abstract class PagedViewModel<T extends Object> extends ChangeNotifier
   int _requestId = 0;
   DateTime? _autoPausedAt;
 
+  /// What loads now, or loaded last.
+  Future<void> _loading = Future.value();
+
   @protected
   Future<AniListPage<T>> fetchPage(
     int page, {
@@ -54,9 +57,11 @@ abstract class PagedViewModel<T extends Object> extends ChangeNotifier
   }
 
   /// The next page; [auto] when scrolling asked for it, so it is skipped
-  /// rather than queued when the quota is tight.
+  /// rather than queued when the quota is tight. While something loads it only
+  /// waits for that.
   Future<void> loadMore({bool auto = false}) async {
-    if (_isLoading || !_hasNextPage) return;
+    if (_isLoading) return _loading;
+    if (!_hasNextPage) return;
     if (auto) {
       final pausedAt = _autoPausedAt;
       // After an error only the button tries again.
@@ -69,12 +74,37 @@ abstract class PagedViewModel<T extends Object> extends ChangeNotifier
     await _fetch(page: _page + 1, optional: auto);
   }
 
+  /// Loads page after page while [wants] more, until the last or an error.
+  @protected
+  Future<void> loadMoreWhile(bool Function() wants) async {
+    while (_error == null && _hasNextPage && !isDisposed && wants()) {
+      await loadMore();
+    }
+  }
+
   Future<void> _fetch({
     required int page,
     bool forceRefresh = false,
     bool optional = false,
-  }) async {
+  }) {
     final requestId = ++_requestId;
+    final loading = _load(
+      requestId,
+      page: page,
+      forceRefresh: forceRefresh,
+      optional: optional,
+    );
+    // A listener may have started another meanwhile.
+    if (requestId == _requestId) _loading = loading;
+    return loading;
+  }
+
+  Future<void> _load(
+    int requestId, {
+    required int page,
+    required bool forceRefresh,
+    required bool optional,
+  }) async {
     _isLoading = true;
     _error = null;
     notifyListeners();

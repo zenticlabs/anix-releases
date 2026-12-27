@@ -17,6 +17,7 @@ class ReviewBlockView extends StatefulWidget {
     required this.onReveal,
     required this.onOpenUrl,
     this.fontSize = 16,
+    this.color,
     this.onOpenImage,
     this.isFirst = false,
     this.isLast = false,
@@ -29,6 +30,9 @@ class ReviewBlockView extends StatefulWidget {
   final ValueChanged<int> onReveal;
   final ValueChanged<String> onOpenUrl;
   final double fontSize;
+
+  /// Of all the text, links too, on a colored card.
+  final Color? color;
 
   /// Opens a picture by itself. With it, pictures and videos show in place.
   final ValueChanged<String>? onOpenImage;
@@ -162,9 +166,15 @@ class _ReviewBlockViewState extends State<ReviewBlockView> {
           style: TextStyle(
             fontWeight: span.bold || media != null ? FontWeight.w700 : null,
             fontStyle: span.italic ? FontStyle.italic : null,
-            decoration: span.struck ? TextDecoration.lineThrough : null,
+            decoration: span.struck
+                ? TextDecoration.lineThrough
+                : link != null && widget.color != null
+                ? TextDecoration.underline
+                : null,
             // Bold words stand out by being brighter too.
-            color: link != null
+            color: widget.color != null
+                ? null
+                : link != null
                 ? accent
                 : span.bold
                 ? AppTheme.textPrimary
@@ -200,9 +210,12 @@ class _ReviewBlockViewState extends State<ReviewBlockView> {
               fontSize: widget.fontSize,
               height: 1.65,
               letterSpacing: 0,
-              color: block.kind == ReviewBlockKind.quote
-                  ? AppTheme.textSecondary
-                  : AppTheme.textReading,
+              fontWeight: widget.color == null ? null : FontWeight.w600,
+              color:
+                  widget.color ??
+                  (block.kind == ReviewBlockKind.quote
+                      ? AppTheme.textSecondary
+                      : AppTheme.textReading),
             ),
     );
     final text = block.spans.any(_showsInPlace)

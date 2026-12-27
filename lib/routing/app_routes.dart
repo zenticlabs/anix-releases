@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:anix/data/repositories/notification_repository.dart';
 import 'package:anix/domain/models/account_options.dart';
+import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/domain/models/duo_comparison.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/forum_thread.dart';
@@ -18,6 +19,19 @@ import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/utils/open_external_link.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/cover_hero.dart';
+import 'package:anix/ui/core/widgets/suri_illustration.dart';
+import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.dart';
+import 'package:anix/ui/features/anix_forum/view_models/anix_mine_view_model.dart';
+import 'package:anix/ui/features/anix_forum/view_models/anix_moderation_view_model.dart';
+import 'package:anix/ui/features/anix_forum/view_models/anix_thread_view_model.dart';
+import 'package:anix/ui/features/anix_forum/view_models/anix_threads_view_model.dart';
+import 'package:anix/ui/features/anix_forum/views/anix_mine_view.dart';
+import 'package:anix/ui/features/anix_forum/views/anix_moderation_view.dart';
+import 'package:anix/ui/features/anix_forum/views/anix_thread_view.dart';
+import 'package:anix/ui/features/anix_forum/views/anix_threads_view.dart';
+import 'package:anix/ui/features/anix_forum/views/anix_write_sheet.dart';
+import 'package:anix/ui/features/anix_forum/views/widgets/anix_kept_sheet.dart';
+import 'package:anix/ui/features/anix_forum/views/widgets/anix_notice_sheet.dart';
 import 'package:anix/ui/features/app_update/views/app_update_sheet.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/onboarding_view_model.dart';
@@ -100,7 +114,7 @@ abstract final class AppRoutes {
   /// The signed-out root screen (not pushed: `app.dart` shows it as `home`).
   static Widget onboarding() => RouteViewModel(
     create: (context) =>
-        OnboardingViewModel(mediaRepository: context.read())..loadCovers(),
+        OnboardingViewModel(mediaRepository: context.read())..loadTitles(),
     builder: (context, viewModel) =>
         OnboardingView(viewModel: viewModel, authViewModel: context.read()),
   );
@@ -194,6 +208,96 @@ abstract final class AppRoutes {
     )..load(),
     builder: (context, viewModel) => ForumThreadView(viewModel: viewModel),
   );
+
+  /// The threads of [type] in AniX's own forum.
+  static Future<void> aniXThreads(BuildContext context, AniXThreadType type) =>
+      _pushWithViewModel(
+        context,
+        create: (context) =>
+            AniXThreadsViewModel(repository: context.read(), type: type)
+              ..load(),
+        builder: (context, viewModel) => AniXThreadsView(
+          viewModel: viewModel,
+          forumViewModel: context.read(),
+        ),
+      );
+
+  /// A thread of AniX's own forum; [thread] is what a list showed of it.
+  static Future<void> aniXThread(
+    BuildContext context,
+    int threadId, {
+    AniXThread? thread,
+  }) => _pushWithViewModel(
+    context,
+    create: (context) => AniXThreadViewModel(
+      repository: context.read(),
+      authViewModel: context.read(),
+      profileViewModel: context.read(),
+      threadId: threadId,
+      thread: thread,
+    )..load(),
+    builder: (context, viewModel) => AniXThreadView(viewModel: viewModel),
+  );
+
+  /// What the viewer wrote in AniX's own forum.
+  static Future<void> aniXMine(BuildContext context) => _pushWithViewModel(
+    context,
+    create: (context) => AniXMineViewModel(repository: context.read())..load(),
+    builder: (context, viewModel) => AniXMineView(viewModel: viewModel),
+  );
+
+  /// What waits for AniX, on a phone that moderates.
+  static Future<void> aniXModeration(BuildContext context) =>
+      _pushWithViewModel(
+        context,
+        create: (context) =>
+            AniXModerationViewModel(repository: context.read())..load(),
+        builder: (context, viewModel) =>
+            AniXModerationView(viewModel: viewModel),
+      );
+
+  /// Writes a new thread in AniX's own forum, about [type] when the place it
+  /// comes from says it, then says it was sent and leads to it.
+  static Future<void> writeToAniX(
+    BuildContext context, {
+    AniXThreadType? type,
+    bool isPrivate = false,
+  }) async {
+    final viewModel = context.read<AniXForumViewModel>();
+    if (!viewModel.isSignedIn) {
+      showAppSnackBar(context, context.l10n.aniXSignIn);
+      return;
+    }
+    if (viewModel.isTeam) {
+      showAppSnackBar(context, context.l10n.aniXTeamOnly);
+      return;
+    }
+    if (isPrivate) {
+      viewModel.keepDraft(viewModel.draft.copyWith(isPrivate: true));
+    }
+    final threadId = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => AniXWriteSheet(
+        viewModel: viewModel,
+        type: type,
+        ensureTermsAccepted: ensureAniXTermsAccepted,
+      ),
+    );
+    if (threadId == null || !context.mounted) return;
+    final l10n = context.l10n;
+    final opens = await showAniXNotice(
+      context,
+      pose: SuriPose.postSent,
+      title: l10n.aniXSentTitle,
+      message: viewModel.sentPrivately
+          ? l10n.aniXSentPrivate
+          : l10n.aniXSentPublic,
+      actionLabel: l10n.aniXSeeMine,
+    );
+    if (opens && context.mounted) await aniXThread(context, threadId);
+  }
 
   /// A picture of someone's post by itself.
   static Future<void> postImage(BuildContext context, String url) =>
@@ -395,7 +499,6 @@ abstract final class AppRoutes {
   static Future<void> appUpdate(BuildContext context) {
     return showModalBottomSheet<void>(
       context: context,
-      showDragHandle: true,
       isScrollControlled: true,
       builder: (_) => AppUpdateSheet(viewModel: context.read()),
     );
@@ -526,6 +629,7 @@ abstract final class AppRoutes {
   static Future<void> settings(
     BuildContext context, {
     VoidCallback? onOpenMalImport,
+    VoidCallback? onOpenAniXForum,
   }) async {
     final auth = context.read<AuthViewModel>();
     final accountOptions = context.read<AccountOptionsViewModel>();
@@ -535,6 +639,7 @@ abstract final class AppRoutes {
         appUpdateViewModel: context.read(),
         notificationsViewModel: context.read(),
         onOpenMalImport: onOpenMalImport,
+        onOpenAniXForum: onOpenAniXForum,
       ),
     );
     unawaited(Navigator.of(context).push(route));
@@ -571,6 +676,32 @@ abstract final class AppRoutes {
     );
     if (accepted != true) return false;
     await auth.acceptPostingTerms();
+    return true;
+  }
+
+  /// The same for AniX's own forum, which keeps things AniList doesn't.
+  static Future<bool> ensureAniXTermsAccepted(BuildContext context) async {
+    final AniXForumViewModel forum = context.read();
+    if (await forum.termsAccepted()) return true;
+    if (!context.mounted) return false;
+    final accepted = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (sheetContext) => PostingTermsSheet(
+        message: context.l10n.aniXTermsMessage,
+        onOpenTerms: () => legal(sheetContext, LegalDocument.terms),
+        onOpenPrivacy: () => legal(sheetContext, LegalDocument.privacy),
+        onOpenKept: () => showModalBottomSheet<void>(
+          context: sheetContext,
+          isScrollControlled: true,
+          useSafeArea: true,
+          builder: (_) => const AniXKeptSheet(),
+        ),
+      ),
+    );
+    if (accepted != true) return false;
+    await forum.acceptTerms();
     return true;
   }
 

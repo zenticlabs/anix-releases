@@ -3,6 +3,7 @@ import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/models/social_user.dart';
+import 'package:anix/domain/utils/review_text.dart';
 import 'package:anix/l10n/app_localizations.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
@@ -18,6 +19,7 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 import '../../../../helpers/fake_auth.dart';
 import '../../../../helpers/fake_forum_repository.dart';
 import '../../../../helpers/fake_launcher.dart';
+import '../../../../helpers/pump.dart';
 
 Future<ForumThreadViewModel> _pump(
   WidgetTester tester,
@@ -47,16 +49,19 @@ Future<ForumThreadViewModel> _pump(
   addTearDown(viewModel.dispose);
   await viewModel.load();
   await tester.pumpWidget(
-    MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: const TextScaler.linear(1.6)),
-        child: child!,
+    withProviders(
+      authViewModel: auth,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(1.6)),
+          child: child!,
+        ),
+        home: ForumThreadView(viewModel: viewModel),
       ),
-      home: ForumThreadView(viewModel: viewModel),
     ),
   );
   await tester.pump();
@@ -242,5 +247,134 @@ void main() {
     await viewModel.load();
     await tester.pump();
     expect(find.text('Comment 1'), findsOneWidget);
+  });
+
+  /// Writes [text] in the sheet that is open and sends it, taking the terms.
+  Future<void> send(WidgetTester tester, String text) async {
+    await tester.enterText(find.byType(TextField), text);
+    await tester.pump();
+    await tester.tap(find.text('Send'));
+    await tester.pumpAndSettle();
+    final terms = find.text('Accept the terms and continue');
+    if (terms.evaluate().isEmpty) return;
+    await tester.tap(terms);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('answers the thread and a comment', (tester) async {
+    final repository = FakeForumRepository()..comments = [sampleComment(1)];
+    final viewModel = await _pump(tester, repository);
+    // The bar's comes last.
+    await tester.tap(find.text('Reply').last);
+    await tester.pumpAndSettle();
+    expect(find.text('The post.'), findsNWidgets(2));
+    await send(tester, 'My answer');
+    expect(repository.posted, [('My answer', null)]);
+    expect(find.text('My answer'), findsOneWidget);
+    expect(viewModel.thread.replyCount, 8);
+
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tester.tap(find.text('Reply').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Comment 1'), findsNWidgets(2));
+    await send(tester, 'Another');
+    expect(repository.posted.last, ('Another', 1));
+    expect(viewModel.items.single.replies.single.blocks, isNotEmpty);
+    expect(find.text('Another'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('keeps what was written when it is not posted', (tester) async {
+    final repository = FakeForumRepository();
+    await _pump(tester, repository);
+    await tester.tap(find.text('Reply'));
+    await tester.pumpAndSettle();
+    repository.error = const AniListException(AniListErrorCode.offline);
+    await send(tester, 'Not lost');
+    expect(repository.posted, isEmpty);
+    expect(find.text('Send'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Send'))).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reply'));
+    await tester.pumpAndSettle();
+    expect(find.text('Not lost'), findsOneWidget);
+  });
+
+  testWidgets('marks the text and shows how it will look', (tester) async {
+    await _pump(tester, FakeForumRepository());
+    await tester.tap(find.text('Reply'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'He ');
+    await tester.tap(find.byTooltip('Spoiler'));
+    await tester.pump();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'He ~!!~');
+    expect(field.controller!.selection.baseOffset, 5);
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Shown: He'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(find.text('He ~!!~'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a guest is asked to sign in to reply', (tester) async {
+    await _pump(tester, FakeForumRepository(), signedIn: false);
+    await tester.tap(find.text('Reply'));
+    await tester.pump();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.textContaining('to reply.'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('a locked thread says so and takes no answers', (tester) async {
+    final repository = FakeForumRepository()..comments = [sampleComment(1)];
+    await _pump(
+      tester,
+      repository,
+      thread: const ForumThread(
+        id: 1,
+        title: 'Rules',
+        user: SocialUserSummary(id: 41, name: 'mod'),
+        isLocked: true,
+      ),
+    );
+    expect(find.text('Reply'), findsNothing);
+    expect(find.textContaining('Locked'), findsOneWidget);
+  });
+
+  testWidgets('deletes your own comment after asking', (tester) async {
+    const own = SocialUserSummary(id: 3, name: 'User');
+    final repository = FakeForumRepository()
+      ..comments = [
+        sampleComment(
+          1,
+          replies: [
+            ForumComment(
+              id: 5,
+              user: own,
+              blocks: parseReviewHtml('<p>Mine</p>'),
+            ),
+          ],
+        ),
+      ];
+    final viewModel = await _pump(tester, repository);
+    await tester.tap(find.byTooltip('Delete comment'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect(repository.deleted, [5]);
+    expect(find.text('Mine'), findsNothing);
+    expect(find.text('Comment 1'), findsOneWidget);
+    expect(viewModel.thread.replyCount, 6);
+  });
+
+  testWidgets('a thread from the list loads its post', (tester) async {
+    await _pump(tester, FakeForumRepository(), thread: listedThread(4));
+    expect(find.text('Thread 4'), findsOneWidget);
+    expect(find.text('The post.'), findsOneWidget);
   });
 }

@@ -3,9 +3,17 @@ import 'package:flutter/material.dart';
 
 /// The title row at the top of the main tabs.
 class AppTabHeader extends StatelessWidget {
-  const AppTabHeader({super.key, required this.title, this.trailing});
+  const AppTabHeader({
+    super.key,
+    required this.title,
+    this.titles,
+    this.trailing,
+  });
 
   final String title;
+
+  /// In place of [title], when the tab has more than one page (`TabTitles`).
+  final Widget? titles;
   final Widget? trailing;
 
   @override
@@ -18,12 +26,14 @@ class AppTabHeader extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTheme.tabTitleStyle,
-              ),
+              child:
+                  titles ??
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTheme.tabTitleStyle,
+                  ),
             ),
             if (trailing != null) ...[const SizedBox(width: 8), trailing!],
           ],

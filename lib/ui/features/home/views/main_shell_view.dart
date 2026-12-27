@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:anix/domain/models/media.dart';
+import 'package:anix/domain/models/social_page.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/tabs/nav_icon_hop.dart';
@@ -9,12 +10,14 @@ import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/manga_accent_scope.dart';
+import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.dart';
 import 'package:anix/ui/features/app_update/view_models/app_update_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:anix/ui/features/discover/views/discover_view.dart';
 import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
-import 'package:anix/ui/features/feed/views/feed_view.dart';
+import 'package:anix/ui/features/feed/views/social_view.dart';
+import 'package:anix/ui/features/forum/view_models/forum_home_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
 import 'package:anix/ui/features/my_list/views/my_list_view.dart';
@@ -46,6 +49,8 @@ class _MainShellViewState extends State<MainShellView> {
   late final SeriesGroupsViewModel _seriesGroups;
   late final DiscoverViewModel _discoverViewModel;
   late final FeedViewModel _feedViewModel;
+  late final ForumHomeViewModel _forumViewModel;
+  late final AniXForumViewModel _aniXForumViewModel;
   late final ProfileViewModel _profileViewModel;
   late final NotificationsViewModel _notificationsViewModel;
   late final PhoneNotificationsViewModel _episodeAlertsViewModel;
@@ -57,6 +62,7 @@ class _MainShellViewState extends State<MainShellView> {
   );
 
   Object? _lastShownAuthError;
+  late final StreamSubscription<String> _pairing;
 
   @override
   void initState() {
@@ -66,6 +72,8 @@ class _MainShellViewState extends State<MainShellView> {
     _seriesGroups = context.read<SeriesGroupsViewModel>();
     _discoverViewModel = context.read<DiscoverViewModel>();
     _feedViewModel = context.read<FeedViewModel>();
+    _forumViewModel = context.read<ForumHomeViewModel>();
+    _aniXForumViewModel = context.read<AniXForumViewModel>();
     _profileViewModel = context.read<ProfileViewModel>();
     _notificationsViewModel = context.read<NotificationsViewModel>();
     _episodeAlertsViewModel = context.read<PhoneNotificationsViewModel>();
@@ -81,6 +89,7 @@ class _MainShellViewState extends State<MainShellView> {
     _appUpdateViewModel = context.read<AppUpdateViewModel?>();
     _appUpdateViewModel?.addListener(_onUpdateChanged);
     _lifecycle;
+    _pairing = _aniXForumViewModel.pairingCodes.listen(_pairWithAniX);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _appUpdateViewModel?.check(),
     );
@@ -120,6 +129,8 @@ class _MainShellViewState extends State<MainShellView> {
     final session = _authViewModel.session;
     if (index == 1) {
       _discoverViewModel.loadShowcase();
+    } else if (index == 2) {
+      unawaited(_showSocial());
     }
     if (!session.isAuthenticated) return;
     unawaited(_episodeAlertsViewModel.start());
@@ -129,13 +140,30 @@ class _MainShellViewState extends State<MainShellView> {
     // The full profile (4 rate-limit points) waits for its tab.
     if (index != 3) unawaited(_profileViewModel.loadViewer());
     _notificationsViewModel.refreshUnreadCount();
-    if (index == 2) {
-      _feedViewModel
-        ..loadFeed()
-        ..feedShown();
-      unawaited(_feedViewModel.refreshLatestIfStale());
-    } else if (index == 3) {
-      _profileViewModel.loadProfile();
+    if (index == 3) _profileViewModel.loadProfile();
+  }
+
+  /// Loads the page the Feed tab is on: the Feed, or a forum, which guests
+  /// read too.
+  Future<void> _showSocial() async {
+    await _forumViewModel.restore(
+      hasAniXForum: _aniXForumViewModel.isAvailable,
+    );
+    if (!mounted || _currentIndex != 2) return;
+    if (_forumViewModel.page != SocialPage.aniXForum) {
+      unawaited(_aniXForumViewModel.checkNews());
+    }
+    if (_forumViewModel.isOpen) {
+      _feedViewModel.feedHidden();
+      if (_forumViewModel.page == SocialPage.aniXForum) {
+        unawaited(_aniXForumViewModel.refreshIfStale());
+      }
+      // AniX's page has the picture and the faces of AniList's forum too.
+      await _forumViewModel.refreshIfStale();
+    } else if (_authViewModel.session.isAuthenticated) {
+      unawaited(_feedViewModel.loadFeed());
+      _feedViewModel.feedShown();
+      await _feedViewModel.refreshLatestIfStale();
     }
   }
 
@@ -148,6 +176,32 @@ class _MainShellViewState extends State<MainShellView> {
     setState(() => _currentIndex = index);
     _authViewModel.setLastTabIndex(index);
     _ensureTabDataLoaded(index);
+  }
+
+  /// From another screen, such as Settings.
+  void _openAniXForum() {
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _forumViewModel.open(SocialPage.aniXForum);
+    _currentIndex == 2 ? unawaited(_showSocial()) : _selectTab(2);
+  }
+
+  /// The QR that makes this phone speak for AniX in its own forum was opened.
+  Future<void> _pairWithAniX(String code) async {
+    final l10n = context.l10n;
+    if (!_aniXForumViewModel.isSignedIn) {
+      showAppSnackBar(context, l10n.aniXSignIn);
+      return;
+    }
+    try {
+      await _aniXForumViewModel.pair(code);
+      await _aniXForumViewModel.load();
+      if (!mounted) return;
+      _openAniXForum();
+      showAppSnackBar(context, l10n.aniXPaired, type: AppSnackBarType.success);
+    } catch (e) {
+      if (!mounted) return;
+      showAppSnackBar(context, l10n.errorText(e), type: AppSnackBarType.error);
+    }
   }
 
   static const Duration _toTop = Duration(milliseconds: 320);
@@ -192,6 +246,7 @@ class _MainShellViewState extends State<MainShellView> {
     }
     _appUpdateViewModel?.removeListener(_onUpdateChanged);
     _lifecycle.dispose();
+    unawaited(_pairing.cancel());
     _authViewModel.removeListener(_onAuthChanged);
     super.dispose();
   }
@@ -233,8 +288,11 @@ class _MainShellViewState extends State<MainShellView> {
         ),
       ),
       RepaintBoundary(
-        child: FeedView(
+        child: SocialView(
           viewModel: _feedViewModel,
+          forumViewModel: _forumViewModel,
+          aniXForumViewModel: _aniXForumViewModel,
+          onPageChanged: () => unawaited(_showSocial()),
           authViewModel: _authViewModel,
           profileViewModel: _profileViewModel,
           notificationsViewModel: _notificationsViewModel,
@@ -244,6 +302,9 @@ class _MainShellViewState extends State<MainShellView> {
       RepaintBoundary(
         child: ProfileView(
           key: _profileKey,
+          onOpenAniXForum: _aniXForumViewModel.isAvailable
+              ? _openAniXForum
+              : null,
           scrollController: _scrollControllers[3],
           viewModel: _profileViewModel,
           authViewModel: _authViewModel,

@@ -1,4 +1,5 @@
 import 'package:anix/core/theme/app_accent_preset.dart';
+import 'package:anix/data/repositories/anix_forum_repository.dart';
 import 'package:anix/data/repositories/credit_repository.dart';
 import 'package:anix/data/repositories/mal_import_repository.dart';
 import 'package:anix/data/repositories/media_repository.dart';
@@ -9,6 +10,7 @@ import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
+import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
@@ -102,6 +104,8 @@ Widget withProviders({
   NotificationsViewModel? notificationsViewModel,
   DiscoverViewModel? discoverViewModel,
   AccountOptionsViewModel? accountOptionsViewModel,
+  AniXForumRepository? aniXForumRepository,
+  AniXForumViewModel? aniXForumViewModel,
 }) {
   return MultiProvider(
     providers: [
@@ -127,6 +131,10 @@ Widget withProviders({
         ),
       if (discoverViewModel != null)
         InheritedProvider<DiscoverViewModel>.value(value: discoverViewModel),
+      if (aniXForumRepository != null)
+        Provider<AniXForumRepository>.value(value: aniXForumRepository),
+      if (aniXForumViewModel != null)
+        InheritedProvider<AniXForumViewModel>.value(value: aniXForumViewModel),
       if (accountOptionsViewModel != null)
         InheritedProvider<AccountOptionsViewModel>.value(
           value: accountOptionsViewModel,

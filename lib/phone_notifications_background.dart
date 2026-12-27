@@ -1,8 +1,11 @@
 import 'package:anix/core/config/app_config.dart';
+import 'package:anix/data/repositories/anix_forum_alert_repository.dart';
+import 'package:anix/data/repositories/anix_forum_repository.dart';
 import 'package:anix/data/repositories/episode_alert_repository.dart';
 import 'package:anix/data/repositories/inbox_alert_repository.dart';
 import 'package:anix/data/repositories/phone_notification_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
+import 'package:anix/data/services/anix_forum_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/data/services/phone_notification_service.dart';
 import 'package:anix/ui/core/l10n/phone_notification_texts.dart';
@@ -14,6 +17,7 @@ import 'package:workmanager/workmanager.dart';
 PhoneNotificationRepository createPhoneNotificationRepository({
   required AniListGraphqlService graphqlService,
   required AuthStorageService storage,
+  required AniXForumRepository forumRepository,
 }) {
   final service = PhoneNotificationService();
   Future<L10nPhoneNotificationTexts> texts() async =>
@@ -31,6 +35,11 @@ PhoneNotificationRepository createPhoneNotificationRepository({
       texts: texts,
       showsAdult: () async =>
           !AppConfig.isPlayStore && await storage.getShowAdultContent(),
+    ),
+    forum: AniXForumAlertRepository(
+      forum: forumRepository,
+      service: service,
+      texts: texts,
     ),
   );
 }
@@ -60,6 +69,10 @@ void phoneNotificationsCallbackDispatcher() {
       await createPhoneNotificationRepository(
         graphqlService: graphql,
         storage: storage,
+        forumRepository: AniXForumRepository(
+          service: AniXForumService(),
+          storage: storage,
+        ),
       ).runBackgroundCheck();
       return true;
     } catch (e) {

@@ -1,4 +1,5 @@
 import 'package:anix/domain/models/anilist_exception.dart';
+import 'package:anix/domain/models/anix_forum_exception.dart';
 import 'package:flutter/material.dart';
 
 /// Poses of Suri, the AniX mascot, bundled in `assets/images/suri/`.
@@ -46,6 +47,10 @@ enum SuriPose {
   /// [searchNoResults] for a user that doesn't exist, [tryAgain] for anything
   /// else.
   static SuriPose forError(Object error) {
+    if (error is AniXForumException &&
+        error.code == AniXForumErrorCode.offline) {
+      return SuriPose.offline;
+    }
     if (error is AniListException) {
       switch (error.code) {
         case AniListErrorCode.offline:

@@ -211,6 +211,27 @@ abstract final class MediaQueries {
     }
   ''';
 
+  /// Trending anime with their leading characters' pictures, for the opening
+  /// screen (nested, so still 1 point).
+  static const String trendingTitlesQuery =
+      '''
+    query (\$perPage: Int, \$isAdult: Boolean) {
+      Page(page: 1, perPage: \$perPage) {
+        media(type: ANIME, sort: [TRENDING_DESC], isAdult: \$isAdult) {
+          ${AniListFragments.mediaSummaryFields}
+          characters(page: 1, perPage: 4, sort: [ROLE, RELEVANCE, ID]) {
+            nodes {
+              image {
+                large
+                medium
+              }
+            }
+          }
+        }
+      }
+    }
+  ''';
+
   /// Few, light results for the suggestions under the search field: just
   /// enough to show a row and open the detail screen. A `Page` holds one
   /// list, so characters come in a second, aliased one (2 points).

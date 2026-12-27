@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
+import 'package:anix/domain/models/forum_category.dart';
 import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/utils/forum_comment_rows.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -117,5 +118,119 @@ void main() {
     ]);
     final listed = (await told).updatedIn([thread]).single;
     expect((listed.isLiked, listed.likeCount), (true, 5));
+  });
+
+  /// Answers every request with [data] and keeps what was sent.
+  ForumRepository recording(Map<String, Object?> data, List<Object?> sent) =>
+      ForumRepository(
+        graphqlService: AniListGraphqlService(
+          client: MockClient((request) async {
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            sent.add(body['variables']);
+            return http.Response(jsonEncode({'data': data}), 200);
+          }),
+        ),
+      );
+
+  test('reads the whole forum, or part of it', () async {
+    final sent = <Object?>[];
+    final repository = recording({
+      'Page': {
+        'pageInfo': {'hasNextPage': true},
+        'threads': [
+          {
+            'id': 1,
+            'title': 'News',
+            'isLocked': true,
+            'replyCount': 3,
+            'user': _by('someone'),
+            'replyUser': {'id': 9, 'name': 'last'},
+            'categories': [
+              {'id': 1},
+              {'id': 8},
+              {'id': 999},
+            ],
+            'mediaCategories': [
+              {'id': 21, 'bannerImage': 'https://i.example/b.png'},
+            ],
+          },
+          {
+            'id': 2,
+            'title': 'Adult',
+            'user': _by('someone'),
+            'mediaCategories': [
+              {'id': 2, 'isAdult': true},
+            ],
+          },
+        ],
+      },
+    }, sent);
+    final thread = (await repository.getThreads()).items.single;
+    expect(thread.category, ForumCategory.news);
+    expect(thread.categories, [ForumCategory.anime, ForumCategory.news]);
+    expect(thread.lastReplier?.name, 'last');
+    expect(thread.media?.bannerImage, 'https://i.example/b.png');
+    expect((thread.isLocked, thread.hasBody), (true, false));
+
+    await repository.getThreads(
+      sort: ForumThreadSort.newest,
+      category: ForumCategory.manga,
+      search: 'calm',
+      page: 2,
+    );
+    expect(sent, [
+      {
+        'page': 1,
+        'perPage': 50,
+        'sort': ['REPLIED_AT_DESC'],
+      },
+      {
+        'page': 2,
+        'perPage': 50,
+        'sort': ['CREATED_AT_DESC'],
+        'categoryId': 2,
+        'search': 'calm',
+      },
+    ]);
+  });
+
+  test('posts and deletes, and tells the lists how many answers', () async {
+    final sent = <Object?>[];
+    final repository = recording({
+      'SaveThreadComment': {'id': 5, 'comment': '<p>Hi</p>', 'user': _by('me')},
+      'DeleteThreadComment': {'deleted': true},
+    }, sent);
+    final counts = <int>[];
+    final listening = repository.changes.listen(
+      (thread) => counts.add(thread.replyCount),
+    );
+    addTearDown(listening.cancel);
+    final thread = ForumThread.tryParse({
+      'id': 1,
+      'title': 'T',
+      'replyCount': 4,
+    })!;
+    expect((await repository.postComment(thread, ' Hi ')).id, 5);
+    await repository.postComment(thread, 'Hi', parentId: 8);
+    await repository.deleteComment(thread, 5);
+    await pumpEventQueue();
+    expect(counts, [5, 5, 3]);
+    expect(sent, [
+      {'threadId': 1, 'comment': 'Hi'},
+      {'threadId': 1, 'comment': 'Hi', 'parentId': 8},
+      {'id': 5},
+    ]);
+    await expectLater(repository.postComment(thread, '  '), throwsException);
+    expect(sent, hasLength(3));
+  });
+
+  test('a post AniList refuses is an error', () async {
+    final repository = recording({
+      'SaveThreadComment': null,
+      'DeleteThreadComment': {'deleted': false},
+    }, []);
+    final thread = ForumThread.tryParse({'id': 1, 'title': 'T'})!;
+    await expectLater(repository.postComment(thread, 'Hi'), throwsException);
+    await expectLater(repository.deleteComment(thread, 5), throwsException);
   });
 }

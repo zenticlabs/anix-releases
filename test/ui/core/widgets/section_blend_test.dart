@@ -1,4 +1,3 @@
-
 import 'package:anix/ui/core/widgets/section_blend.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';

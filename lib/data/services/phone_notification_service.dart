@@ -21,6 +21,8 @@ class ScheduledEpisodeAlert {
   final String body;
 }
 
+typedef ForumAlertPosition = ({int checkedAt, int changedAt});
+
 /// Raw I/O for the notifications shown on the phone: the local-notification
 /// plugin (episodes scheduled at airing time, AniList inbox items shown at
 /// once), the periodic background check (WorkManager) and their stored
@@ -42,12 +44,15 @@ class PhoneNotificationService {
   static const _airingKey = 'anix_episode_alerts_airing';
   static const _permissionAskedKey = 'anix_phone_notifications_asked';
   static const _lastInboxIdKey = 'anix_phone_notifications_last_inbox_id';
+  static const _forumCheckedKey = 'anix_forum_alerts_checked_at';
+  static const _forumChangedKey = 'anix_forum_alerts_changed_at';
 
   /// Unique name of the periodic background check.
   static const backgroundTask = 'anix_episode_alerts_refresh';
 
   static const _channelId = 'new_episodes';
   static const _inboxChannelId = 'anilist_activity';
+  static const forumChannelId = 'anix_forum';
 
   bool _initialized = false;
 
@@ -141,6 +146,26 @@ class PhoneNotificationService {
     }
   }
 
+  /// When AniX's forum was asked for news and the newest one told, in seconds.
+  Future<ForumAlertPosition> getForumPosition() async {
+    final prefs = await _prefs;
+    return (
+      checkedAt: prefs.getInt(_forumCheckedKey) ?? 0,
+      changedAt: prefs.getInt(_forumChangedKey) ?? 0,
+    );
+  }
+
+  Future<void> saveForumPosition(ForumAlertPosition? position) async {
+    final prefs = await _prefs;
+    if (position == null) {
+      await prefs.remove(_forumCheckedKey);
+      await prefs.remove(_forumChangedKey);
+    } else {
+      await prefs.setInt(_forumCheckedKey, position.checkedAt);
+      await prefs.setInt(_forumChangedKey, position.changedAt);
+    }
+  }
+
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<
         AndroidFlutterLocalNotificationsPlugin
@@ -184,13 +209,15 @@ class PhoneNotificationService {
     await _android?.openAppNotificationSettings();
   }
 
-  /// Shows an AniList inbox notification now.
+  /// Shows a notification now, of AniList's inbox unless [channelId] says
+  /// another.
   Future<void> show({
     required int id,
     required String title,
     required String body,
     required String channelName,
     required String channelDescription,
+    String channelId = _inboxChannelId,
   }) async {
     await _ensureInitialized();
     await _plugin.show(
@@ -199,7 +226,7 @@ class PhoneNotificationService {
       body: body,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          _inboxChannelId,
+          channelId,
           channelName,
           channelDescription: channelDescription,
           importance: Importance.high,

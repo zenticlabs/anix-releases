@@ -1,5 +1,6 @@
 import 'package:anix/core/config/app_config.dart';
 import 'package:anix/data/repositories/account_options_repository.dart';
+import 'package:anix/data/repositories/anix_forum_repository.dart';
 import 'package:anix/data/repositories/app_update_repository.dart';
 import 'package:anix/data/repositories/auth_repository.dart';
 import 'package:anix/data/repositories/credit_repository.dart';
@@ -16,6 +17,7 @@ import 'package:anix/data/repositories/share_card_repository.dart';
 import 'package:anix/data/repositories/streaming_link_repository.dart';
 import 'package:anix/data/repositories/user_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
+import 'package:anix/data/services/anix_forum_service.dart';
 import 'package:anix/data/services/app_update_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/data/services/image_share_service.dart';
@@ -68,6 +70,7 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
   late final UserRepository _userRepository;
   late final ReviewRepository _reviewRepository;
   late final ForumRepository _forumRepository;
+  late final AniXForumRepository _aniXForumRepository;
   late final CreditRepository _creditRepository;
   late final StreamingLinkRepository _streamingLinkRepository;
   late final AccountOptionsRepository _accountOptionsRepository;
@@ -114,6 +117,10 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
           accountOptions: _accountOptionsRepository,
         );
     _reviewRepository = ReviewRepository(graphqlService: _graphqlService);
+    _aniXForumRepository = AniXForumRepository(
+      service: AniXForumService(),
+      storage: _storageService,
+    );
     _forumRepository = ForumRepository(
       graphqlService: _graphqlService,
       accountOptions: _accountOptionsRepository,
@@ -150,6 +157,7 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
     _phoneNotificationRepository = createPhoneNotificationRepository(
       graphqlService: _graphqlService,
       storage: _storageService,
+      forumRepository: _aniXForumRepository,
     );
     _authViewModel = AuthViewModel(
       authRepository: _authRepository,
@@ -196,6 +204,7 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
       _malImportRepository.close();
     }
     _streamingLinkRepository.close();
+    _aniXForumRepository.close();
     _graphqlService.close();
     super.dispose();
   }
@@ -224,6 +233,7 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
         Provider<UserRepository>.value(value: _userRepository),
         Provider<ReviewRepository>.value(value: _reviewRepository),
         Provider<ForumRepository>.value(value: _forumRepository),
+        Provider<AniXForumRepository>.value(value: _aniXForumRepository),
         Provider<CreditRepository>.value(value: _creditRepository),
         Provider<StreamingLinkRepository>.value(
           value: _streamingLinkRepository,

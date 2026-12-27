@@ -10,10 +10,18 @@ class PostingTermsSheet extends StatelessWidget {
     super.key,
     required this.onOpenTerms,
     required this.onOpenPrivacy,
+    this.message,
+    this.onOpenKept,
   });
 
   final VoidCallback onOpenTerms;
   final VoidCallback onOpenPrivacy;
+
+  /// Other rules than those of posting on AniList.
+  final String? message;
+
+  /// Shows what AniX's own forum keeps.
+  final VoidCallback? onOpenKept;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +46,7 @@ class PostingTermsSheet extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              l10n.postingRulesMessage,
+              message ?? l10n.postingRulesMessage,
               style: const TextStyle(
                 fontSize: 14,
                 height: 1.45,
@@ -56,6 +64,11 @@ class PostingTermsSheet extends StatelessWidget {
                   onPressed: onOpenPrivacy,
                   child: Text(l10n.privacyPolicy),
                 ),
+                if (onOpenKept != null)
+                  TextButton(
+                    onPressed: onOpenKept,
+                    child: Text(l10n.aniXKeeps),
+                  ),
               ],
             ),
             const SizedBox(height: 8),

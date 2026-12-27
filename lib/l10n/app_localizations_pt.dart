@@ -703,33 +703,56 @@ class AppLocalizationsPt extends AppLocalizations {
   String get continueAction => 'Continuar';
 
   @override
-  String get watching => 'Assistindo';
+  String get onboardingTrack => 'Acompanhar';
 
   @override
-  String get onboardingDemoProgress => 'Ep 12 / 24';
+  String get onboardingEpisodes => 'Episódios';
 
   @override
-  String get onboardingDemoFeedLabel => 'Feed · agora';
+  String get onboardingCompare => 'Comparar';
 
   @override
-  String get onboardingDemoFeedText => 'Bia viu o ep 5';
+  String get onboardingTrackTitle => 'Saiba sempre onde você parou.';
 
   @override
-  String get onboardingDemoDuoLabel => 'em comum no Duo';
+  String get onboardingTrackMessage =>
+      'Acompanhe animes e mangás e continue direto no próximo episódio ou capítulo.';
 
   @override
-  String get onboardingMascotLabel => 'Suri, a mascote do AniX, acenando';
+  String get onboardingEpisodesTitle => 'Fique sabendo na hora que sair.';
 
   @override
-  String get onboardingTagline =>
-      'Acompanhe seus animes e mangás, dê notas e compare seu gosto com o dos seus amigos.';
+  String get onboardingEpisodesMessage =>
+      'Receba um aviso quando sair um episódio do que você está assistindo.';
 
   @override
-  String get onboardingNoAccount =>
-      'Ainda não tem conta? O AniList é gratuito e você pode criar a sua na hora do login.';
+  String get onboardingCompareTitle => 'Veja o quanto vocês combinam.';
 
   @override
-  String get onboardingJustBrowsing => 'Só quero dar uma olhada';
+  String get onboardingCompareMessage =>
+      'Compare sua lista com a de um amigo e veja o que vocês têm em comum.';
+
+  @override
+  String onboardingDemoEpisodeOut(int episode) {
+    return 'Saiu o episódio $episode';
+  }
+
+  @override
+  String get onboardingDemoPair => 'Você e mika';
+
+  @override
+  String onboardingDemoInCommon(int count) {
+    return '$count títulos em comum';
+  }
+
+  @override
+  String get onboardingContinue => 'Continuar com o AniList';
+
+  @override
+  String get onboardingCreateAccount => 'Criar conta';
+
+  @override
+  String get onboardingJustBrowsing => 'Só dar uma olhada';
 
   @override
   String get favoriteInCommon => 'Favorito em comum';
@@ -3912,4 +3935,729 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get forumTitle => 'Fórum';
+
+  @override
+  String get forumSearchHint => 'Buscar no fórum';
+
+  @override
+  String get forumBusiest => 'Em alta';
+
+  @override
+  String forumLastReply(String when) {
+    return 'Última resposta $when';
+  }
+
+  @override
+  String forumReplies(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString respostas',
+      one: '1 resposta',
+      zero: 'Nenhuma resposta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get forumLoadError => 'Não foi possível carregar o fórum';
+
+  @override
+  String get forumNoMatchTitle => 'Nenhuma discussão encontrada';
+
+  @override
+  String get forumNoMatchMessage => 'Tente outras palavras ou outra categoria.';
+
+  @override
+  String get threadSortNewest => 'Novas';
+
+  @override
+  String get threadOrder => 'Ordem';
+
+  @override
+  String get threadLocked => 'Trancada: não recebe novas respostas';
+
+  @override
+  String get forumCategory => 'Categoria';
+
+  @override
+  String get forumCategoryAll => 'Todas';
+
+  @override
+  String get forumCategoryAnime => 'Anime';
+
+  @override
+  String get forumCategoryManga => 'Mangá';
+
+  @override
+  String get forumCategoryReleases => 'Episódios e capítulos';
+
+  @override
+  String get forumCategoryRecommendations => 'Recomendações';
+
+  @override
+  String get forumCategoryNews => 'Notícias';
+
+  @override
+  String get forumCategoryGeneral => 'Geral';
+
+  @override
+  String get forumCategoryLightNovels => 'Light novels';
+
+  @override
+  String get forumCategoryVisualNovels => 'Visual novels';
+
+  @override
+  String get forumCategoryGaming => 'Jogos';
+
+  @override
+  String get forumCategoryMusic => 'Música';
+
+  @override
+  String get forumCategoryForumGames => 'Brincadeiras do fórum';
+
+  @override
+  String get forumCategoryEvents => 'Eventos';
+
+  @override
+  String get forumCategoryApps => 'Apps do AniList';
+
+  @override
+  String get forumCategoryListCustomisation => 'Personalização de listas';
+
+  @override
+  String get forumCategorySiteFeedback => 'Sugestões para o site';
+
+  @override
+  String get forumCategoryBugReports => 'Problemas no site';
+
+  @override
+  String get forumCategoryAnnouncements => 'Avisos do AniList';
+
+  @override
+  String get reply => 'Responder';
+
+  @override
+  String get replyWriteHint => 'Escreva a sua resposta';
+
+  @override
+  String get replySend => 'Enviar';
+
+  @override
+  String get replyPreview => 'Prévia';
+
+  @override
+  String get replyKeepWriting => 'Editar';
+
+  @override
+  String get replyPosted => 'Resposta publicada no AniList!';
+
+  @override
+  String get signInToReply => 'Entre com sua conta do AniList para responder.';
+
+  @override
+  String get markBold => 'Negrito';
+
+  @override
+  String get markItalic => 'Itálico';
+
+  @override
+  String get markLink => 'Link';
+
+  @override
+  String get markSpoiler => 'Spoiler';
+
+  @override
+  String get aniXForumTitle => 'Fórum do AniX';
+
+  @override
+  String get aniXForumLine => 'Ajude a melhorar o app';
+
+  @override
+  String get aniXForumAsk => 'O que falta no AniX?';
+
+  @override
+  String get aniXWrite => 'Escrever';
+
+  @override
+  String get aniXSuggestions => 'Sugestões';
+
+  @override
+  String get aniXProblems => 'Problemas';
+
+  @override
+  String get aniXQuestions => 'Dúvidas';
+
+  @override
+  String get aniXCriticisms => 'Críticas';
+
+  @override
+  String get aniXOthers => 'Outros assuntos';
+
+  @override
+  String get aniXSuggestion => 'Sugestão';
+
+  @override
+  String get aniXProblem => 'Problema';
+
+  @override
+  String get aniXQuestion => 'Dúvida';
+
+  @override
+  String get aniXCriticism => 'Crítica';
+
+  @override
+  String get aniXOther => 'Outro assunto';
+
+  @override
+  String get aniXSuggestionHint => 'Algo novo ou diferente';
+
+  @override
+  String get aniXProblemHint => 'Algo quebrado';
+
+  @override
+  String get aniXQuestionHint => 'Como fazer alguma coisa';
+
+  @override
+  String get aniXCriticismHint => 'O que não está bom';
+
+  @override
+  String get aniXSuggest => 'Sugerir';
+
+  @override
+  String get aniXTellProblem => 'Avisar';
+
+  @override
+  String get aniXAskQuestion => 'Perguntar';
+
+  @override
+  String get aniXCriticize => 'Criticar';
+
+  @override
+  String get aniXMostVotedFirst => 'Mais votadas primeiro';
+
+  @override
+  String get aniXNewestFirst => 'Mais recentes primeiro';
+
+  @override
+  String get aniXLatest => 'Novidades';
+
+  @override
+  String get aniXMine => 'As suas';
+
+  @override
+  String get aniXMineOnlyHere => 'Só este celular abre esta lista';
+
+  @override
+  String aniXMineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count publicações',
+      one: '1 publicação',
+      zero: 'Nada ainda',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aniXMineNews(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count com novidades do AniX',
+      one: '1 com novidade do AniX',
+      zero: 'Nenhuma novidade',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aniXMineEmptyTitle => 'Nada seu por aqui';
+
+  @override
+  String get aniXMineEmptyMessage => 'O que você escrever aparece nesta lista.';
+
+  @override
+  String get aniXEmptyTitle => 'Nada por aqui ainda';
+
+  @override
+  String get aniXEmptyMessage =>
+      'Seja a primeira pessoa a mandar uma ideia, dúvida ou crítica.';
+
+  @override
+  String get aniXEmptyTeam => 'O que você aprovar aparece aqui.';
+
+  @override
+  String get aniXProgressReceived => 'Recebida';
+
+  @override
+  String get aniXProgressPlanned => 'Planejada';
+
+  @override
+  String get aniXProgressStarted => 'Em andamento';
+
+  @override
+  String get aniXProgressDone => 'Concluída';
+
+  @override
+  String get aniXProgressDeclined => 'Não planejada';
+
+  @override
+  String get aniXProgressAnswered => 'Respondida';
+
+  @override
+  String get aniXProblemReceived => 'Recebido';
+
+  @override
+  String get aniXProblemStarted => 'Corrigindo';
+
+  @override
+  String get aniXProblemDone => 'Corrigido';
+
+  @override
+  String get aniXProblemDeclined => 'Não planejado';
+
+  @override
+  String get aniXWaiting => 'Aguardando aprovação';
+
+  @override
+  String get aniXRefused => 'Não publicada';
+
+  @override
+  String get aniXWaitingExplanation =>
+      'Por enquanto só você vê. Avisamos quando aparecer para todos.';
+
+  @override
+  String get aniXRefusedTitle => 'Não foi publicada';
+
+  @override
+  String get aniXRefusalOffTopic => 'Este espaço é só para falar do app.';
+
+  @override
+  String get aniXRefusalDuplicate => 'Já existe uma igual.';
+
+  @override
+  String get aniXRefusalOffensive => 'Tem algo ofensivo ou spam.';
+
+  @override
+  String get aniXRefusalOther => 'Não combina com este espaço.';
+
+  @override
+  String get aniXTalk => 'Falar com o AniX';
+
+  @override
+  String get aniXAnswered => 'AniX respondeu';
+
+  @override
+  String get aniXReceivedTitle => 'Recebemos';
+
+  @override
+  String get aniXReceivedMessage =>
+      'O AniX ainda não respondeu. Você vê aqui quando mudar.';
+
+  @override
+  String get aniXWantToo => 'Também quero';
+
+  @override
+  String get aniXHappensToo => 'Comigo também';
+
+  @override
+  String aniXPeopleToo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pessoas também',
+      one: '1 pessoa também',
+      zero: '',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aniXReplies => 'Respostas';
+
+  @override
+  String get aniXNoReplies => 'Ninguém mais respondeu ainda.';
+
+  @override
+  String get aniXPrivateTalk => 'Conversa privada';
+
+  @override
+  String get aniXPrivateExplanation => 'Só você e o AniX veem esta conversa';
+
+  @override
+  String get aniXMessage => 'Mensagem';
+
+  @override
+  String get aniXAskType => 'O que você quer contar?';
+
+  @override
+  String get aniXTitleHint => 'Título';
+
+  @override
+  String get aniXTextHint => 'Conte mais';
+
+  @override
+  String get aniXWhoSees => 'Quem pode ver?';
+
+  @override
+  String get aniXEveryone => 'Todos';
+
+  @override
+  String get aniXEveryoneHint => 'Aparece depois da aprovação';
+
+  @override
+  String get aniXOnlyAniX => 'Só o AniX';
+
+  @override
+  String get aniXOnlyAniXHint => 'Uma conversa privada';
+
+  @override
+  String get aniXSentTitle => 'Recebemos!';
+
+  @override
+  String get aniXSentPublic =>
+      'Aparece para todos depois da aprovação. Avisamos quando o AniX responder.';
+
+  @override
+  String get aniXSentPrivate =>
+      'Só você e o AniX veem. Avisamos quando ele responder.';
+
+  @override
+  String get aniXSeeMine => 'Ver a minha';
+
+  @override
+  String get aniXShowsAfterApproval =>
+      'Aparece para todos depois da aprovação.';
+
+  @override
+  String get aniXReportTitle => 'O que há de errado?';
+
+  @override
+  String get aniXReportSpam => 'Spam ou propaganda';
+
+  @override
+  String get aniXReportAbuse => 'Ofensa ou assédio';
+
+  @override
+  String get aniXReportSpoiler => 'Spoiler sem aviso';
+
+  @override
+  String get aniXReportOther => 'Outro motivo';
+
+  @override
+  String get aniXReported => 'Denúncia enviada';
+
+  @override
+  String get aniXBlock => 'Bloquear esta pessoa';
+
+  @override
+  String get aniXBlockHint => 'Você deixa de ver o que ela escreve aqui';
+
+  @override
+  String get aniXBlockedDone => 'Pessoa bloqueada';
+
+  @override
+  String get aniXBlockedPeople => 'Pessoas bloqueadas';
+
+  @override
+  String get aniXUnblock => 'Desbloquear';
+
+  @override
+  String get aniXDeleteQuestion => 'Excluir?';
+
+  @override
+  String get aniXDeleteExplanation =>
+      'As respostas vão junto, e não dá para desfazer.';
+
+  @override
+  String get aniXDeleteReplyExplanation => 'Não dá para desfazer.';
+
+  @override
+  String get aniXDeleted => 'Excluída';
+
+  @override
+  String get aniXErase => 'Excluir meus dados do fórum';
+
+  @override
+  String get aniXEraseQuestion => 'Excluir tudo do fórum?';
+
+  @override
+  String get aniXEraseExplanation =>
+      'O que foi escrito e votado neste celular, no fórum do AniX, some, e não dá para desfazer. A sua conta do AniList não muda.';
+
+  @override
+  String get aniXErased => 'Dados do fórum excluídos';
+
+  @override
+  String get aniXTermsMessage =>
+      'O que você escreve no fórum do AniX aparece com o seu nome e a sua foto do AniList. Se for para todos, só depois da aprovação. Nada de assédio, ódio, ameaças, conteúdo sexual, spam ou algo ilegal.';
+
+  @override
+  String get aniXKeeps => 'O que o fórum guarda';
+
+  @override
+  String get aniXKeepsName => 'O seu nome e a sua foto do AniList';
+
+  @override
+  String get aniXKeepsPosts => 'O que você escrever e os seus votos';
+
+  @override
+  String get aniXKeepsNoAccess =>
+      'Nunca o acesso à sua conta nem as suas listas';
+
+  @override
+  String get aniXKeepsOnlyHere =>
+      '“As suas” só abre neste celular. Se trocar de aparelho ou reinstalar o app, você deixa de ver o que escreveu';
+
+  @override
+  String get aniXKeepsErase => 'Você exclui tudo quando quiser, em “As suas”';
+
+  @override
+  String get helpAndSuggestions => 'Ajuda e sugestões';
+
+  @override
+  String get helpAndSuggestionsSubtitle => 'Ideias, problemas e dúvidas';
+
+  @override
+  String get aniXErrorUnavailable =>
+      'O fórum não respondeu agora. Tente mais tarde.';
+
+  @override
+  String get aniXErrorNotFound => 'Isto não está mais aqui.';
+
+  @override
+  String get aniXErrorLimit =>
+      'Você já enviou bastante. Espere o AniX ver ou tente amanhã.';
+
+  @override
+  String get aniXErrorTooFast => 'Rápido demais. Tente de novo em um minuto.';
+
+  @override
+  String get aniXErrorTooLong => 'O texto está longo demais.';
+
+  @override
+  String get aniXErrorBanned => 'Você não pode mais escrever neste fórum.';
+
+  @override
+  String get aniXErrorLocked => 'Esta discussão não aceita mais respostas.';
+
+  @override
+  String get aniXErrorNotOpen => 'Isto ainda não foi publicado.';
+
+  @override
+  String get aniXErrorKey =>
+      'O celular não conseguiu guardar o que abre as suas publicações. Tente de novo.';
+
+  @override
+  String get aniXSignIn => 'Entre com sua conta do AniList para participar.';
+
+  @override
+  String aniXPublicKind(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'suggestion': 'Sugestão pública',
+      'problem': 'Problema público',
+      'question': 'Dúvida pública',
+      'criticism': 'Crítica pública',
+      'other': 'Outro assunto, público',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String aniXPrivateKind(String type) {
+    String _temp0 = intl.Intl.selectLogic(type, {
+      'suggestion': 'Sugestão privada',
+      'problem': 'Problema privado',
+      'question': 'Dúvida privada',
+      'criticism': 'Crítica privada',
+      'other': 'Outro assunto, privado',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get aniXSeen => 'Todos veem';
+
+  @override
+  String get aniXMoreOptions => 'Mais opções';
+
+  @override
+  String get aniXNewAnswer => 'Novidade do AniX';
+
+  @override
+  String get aniXModeration => 'Moderação';
+
+  @override
+  String aniXWaitingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esperam',
+      one: '1 espera',
+      zero: 'Nada espera',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aniXWaitsForYou => 'Algo espera por você';
+
+  @override
+  String get aniXQueueEmptyTitle => 'Tudo em dia';
+
+  @override
+  String get aniXQueueEmptyMessage => 'Nada espera por você agora.';
+
+  @override
+  String get aniXQueueNext => 'Depois desta';
+
+  @override
+  String get aniXQueueReply => 'Resposta';
+
+  @override
+  String aniXQueueIn(String title) {
+    return 'Em “$title”';
+  }
+
+  @override
+  String aniXQueueReport(String reasons) {
+    return 'Denúncia: $reasons';
+  }
+
+  @override
+  String get aniXApprove => 'Aprovar';
+
+  @override
+  String get aniXApproveOnly => 'Só aprovar';
+
+  @override
+  String get aniXApproveAndAnswer => 'Aprovar e responder';
+
+  @override
+  String get aniXRefuse => 'Recusar';
+
+  @override
+  String get aniXRefuseTitle => 'Por que recusar?';
+
+  @override
+  String get aniXRefuseExplanation =>
+      'A pessoa vê o motivo e pode falar com o AniX.';
+
+  @override
+  String get aniXRefuseOffTopic => 'Fora do assunto';
+
+  @override
+  String get aniXRefuseDuplicate => 'Já existe uma igual';
+
+  @override
+  String get aniXRefuseOffensive => 'Ofensiva ou com spam';
+
+  @override
+  String get aniXRefuseOther => 'Outro motivo';
+
+  @override
+  String get aniXRefuseWrite => 'Você escreve';
+
+  @override
+  String get aniXRefuseHint => 'O que a pessoa vai ler';
+
+  @override
+  String get aniXKeep => 'Manter';
+
+  @override
+  String get aniXDeleteAndBan => 'Excluir e banir a pessoa';
+
+  @override
+  String get aniXBanQuestion => 'Banir esta pessoa?';
+
+  @override
+  String get aniXBanExplanation =>
+      'Isto é excluído de vez, o resto que a pessoa escreveu some da vista, e ela não escreve mais no fórum do AniX.';
+
+  @override
+  String get aniXBan => 'Banir';
+
+  @override
+  String get aniXBanned => 'Pessoa banida';
+
+  @override
+  String get aniXLater => 'Depois';
+
+  @override
+  String get aniXNoAnswerNeeded => 'Não precisa de resposta';
+
+  @override
+  String get aniXAnswerAs => 'Responder como AniX';
+
+  @override
+  String get aniXProgress => 'Andamento';
+
+  @override
+  String get aniXChangeProgress => 'Mudar andamento';
+
+  @override
+  String get aniXPublishAndAnswer => 'Publicar e responder';
+
+  @override
+  String get aniXLock => 'Fechar para respostas';
+
+  @override
+  String get aniXUnlock => 'Abrir para respostas';
+
+  @override
+  String get aniXPublished => 'Publicada';
+
+  @override
+  String get aniXRefusedDone => 'Recusada';
+
+  @override
+  String get aniXKept => 'Mantida';
+
+  @override
+  String get aniXAnswerSent => 'Resposta enviada';
+
+  @override
+  String get aniXSaved => 'Alterada';
+
+  @override
+  String aniXPrivateWith(String name) {
+    return 'Só $name e o AniX veem esta conversa';
+  }
+
+  @override
+  String get aniXTeamOnly =>
+      'Este celular fala como AniX, então não escreve, vota nem curte como pessoa.';
+
+  @override
+  String get aniXPaired => 'Este celular agora modera o fórum do AniX';
+
+  @override
+  String get aniXStopModerating => 'Parar de moderar neste celular';
+
+  @override
+  String get aniXStopExplanation =>
+      'As respostas ficam. Para voltar a moderar é preciso outro QR.';
+
+  @override
+  String get aniXStop => 'Parar';
+
+  @override
+  String get aniXErrorCode =>
+      'Este código não vale mais. Gere outro no computador.';
+
+  @override
+  String get aniXAlertsChannel => 'Fórum do AniX';
+
+  @override
+  String get aniXAlertsChannelDescription =>
+      'Quando o AniX responde o que você escreveu';
 }

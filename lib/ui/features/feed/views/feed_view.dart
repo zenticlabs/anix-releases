@@ -37,6 +37,7 @@ class FeedView extends StatefulWidget {
     required this.profileViewModel,
     this.notificationsViewModel,
     this.scrollController,
+    this.titles,
   });
 
   final FeedViewModel viewModel;
@@ -46,6 +47,9 @@ class FeedView extends StatefulWidget {
 
   /// The shell's, to bring the tab back to its top; null: its own.
   final ScrollController? scrollController;
+
+  /// The titles of the tab's pages, in place of the Feed's alone.
+  final Widget? titles;
 
   @override
   State<FeedView> createState() => _FeedViewState();
@@ -364,7 +368,10 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
             body: SafeArea(
               child: Column(
                 children: [
-                  AppTabHeader(title: context.l10n.feedTitle),
+                  AppTabHeader(
+                    title: context.l10n.feedTitle,
+                    titles: widget.titles,
+                  ),
                   Expanded(
                     child: ErrorEmptyState(
                       pose: SuriPose.socialHeart,
@@ -408,6 +415,7 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
                   child: FeedPage(
                     viewModel: vm,
                     viewerAvatarUrl: widget.profileViewModel.profile?.avatarUrl,
+                    titles: widget.titles,
                     actions: bell,
                     selectionBar: inSelectionMode ? selectionBar : null,
                     slivers: _slivers(vm, DateTime.now()),
@@ -424,6 +432,7 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
                       children: [
                         AppTabHeader(
                           title: context.l10n.feedTitle,
+                          titles: widget.titles,
                           trailing: bell,
                         ),
                         Expanded(child: _withoutContent(vm)),

@@ -20,6 +20,7 @@ class SettingsView extends StatelessWidget {
     super.key,
     required this.authViewModel,
     this.onOpenMalImport,
+    this.onOpenAniXForum,
     this.notificationsViewModel,
     this.appUpdateViewModel,
   });
@@ -27,6 +28,7 @@ class SettingsView extends StatelessWidget {
   final AuthViewModel authViewModel;
   final AppUpdateViewModel? appUpdateViewModel;
   final VoidCallback? onOpenMalImport;
+  final VoidCallback? onOpenAniXForum;
   final NotificationsViewModel? notificationsViewModel;
 
   Future<void> _openLanguage(BuildContext context) async {
@@ -146,6 +148,14 @@ class SettingsView extends StatelessWidget {
                         titleColor: primary,
                         subtitle: l10n.updateVersion(update.versionName),
                         onTap: () => AppRoutes.appUpdate(context),
+                      ),
+                    if (onOpenAniXForum != null)
+                      SettingsTile(
+                        icon: AppIcons.help,
+                        iconColor: primary,
+                        title: l10n.helpAndSuggestions,
+                        subtitle: l10n.helpAndSuggestionsSubtitle,
+                        onTap: onOpenAniXForum,
                       ),
                     SettingsTile(
                       icon: AppIcons.info,

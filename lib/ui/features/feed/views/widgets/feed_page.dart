@@ -18,6 +18,7 @@ class FeedPage extends StatelessWidget {
     super.key,
     required this.viewModel,
     required this.viewerAvatarUrl,
+    required this.titles,
     required this.actions,
     required this.selectionBar,
     required this.slivers,
@@ -29,6 +30,7 @@ class FeedPage extends StatelessWidget {
 
   final FeedViewModel viewModel;
   final String? viewerAvatarUrl;
+  final Widget? titles;
   final Widget? actions;
 
   /// Over the title row while activities are being picked.
@@ -71,6 +73,7 @@ class FeedPage extends StatelessWidget {
           ),
         ),
         title: l10n.feedTitle,
+        titles: titles,
         line: _FriendsLine(
           text: l10n.friendsCount(vm.friendsTotal),
           onTap: openTop,

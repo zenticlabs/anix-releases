@@ -15,7 +15,7 @@ void main() {
     expect(viewModel.items.map((thread) => thread.id), [1, 2]);
 
     await viewModel.setSort(ForumThreadSort.mostReplied);
-    expect(viewModel.items.map((thread) => thread.id), [11]);
+    expect(viewModel.items.map((thread) => thread.id), [21]);
     expect(repository.asked.last, (ForumThreadSort.mostReplied, 1));
   });
 }

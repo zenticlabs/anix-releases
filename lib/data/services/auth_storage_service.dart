@@ -1,3 +1,4 @@
+import 'package:anix/core/config/app_config.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +13,10 @@ class AuthStorageService {
   static const _userIdKey = 'anilist_user_id';
   static const _guestModeKey = 'anix_guest_mode';
   static const _lastTabIndexKey = 'anix_last_tab_index';
+  static const _socialPageKey = 'anix_social_page';
+  static const _forumKeyKey = 'anix_forum_key';
+  static const _forumTeamKeyKey = 'anix_forum_team_key';
+  static const _forumTermsKey = 'anix_forum_terms_accepted';
   static const _accentKey = 'anix_accent_preset';
   static const _dynamicCoverKey = 'anix_dynamic_cover_theme';
   static const _scoreStyleNameKey = 'anix_score_style_v2';
@@ -169,6 +174,14 @@ class AuthStorageService {
     await (await _prefs).setInt(_lastTabIndexKey, index);
   }
 
+  /// The page the Feed tab was left on.
+  Future<String?> getSocialPage() async =>
+      (await _prefs).getString(_socialPageKey);
+
+  Future<void> saveSocialPage(String name) async {
+    await (await _prefs).setString(_socialPageKey, name);
+  }
+
   /// Forgets what the previous account left behind: the tab it was on and the
   /// copies of its AniList settings.
   Future<void> clearAccountPreferences() async {
@@ -290,12 +303,65 @@ class AuthStorageService {
 
   /// Whether [userId] accepted the posting terms; kept when signing out, for
   /// when the account is back.
-  Future<bool> getTermsAccepted(int userId) async =>
-      (await _prefs).getBool('${_termsAcceptedKey}_$userId') ?? false;
+  Future<bool> getTermsAccepted(int userId) =>
+      _acceptedCurrent('${_termsAcceptedKey}_$userId', AppConfig.termsVersion);
 
   Future<void> saveTermsAccepted(int userId) async {
-    await (await _prefs).setBool('${_termsAcceptedKey}_$userId', true);
+    await (await _prefs).setInt(
+      '${_termsAcceptedKey}_$userId',
+      AppConfig.termsVersion,
+    );
   }
+
+  /// The key that opens what [userId] wrote in AniX's forum with this phone;
+  /// kept when signing out, for when the account is back. Throws when the
+  /// phone can't read it, which is not the same as having none.
+  Future<String?> getForumKey(int userId) =>
+      _readTwice('${_forumKeyKey}_$userId');
+
+  /// The first read fails now and then on some phones.
+  Future<String?> _readTwice(String key) async {
+    try {
+      return await _secureStorage.read(key: key);
+    } catch (_) {
+      return _secureStorage.read(key: key);
+    }
+  }
+
+  Future<void> saveForumKey(int userId, String? value) => value == null
+      ? _secureStorage.delete(key: '${_forumKeyKey}_$userId')
+      : _secureStorage.write(key: '${_forumKeyKey}_$userId', value: value);
+
+  /// The key with which this phone speaks for AniX in its forum, only while
+  /// [userId] is signed in; null on everyone else's.
+  Future<String?> getForumTeamKey(int userId) =>
+      _readTwice('${_forumTeamKeyKey}_$userId');
+
+  Future<void> saveForumTeamKey(int userId, String? value) => value == null
+      ? _secureStorage.delete(key: '${_forumTeamKeyKey}_$userId')
+      : _secureStorage.write(key: '${_forumTeamKeyKey}_$userId', value: value);
+
+  /// Whether [userId] accepted what AniX's forum keeps.
+  Future<bool> getAniXForumTermsAccepted(int userId) => _acceptedCurrent(
+    '${_forumTermsKey}_$userId',
+    AppConfig.aniXForumTermsVersion,
+  );
+
+  Future<void> saveAniXForumTermsAccepted(int userId) async {
+    await (await _prefs).setInt(
+      '${_forumTermsKey}_$userId',
+      AppConfig.aniXForumTermsVersion,
+    );
+  }
+
+  /// Whether what was accepted under [key] is still the current [version].
+  /// Older apps only kept that the first one was: `true`.
+  Future<bool> _acceptedCurrent(String key, int version) async =>
+      switch ((await _prefs).get(key)) {
+        final int accepted => accepted >= version,
+        true => version == 1,
+        _ => false,
+      };
 
   Future<void> clearAllSession() async {
     try {

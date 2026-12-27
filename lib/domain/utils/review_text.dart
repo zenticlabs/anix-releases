@@ -72,6 +72,16 @@ class ReviewBlock {
 List<ReviewBlock> parseReviewHtml(String html) =>
     html.trim().isEmpty ? const [] : _ReviewReader().read(html);
 
+/// The words of [blocks] on one line, without pictures nor what a spoiler
+/// hides.
+String plainReviewText(List<ReviewBlock> blocks) => [
+  for (final block in blocks)
+    [
+      for (final span in block.spans)
+        if (span.spoiler == null && span.media == null) span.text,
+    ].join(),
+].join(' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+
 class _ReviewReader {
   static final RegExp _token = RegExp(
     r'''<!--[\s\S]*?-->|<(/?)([a-zA-Z][a-zA-Z0-9]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>|[^<]+|<''',

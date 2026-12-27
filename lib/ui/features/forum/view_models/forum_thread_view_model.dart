@@ -1,6 +1,7 @@
 import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/models/social_user.dart';
+import 'package:anix/domain/utils/review_text.dart';
 import 'package:anix/ui/core/utils/paged_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 
@@ -19,9 +20,12 @@ class ForumThreadViewModel extends PagedViewModel<ForumComment> {
   ForumThread _thread;
   ForumThread get thread => _thread;
 
-  /// Whether the thread itself is here: one opened from a link has only its
-  /// id at first.
-  bool get hasPost => _thread.title.isNotEmpty;
+  /// Whether what a list shows of the thread is here: one opened from a link
+  /// has only its id at first.
+  bool get hasThread => _thread.title.isNotEmpty;
+
+  /// Whether its text is here too.
+  bool get hasPost => hasThread && _thread.hasBody;
 
   Object? _postError;
   Object? get postError => _postError;
@@ -39,12 +43,13 @@ class ForumThreadViewModel extends PagedViewModel<ForumComment> {
 
   @override
   Future<void> load({bool forceRefresh = false}) => Future.wait([
-    if (!hasPost) _loadPost(),
+    if (!hasPost) loadPost(),
     super.load(forceRefresh: forceRefresh),
   ]);
 
-  Future<void> _loadPost() async {
+  Future<void> loadPost() async {
     _postError = null;
+    notifyListeners();
     try {
       _thread = await _repository.getThread(_thread.id);
     } catch (e) {
@@ -73,10 +78,108 @@ class ForumThreadViewModel extends PagedViewModel<ForumComment> {
     comment.id,
     (isLiked: comment.isLiked, count: comment.likeCount),
     save: () => _repository.toggleCommentLike(comment.id),
-    show: (like) => updateItems(
-      (items) => [for (final item in items) item.withLike(comment.id, like)],
+    show: (like) => _changeComments(
+      (comments) => [
+        for (final item in comments) item.withLike(comment.id, like),
+      ],
     ),
   );
+
+  void _changeComments(
+    List<ForumComment> Function(List<ForumComment> comments) change,
+  ) {
+    _posted = change(_posted);
+    updateItems(change);
+  }
+
+  /// The viewer's new comments on the thread: they belong at its end, which
+  /// may not have been loaded.
+  List<ForumComment> _posted = const [];
+
+  /// The comments loaded, then the viewer's new ones.
+  List<ForumComment> get comments {
+    if (_posted.isEmpty) return items;
+    final loaded = {for (final item in items) item.id};
+    return [
+      ...items,
+      for (final comment in _posted)
+        if (!loaded.contains(comment.id)) comment,
+    ];
+  }
+
+  /// What was written and not sent, by the comment it answers; 0 is the
+  /// thread.
+  final Map<int, String> _drafts = {};
+  String draftFor(ForumComment? to) => _drafts[to?.id ?? 0] ?? '';
+  void keepDraft(ForumComment? to, String text) => _drafts[to?.id ?? 0] = text;
+
+  bool _isSending = false;
+  bool get isSending => _isSending;
+
+  bool get isLocked => _thread.isLocked;
+
+  /// Posts [text] on the thread, or as an answer to one of its comments.
+  Future<void> postReply(String text, {ForumComment? to}) async {
+    if (!isSignedIn || _isSending) return;
+    _isSending = true;
+    notifyListeners();
+    try {
+      final comment = await _repository.postComment(
+        _thread,
+        text,
+        parentId: to?.id,
+      );
+      _drafts.remove(to?.id ?? 0);
+      _thread = _thread.withReplyCount(_thread.replyCount + 1);
+      if (to == null) {
+        _posted = [..._posted, comment];
+      } else {
+        await _reloadConversation(to.id);
+      }
+    } finally {
+      _isSending = false;
+      notifyListeners();
+    }
+  }
+
+  /// Only AniList knows where an answer goes. The answer was posted already:
+  /// it shows later when this fails.
+  Future<void> _reloadConversation(int commentId) async {
+    try {
+      final fresh = await _repository.getConversation(commentId);
+      if (fresh == null) return;
+      _changeComments(
+        (comments) => [
+          for (final item in comments) item.id == fresh.id ? fresh : item,
+        ],
+      );
+    } catch (_) {}
+  }
+
+  /// The comments on their way out.
+  final Set<int> _deleting = {};
+  bool isDeleting(ForumComment comment) => _deleting.contains(comment.id);
+
+  Future<void> deleteComment(ForumComment comment) async {
+    if (!isSignedIn || !_deleting.add(comment.id)) return;
+    notifyListeners();
+    try {
+      await _repository.deleteComment(_thread, comment.id);
+      _thread = _thread.withReplyCount(_thread.replyCount - 1);
+      _changeComments(
+        (comments) => [
+          for (final item in comments)
+            if (item.id != comment.id) item.without(comment.id),
+        ],
+      );
+    } finally {
+      _deleting.remove(comment.id);
+      notifyListeners();
+    }
+  }
+
+  /// [text] as AniList will show it.
+  Future<List<ReviewBlock>> preview(String text) => _repository.preview(text);
 
   /// Shows the like at once; when AniList refuses, goes back and rethrows.
   Future<void> _toggleLike(

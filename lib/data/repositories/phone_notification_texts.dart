@@ -1,3 +1,4 @@
+import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/domain/models/episode_alert.dart';
 import 'package:anix/domain/models/notification_models.dart';
 
@@ -18,4 +19,11 @@ abstract interface class PhoneNotificationTexts {
 
   /// More about it (the reason AniList gives); may be empty.
   String inboxBody(AppNotification notification);
+
+  String forumChannelName();
+  String forumChannelDescription();
+
+  /// That AniX has something new about [thread], and what.
+  String forumTitle(AniXThread thread);
+  String forumBody(AniXThread thread);
 }

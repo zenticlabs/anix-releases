@@ -13,22 +13,47 @@ abstract final class ForumQueries {
           }
   ''';
 
-  static const String _threadFields =
+  /// What a list shows: fifty posts whole would weigh half a megabyte.
+  static const String _listedThreadFields =
       '''
           id
           title
-          body(asHtml: true)
           replyCount
           isLiked
+          isLocked
           likeCount
           createdAt
           repliedAt
           siteUrl
+          replyUser {
+            id
+            name
+            avatar {
+              large
+              medium
+            }
+          }
+          categories {
+            id
+          }
           mediaCategories {
             id
+            type
             isAdult
+            bannerImage
+            coverImage {
+              large
+              extraLarge
+              color
+            }
           }
           $_userFields
+  ''';
+
+  static const String _threadFields =
+      '''
+          body(asHtml: true)
+          $_listedThreadFields
   ''';
 
   /// `childComments` brings every answer, however deep, with these fields.
@@ -41,6 +66,22 @@ abstract final class ForumQueries {
           createdAt
           childComments
           $_userFields
+  ''';
+
+  /// The whole forum. A variable left out filters nothing.
+  static const String threadsQuery =
+      '''
+    query (\$categoryId: Int, \$search: String, \$page: Int, \$perPage: Int, \$sort: [ThreadSort]) {
+      Page(page: \$page, perPage: \$perPage) {
+        pageInfo {
+          currentPage
+          hasNextPage
+        }
+        threads(categoryId: \$categoryId, search: \$search, sort: \$sort) {
+          $_listedThreadFields
+        }
+      }
+    }
   ''';
 
   static const String mediaThreadsQuery =
@@ -89,6 +130,33 @@ abstract final class ForumQueries {
         threadComments(threadId: \$threadId, sort: [ID]) {
           $_commentFields
         }
+      }
+    }
+  ''';
+
+  /// Without `parentId` it answers the thread itself.
+  static const String saveCommentMutation =
+      '''
+    mutation (\$threadId: Int, \$parentId: Int, \$comment: String) {
+      SaveThreadComment(threadId: \$threadId, parentCommentId: \$parentId, comment: \$comment) {
+        $_commentFields
+      }
+    }
+  ''';
+
+  static const String deleteCommentMutation = r'''
+    mutation ($id: Int) {
+      DeleteThreadComment(id: $id) {
+        deleted
+      }
+    }
+  ''';
+
+  /// How AniList would show a text.
+  static const String previewQuery = r'''
+    query ($text: String!) {
+      Markdown(markdown: $text) {
+        html
       }
     }
   ''';

@@ -113,6 +113,21 @@ void main() {
       );
       expect(find.text('DATA'), findsNothing);
       expect(find.text('Import from MyAnimeList'), findsNothing);
+      expect(find.text('Help and suggestions'), findsNothing);
+
+      // Guests read AniX's forum too, when the build has it.
+      var asked = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          home: SettingsView(
+            authViewModel: authVm,
+            onOpenAniXForum: () => asked = true,
+          ),
+        ),
+      );
+      await tester.tap(find.text('Help and suggestions'));
+      expect(asked, isTrue);
     },
   );
 

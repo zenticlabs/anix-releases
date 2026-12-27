@@ -2,6 +2,7 @@ import 'package:anix/data/repositories/phone_notification_texts.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/phone_notification_service.dart';
 import 'package:anix/data/services/queries/notification_queries.dart';
+import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/domain/models/episode_alert.dart';
 import 'package:anix/domain/models/notification_models.dart';
 
@@ -20,6 +21,7 @@ class FakePhoneNotificationService extends PhoneNotificationService {
   bool permissionAsked = false;
   int permissionRequests = 0;
   int? lastInboxId;
+  ForumAlertPosition? forumPosition;
   final shown = <({int id, String title, String body})>[];
 
   @override
@@ -35,6 +37,12 @@ class FakePhoneNotificationService extends PhoneNotificationService {
   @override
   Future<void> saveLastInboxId(int? id) async => lastInboxId = id;
   @override
+  Future<ForumAlertPosition> getForumPosition() async =>
+      forumPosition ?? (checkedAt: 0, changedAt: 0);
+  @override
+  Future<void> saveForumPosition(ForumAlertPosition? position) async =>
+      forumPosition = position;
+  @override
   Future<bool> areNotificationsAllowed() async => grantPermission;
   @override
   Future<void> openSystemSettings() async {}
@@ -49,6 +57,7 @@ class FakePhoneNotificationService extends PhoneNotificationService {
     required String body,
     required String channelName,
     required String channelDescription,
+    String channelId = 'anilist_activity',
   }) async => shown.add((id: id, title: title, body: body));
   @override
   Future<bool> isEnabled() async => enabled;
@@ -153,4 +162,12 @@ class PlainPhoneNotificationTexts implements PhoneNotificationTexts {
   String inboxTitle(AppNotification n) => '${n.type} ${n.highlightText}';
   @override
   String inboxBody(AppNotification n) => '';
+  @override
+  String forumChannelName() => 'AniX forum';
+  @override
+  String forumChannelDescription() => 'desc';
+  @override
+  String forumTitle(AniXThread thread) => 'News';
+  @override
+  String forumBody(AniXThread thread) => thread.title;
 }

@@ -20,6 +20,8 @@ class ForumThreadsView extends StatelessWidget {
 
   final ForumThreadsViewModel viewModel;
 
+  static const _sorts = [ForumThreadSort.recent, ForumThreadSort.mostReplied];
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -41,16 +43,10 @@ class ForumThreadsView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: UnderlineTabs(
                   tabs: [
-                    for (final sort in ForumThreadSort.values)
-                      UnderlineTab(switch (sort) {
-                        ForumThreadSort.recent => l10n.threadSortRecent,
-                        ForumThreadSort.mostReplied =>
-                          l10n.threadSortMostReplied,
-                      }),
+                    for (final sort in _sorts) UnderlineTab(sort.label(l10n)),
                   ],
-                  selectedIndex: viewModel.sort.index,
-                  onSelect: (index) =>
-                      viewModel.setSort(ForumThreadSort.values[index]),
+                  selectedIndex: _sorts.indexOf(viewModel.sort),
+                  onSelect: (index) => viewModel.setSort(_sorts[index]),
                 ),
               ),
               Expanded(child: _list(context)),

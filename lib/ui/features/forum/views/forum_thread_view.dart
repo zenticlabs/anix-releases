@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/utils/forum_comment_rows.dart';
+import 'package:anix/domain/utils/review_text.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/routing/link_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
@@ -13,16 +15,20 @@ import 'package:anix/ui/core/widgets/author_line.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/inline_error_banner.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
+import 'package:anix/ui/features/feed/views/activity_replies_sheet.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_load_more_footer.dart';
 import 'package:anix/ui/features/forum/view_models/forum_thread_view_model.dart';
+import 'package:anix/ui/features/forum/views/forum_reply_sheet.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_comment_tile.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_date.dart';
+import 'package:anix/ui/features/forum/views/widgets/forum_like_button.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_post_actions.dart';
+import 'package:anix/ui/features/forum/views/widgets/forum_reply_bar.dart';
 import 'package:anix/ui/features/reviews/views/widgets/review_block_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// A discussion to read: its opening post, then the comments.
+/// A discussion: its opening post, then the comments, to like and answer.
 class ForumThreadView extends StatefulWidget {
   const ForumThreadView({super.key, required this.viewModel});
 
@@ -66,12 +72,56 @@ class _ForumThreadViewState extends State<ForumThreadView> {
     try {
       await toggle();
     } catch (e) {
-      if (!mounted) return;
-      showAppSnackBar(
-        context,
-        context.l10n.errorText(e),
-        type: AppSnackBarType.error,
-      );
+      _showError(e);
+    }
+  }
+
+  void _showError(Object error) {
+    if (!mounted) return;
+    showAppSnackBar(
+      context,
+      context.l10n.errorText(error),
+      type: AppSnackBarType.error,
+    );
+  }
+
+  /// Answers the thread, or one of its comments.
+  Future<void> _reply([ForumComment? to]) async {
+    final l10n = context.l10n;
+    if (!widget.viewModel.isSignedIn) {
+      showAppSnackBar(context, l10n.signInToReply);
+      return;
+    }
+    final vm = widget.viewModel;
+    final text = plainReviewText(to?.blocks ?? vm.thread.blocks);
+    final posted = await showForumReplySheet(
+      context,
+      ForumReply(
+        quotedName: (to?.user ?? vm.thread.user).name,
+        quotedText: text.isEmpty ? vm.thread.title : text,
+        draft: vm.draftFor(to),
+        keepDraft: (text) => vm.keepDraft(to, text),
+        preview: vm.preview,
+        ensureTermsAccepted: AppRoutes.ensureTermsAccepted,
+        send: (text) => vm.postReply(text, to: to),
+      ),
+    );
+    if (!posted || !mounted) return;
+    showAppSnackBar(
+      context,
+      l10n.replyPosted,
+      type: AppSnackBarType.success,
+      pose: SuriPose.postSent,
+    );
+  }
+
+  Future<void> _delete(ForumComment comment) async {
+    final confirmed = await confirmDeleteCommentDialog(context);
+    if (!confirmed || !mounted) return;
+    try {
+      await widget.viewModel.deleteComment(comment);
+    } catch (e) {
+      _showError(e);
     }
   }
 
@@ -85,7 +135,7 @@ class _ForumThreadViewState extends State<ForumThreadView> {
     final l10n = context.l10n;
     final thread = widget.viewModel.thread;
     final siteUrl = thread.siteUrl ?? '';
-    final author = thread.user.name;
+    final hasThread = widget.viewModel.hasThread;
     return Scaffold(
       backgroundColor: AppTheme.amoledBlack,
       appBar: AppBar(
@@ -103,7 +153,10 @@ class _ForumThreadViewState extends State<ForumThreadView> {
             ),
         ],
       ),
-      body: !widget.viewModel.hasPost
+      bottomNavigationBar: hasThread && !thread.isLocked
+          ? ForumReplyBar(onTap: _reply)
+          : null,
+      body: !hasThread
           ? _waiting(context)
           : RefreshIndicator(
               onRefresh: () => widget.viewModel.load(forceRefresh: true),
@@ -126,44 +179,73 @@ class _ForumThreadViewState extends State<ForumThreadView> {
                             style: AppTheme.tabTitleStyle.copyWith(height: 1.3),
                           ),
                           const SizedBox(height: 14),
-                          AuthorLine(
-                            user: thread.user,
-                            date: forumDate(l10n, thread.createdAt),
-                            onTap: author.isEmpty
-                                ? null
-                                : () => _openUser(author),
-                            trailing: ForumPostActions(
-                              isLiked: thread.isLiked,
-                              likeCount: thread.likeCount,
-                              onLike: () =>
-                                  _like(widget.viewModel.toggleThreadLike),
-                              reportFirst: true,
-                              onReport: widget.viewModel.isOwn(thread.user)
-                                  ? null
-                                  : () => _report(thread.address),
-                            ),
-                          ),
+                          _author(context, thread),
+                          if (thread.isLocked) const _LockedLine(),
                         ],
                       ),
                     ),
                     SliverPadding(
                       padding: const EdgeInsets.symmetric(horizontal: _inset),
-                      sliver: SliverList.builder(
-                        itemCount: thread.blocks.length,
-                        itemBuilder: (context, index) => ReviewBlockView(
-                          block: thread.blocks[index],
-                          revealed: _revealed[0] ?? const {},
-                          onReveal: (spoiler) => _reveal(0, spoiler),
-                          onOpenUrl: _openUrl,
-                          onOpenImage: _openImage,
-                        ),
-                      ),
+                      sliver: _post(thread),
                     ),
                     _comments(context),
                   ],
                 ),
               ),
             ),
+    );
+  }
+
+  Widget _author(BuildContext context, ForumThread thread) {
+    final l10n = context.l10n;
+    final name = thread.user.name;
+    return AuthorLine(
+      user: thread.user,
+      date: [
+        ?thread.category?.label(l10n),
+        forumDate(l10n, thread.createdAt),
+      ].where((text) => text.isNotEmpty).join(', '),
+      onTap: name.isEmpty ? null : () => _openUser(name),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!widget.viewModel.isOwn(thread.user))
+            ForumReportButton(onPressed: () => _report(thread.address)),
+          ForumLikeButton(
+            isLiked: thread.isLiked,
+            count: thread.likeCount,
+            onTap: () => _like(widget.viewModel.toggleThreadLike),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The opening post: a thread opened from the forum's list comes without it.
+  Widget _post(ForumThread thread) {
+    if (!widget.viewModel.hasPost) {
+      final error = widget.viewModel.postError;
+      return SliverToBoxAdapter(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: error == null
+              ? const Center(child: CircularProgressIndicator())
+              : InlineErrorBanner(
+                  error: error,
+                  onRetry: widget.viewModel.loadPost,
+                ),
+        ),
+      );
+    }
+    return SliverList.builder(
+      itemCount: thread.blocks.length,
+      itemBuilder: (context, index) => ReviewBlockView(
+        block: thread.blocks[index],
+        revealed: _revealed[0] ?? const {},
+        onReveal: (spoiler) => _reveal(0, spoiler),
+        onOpenUrl: _openUrl,
+        onOpenImage: _openImage,
+      ),
     );
   }
 
@@ -185,7 +267,7 @@ class _ForumThreadViewState extends State<ForumThreadView> {
     final vm = widget.viewModel;
     final error = vm.error;
     final shown = [
-      for (final comment in vm.items) ...ForumCommentRow.of(comment),
+      for (final comment in vm.comments) ...ForumCommentRow.of(comment),
     ];
     final Widget? end;
     if (shown.isEmpty && error != null) {
@@ -239,9 +321,13 @@ class _ForumThreadViewState extends State<ForumThreadView> {
                 onOpenUser: _openUser,
                 onOpenImage: _openImage,
                 onLike: () => _like(() => vm.toggleCommentLike(comment)),
+                onReply: vm.isLocked ? null : () => _reply(comment),
                 onReport: vm.isOwn(comment.user)
                     ? null
                     : () => _report(vm.thread.commentAddress(comment.id)),
+                onDelete: vm.isOwn(comment.user) && !vm.isDeleting(comment)
+                    ? () => _delete(comment)
+                    : null,
               );
               if (row.depth > 0 || index == 0) return tile;
               return Column(
@@ -263,4 +349,26 @@ class _ForumThreadViewState extends State<ForumThreadView> {
       ),
     );
   }
+}
+
+/// Says why there is no way to answer.
+class _LockedLine extends StatelessWidget {
+  const _LockedLine();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 12),
+    child: Row(
+      children: [
+        const Icon(AppIcons.lock, size: 15, color: AppTheme.textSecondary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            context.l10n.threadLocked,
+            style: const TextStyle(fontSize: 13, color: AppTheme.textSecondary),
+          ),
+        ),
+      ],
+    ),
+  );
 }

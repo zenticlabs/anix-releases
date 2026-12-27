@@ -1,5 +1,7 @@
+import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
+import 'package:anix/ui/features/forum/view_models/forum_home_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
 import 'package:anix/ui/features/notifications/view_models/notifications_view_model.dart';
@@ -65,11 +67,26 @@ class SessionScope extends StatelessWidget {
             feedPreferences: context.read(),
           ),
         ),
+        InheritedProvider<ForumHomeViewModel>(
+          dispose: _dispose,
+          create: (context) => ForumHomeViewModel(
+            repository: context.read(),
+            preferences: context.read(),
+          ),
+        ),
         InheritedProvider<ProfileViewModel>(
           dispose: _dispose,
           create: (context) => ProfileViewModel(
             userRepository: context.read(),
             authViewModel: context.read(),
+          ),
+        ),
+        InheritedProvider<AniXForumViewModel>(
+          dispose: _dispose,
+          create: (context) => AniXForumViewModel(
+            repository: context.read(),
+            authViewModel: context.read(),
+            profileViewModel: context.read(),
           ),
         ),
         InheritedProvider<NotificationsViewModel>(

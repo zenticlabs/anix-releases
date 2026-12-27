@@ -1,4 +1,5 @@
 import 'package:anix/domain/models/anilist_exception.dart';
+import 'package:anix/domain/models/anix_forum_exception.dart';
 import 'package:anix/domain/models/app_update.dart';
 import 'package:anix/domain/models/mal_import_exception.dart';
 import 'package:anix/l10n/app_localizations.dart';
@@ -12,6 +13,20 @@ extension ErrorText on AppLocalizations {
   String errorText(Object error) => switch (error) {
     AniListException() => _aniList(error),
     MalImportException() => _malImport(error),
+    AniXForumException() => switch (error.code) {
+      AniXForumErrorCode.offline => errorOffline,
+      AniXForumErrorCode.unavailable => aniXErrorUnavailable,
+      AniXForumErrorCode.notFound => aniXErrorNotFound,
+      AniXForumErrorCode.limit => aniXErrorLimit,
+      AniXForumErrorCode.tooFast => aniXErrorTooFast,
+      AniXForumErrorCode.tooLong => aniXErrorTooLong,
+      AniXForumErrorCode.banned => aniXErrorBanned,
+      AniXForumErrorCode.locked => aniXErrorLocked,
+      AniXForumErrorCode.notOpen => aniXErrorNotOpen,
+      AniXForumErrorCode.keyNotSaved => aniXErrorKey,
+      AniXForumErrorCode.moderator => aniXTeamOnly,
+      AniXForumErrorCode.codeExpired => aniXErrorCode,
+    },
     AppUpdateException() => switch (error.code) {
       AppUpdateErrorCode.offline => errorOffline,
       AppUpdateErrorCode.downloadFailed => updateErrorDownload,

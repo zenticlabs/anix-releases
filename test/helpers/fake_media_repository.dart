@@ -7,6 +7,7 @@ import 'package:anix/domain/models/fuzzy_date.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/series_group.dart';
+import 'package:anix/domain/models/trending_title.dart';
 import 'package:anix/domain/models/year_range.dart';
 import 'package:anix/domain/utils/tag_filter.dart';
 
@@ -104,6 +105,13 @@ class FakeMediaRepository extends MediaRepository {
         episodes: 28,
       ),
     );
+  }
+
+  /// Fails as [discoverMedia] does.
+  @override
+  Future<List<TrendingTitle>> trendingTitles({required int perPage}) async {
+    final page = await discoverMedia(perPage: perPage);
+    return [for (final media in page.items) TrendingTitle(media: media)];
   }
 
   @override

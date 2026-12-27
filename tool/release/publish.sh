@@ -81,7 +81,7 @@ sed -i "s/^version: .*/version: $name+$build/" pubspec.yaml
 sync="$repo_root/tool/public/sync.sh"
 if [[ -x "$sync" ]]; then "$sync" "AniX $name"; fi
 
-flutter build apk --release --flavor github --target-platform android-arm64
+tool/release/build.sh apk --release --flavor github --target-platform android-arm64
 out="build/release"
 rm -rf "$out" && mkdir -p "$out"
 cp build/app/outputs/flutter-apk/app-github-release.apk "$out/anix.apk"
