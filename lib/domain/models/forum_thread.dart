@@ -1,6 +1,7 @@
 import 'package:anix/domain/models/forum_category.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/social_user.dart';
+import 'package:anix/domain/utils/forum_excerpt.dart';
 import 'package:anix/domain/utils/json_reading.dart';
 import 'package:anix/domain/utils/review_text.dart';
 
@@ -13,6 +14,19 @@ enum ForumThreadSort {
 
   final String apiValue;
 }
+
+/// The comments of a thread, by when they came.
+enum ForumCommentSort {
+  oldest('ID'),
+  newest('ID_DESC');
+
+  const ForumCommentSort(this.apiValue);
+
+  final String apiValue;
+}
+
+/// Whether the viewer is told of every new comment on a thread.
+typedef ForumFollow = ({int threadId, bool isFollowed});
 
 /// Whether the viewer likes a post, and how many people do.
 typedef ForumLike = ({bool isLiked, int count});
@@ -43,13 +57,24 @@ class ForumThread {
     this.media,
     this.lastReplier,
     this.hasBody = true,
+    this.html,
+    this.excerpt = '',
+    this.isFollowed = false,
   });
 
-  ForumThread._fromJson(Map<String, dynamic> json)
+  /// One known only by its [id], such as from a link: the rest is to load.
+  const ForumThread.linked(int id)
+    : this(
+        id: id,
+        title: '',
+        user: const SocialUserSummary(id: 0, name: ''),
+      );
+
+  ForumThread._fromJson(Map<String, dynamic> json, {required bool isListed})
     : id = json.integer('id'),
       title = json.text('title').trim(),
       user = SocialUserSummary.fromJson(json.object('user')),
-      blocks = parseReviewHtml(json.text('body')),
+      blocks = isListed ? const [] : parseReviewHtml(json.text('body')),
       replyCount = json.integer('replyCount'),
       createdAt = json.integer('createdAt'),
       repliedAt = json.integer('repliedAt'),
@@ -68,7 +93,12 @@ class ForumThread {
       lastReplier = json.object('replyUser').integer('id') > 0
           ? SocialUserSummary.fromJson(json.object('replyUser'))
           : null,
-      hasBody = json.containsKey('body');
+      hasBody = !isListed && json.containsKey('body'),
+      html = isListed ? json.textOrNull('body') : null,
+      excerpt = isListed && !_mayTell(json)
+          ? forumExcerpt(json.text('body'))
+          : '',
+      isFollowed = json.flag('isSubscribed');
 
   final int id;
   final String title;
@@ -100,8 +130,64 @@ class ForumThread {
   /// Who wrote the last comment; the author without any.
   final SocialUserSummary? lastReplier;
 
-  /// Whether [blocks] came: the lists of the whole forum leave the post out.
+  /// Whether [blocks] came: a list keeps the post as [html] until it opens.
   final bool hasBody;
+  final String? html;
+
+  /// How the post begins, for a list: empty when its words may tell what
+  /// happens in an episode.
+  final String excerpt;
+
+  static bool _mayTell(Map<String, dynamic> json) =>
+      _spoilerInTitle.hasMatch(json.text('title')) ||
+      json
+          .objects('categories')
+          .any((c) => c.integer('id') == ForumCategory.releases.id);
+
+  static final RegExp _spoilerInTitle = RegExp(
+    r'^\s*\[\s*spoiler',
+    caseSensitive: false,
+  );
+
+  /// This thread with its post read, when a list brought it.
+  ForumThread get opened {
+    final html = this.html;
+    if (hasBody || html == null) return this;
+    return _with(
+      (isLiked: isLiked, count: likeCount),
+      replyCount,
+      blocks: parseReviewHtml(html),
+    );
+  }
+
+  /// Whether the viewer is told of every new comment.
+  final bool isFollowed;
+
+  static final RegExp _tagInTitle = RegExp(r'^\s*\[[^\]]*\]\s*');
+
+  /// [title] without the "[Spoilers]" in front, for where little of it fits.
+  String get shortTitle {
+    final short = title.replaceFirst(_tagInTitle, '');
+    return short.isEmpty ? title : short;
+  }
+
+  /// Whether it is one of the discussions of an episode or a chapter.
+  bool get isRelease => categories.contains(ForumCategory.releases);
+
+  /// The name of the title a release discussion is about: "Frieren" for
+  /// "[Spoilers] Frieren - Episode 3 Discussion".
+  String get workTitle {
+    final name = shortTitle.replaceFirst(_releaseInTitle, '').trim();
+    return name.isEmpty ? title : name;
+  }
+
+  static final RegExp _releaseInTitle = RegExp(
+    r'\s*(?:[-–—|:]\s*)?'
+    r'(?:(?:episodes?|chapters?|volumes?)\s+[\d.]+(?:\s*[-–]\s*[\d.]+)?'
+    r'(?:\s*\([^)]*\))?|movie|ova|ona|special|finale)'
+    r'\s+dis+cus+ion.*$',
+    caseSensitive: false,
+  );
 
   /// What tells it best: nearly every thread is also in Anime or Manga.
   ForumCategory? get category =>
@@ -115,7 +201,8 @@ class ForumThread {
   String commentAddress(int commentId) => '$address/comment/$commentId';
 
   static final RegExp _partInTitle = RegExp(
-    r'\b(?:episodes?|chapters?)\s+(\d+)(?:\s*[-–]\s*(\d+))?\s+discussion',
+    r'\b(?:episodes?|chapters?)\s+(\d+)(?:\s*[-–]\s*(\d+))?'
+    r'(?:\s*\([^)]*\))?\s+dis+cus+ion',
     caseSensitive: false,
   );
 
@@ -130,9 +217,12 @@ class ForumThread {
 
   /// Null for what can't be shown, or was started by someone the viewer
   /// blocked.
-  static ForumThread? tryParse(Map<String, dynamic> json) {
+  static ForumThread? tryParse(
+    Map<String, dynamic> json, {
+    bool isListed = false,
+  }) {
     if (json.integer('id') <= 0 || _isByBlocked(json)) return null;
-    final thread = ForumThread._fromJson(json);
+    final thread = ForumThread._fromJson(json, isListed: isListed);
     return thread.title.isEmpty ? null : thread;
   }
 
@@ -141,11 +231,22 @@ class ForumThread {
   ForumThread withReplyCount(int count) =>
       _with((isLiked: isLiked, count: likeCount), count < 0 ? 0 : count);
 
-  ForumThread _with(ForumLike like, int replyCount) => ForumThread(
+  ForumThread withFollow({required bool isFollowed}) => _with(
+    (isLiked: isLiked, count: likeCount),
+    replyCount,
+    isFollowed: isFollowed,
+  );
+
+  ForumThread _with(
+    ForumLike like,
+    int replyCount, {
+    bool? isFollowed,
+    List<ReviewBlock>? blocks,
+  }) => ForumThread(
     id: id,
     title: title,
     user: user,
-    blocks: blocks,
+    blocks: blocks ?? this.blocks,
     replyCount: replyCount,
     createdAt: createdAt,
     repliedAt: repliedAt,
@@ -157,7 +258,10 @@ class ForumThread {
     categories: categories,
     media: media,
     lastReplier: lastReplier,
-    hasBody: hasBody,
+    hasBody: hasBody || blocks != null,
+    html: html,
+    excerpt: excerpt,
+    isFollowed: isFollowed ?? this.isFollowed,
   );
 
   /// [threads] with the likes and answers of this one brought up to date.
@@ -165,6 +269,16 @@ class ForumThread {
     for (final thread in threads)
       thread.id == id
           ? thread._with((isLiked: isLiked, count: likeCount), replyCount)
+          : thread,
+  ];
+}
+
+extension ForumFollowInList on ForumFollow {
+  /// [threads] with this one followed or not.
+  List<ForumThread> updatedIn(List<ForumThread> threads) => [
+    for (final thread in threads)
+      thread.id == threadId
+          ? thread.withFollow(isFollowed: isFollowed)
           : thread,
   ];
 }
@@ -188,6 +302,10 @@ class ForumComment {
   final int likeCount;
   final int createdAt;
   final List<ForumComment> replies;
+
+  /// Whether the one with that [id] is this one or an answer under it.
+  bool holds(int id) =>
+      id == this.id || replies.any((reply) => reply.holds(id));
 
   /// This comment with [like] on the one with that [id]: itself or an answer.
   ForumComment withLike(int id, ForumLike like) => ForumComment(

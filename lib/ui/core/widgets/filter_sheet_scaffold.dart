@@ -1,7 +1,6 @@
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/widgets/flat_chip_theme.dart';
 import 'package:anix/ui/core/widgets/sheet_drag_handle.dart';
 import 'package:flutter/material.dart';
 
@@ -69,13 +68,11 @@ class FilterSheetScaffold extends StatelessWidget {
             ),
             const Divider(height: 1),
             Flexible(
-              child: FlatChipTheme(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: children,
-                  ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: children,
                 ),
               ),
             ),

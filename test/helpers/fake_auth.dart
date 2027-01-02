@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'package:anix/core/config/app_language.dart';
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/data/repositories/auth_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/domain/models/user_profile.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -18,7 +16,6 @@ class FakeAuthRepository extends AuthRepository {
 
   String? lastSignedToken;
   bool isGuestMode = false;
-  AppAccentPreset accent = AppAccentPreset.anilistCrisp;
   AppLanguage language = AppLanguage.system;
 
   @override
@@ -33,7 +30,6 @@ class FakeAuthRepository extends AuthRepository {
     userId: lastSignedToken != null ? 1 : null,
     accessToken: lastSignedToken,
     isGuest: isGuestMode,
-    accentPreset: accent,
   );
 
   @override
@@ -50,9 +46,7 @@ class FakeAuthRepository extends AuthRepository {
   }
 
   @override
-  Future<void> saveAccentPreset(AppAccentPreset preset) async {
-    accent = preset;
-  }
+  Future<bool> takeNews(AuthSession session) async => false;
 }
 
 class ThrowingSecureStorage extends FlutterSecureStorage {
@@ -95,6 +89,9 @@ class CountingAuthRepository extends AuthRepository {
     accessToken: authenticated ? 'tok' : null,
     hasCompletedAppearanceSetup: true,
   );
+
+  @override
+  Future<bool> takeNews(AuthSession session) async => false;
 
   @override
   Future<void> enterAsGuest() async {
@@ -165,4 +162,7 @@ class SignedInAuthRepository extends AuthRepository {
     userId: 7,
     accessToken: 'tok_test',
   );
+
+  @override
+  Future<bool> takeNews(AuthSession session) async => false;
 }

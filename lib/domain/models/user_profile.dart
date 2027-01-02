@@ -20,8 +20,6 @@ class ListStat {
   final double meanScore;
   final int minutesWatched;
   final int chaptersRead;
-
-  double get daysWatched => minutesWatched / 1440.0;
 }
 
 class GenreStat extends ListStat {
@@ -85,36 +83,6 @@ class StatusStat extends ListStat {
   final String status;
 }
 
-class LengthStat extends ListStat {
-  const LengthStat({
-    required this.length,
-    required super.count,
-    super.meanScore,
-    super.minutesWatched,
-    super.chaptersRead,
-  });
-
-  LengthStat.fromJson(super.json)
-    : length = json.text('length').trim().isEmpty
-          ? null
-          : json.text('length').trim(),
-      super.fromJson();
-
-  final String? length;
-
-  int get sortOrder => switch (length) {
-    '1' => 0,
-    '2-6' => 1,
-    '7-16' => 2,
-    '17-28' => 3,
-    '29-55' => 4,
-    '56-100' => 5,
-    '101+' => 6,
-    null || '' => 99,
-    _ => 50,
-  };
-}
-
 class ReleaseYearStat extends ListStat {
   const ReleaseYearStat({
     required this.releaseYear,
@@ -133,7 +101,6 @@ class ReleaseYearStat extends ListStat {
 
 class StudioStat extends ListStat {
   const StudioStat({
-    required this.studioId,
     required this.name,
     required super.count,
     super.meanScore,
@@ -141,14 +108,12 @@ class StudioStat extends ListStat {
   });
 
   StudioStat.fromJson(super.json)
-    : studioId = json.object('studio').integer('id'),
-      name = json.object('studio').text('name').trim(),
+    : name = json.object('studio').text('name').trim(),
       isAnimationStudio = json
           .object('studio')
           .flag('isAnimationStudio', fallback: true),
       super.fromJson();
 
-  final int studioId;
   final String name;
   final bool isAnimationStudio;
 }
@@ -166,7 +131,6 @@ class MediaStatsSummary {
     this.formats = const [],
     this.statuses = const [],
     this.studios = const [],
-    this.lengths = const [],
     this.releaseYears = const [],
   });
 
@@ -181,7 +145,6 @@ class MediaStatsSummary {
   final List<FormatStat> formats;
   final List<StatusStat> statuses;
   final List<StudioStat> studios;
-  final List<LengthStat> lengths;
   final List<ReleaseYearStat> releaseYears;
 
   double get daysWatched => minutesWatched / 1440.0;
@@ -219,11 +182,6 @@ class MediaStatsSummary {
         StudioStat.fromJson,
         mostFirst,
       ).where((studio) => studio.name.isNotEmpty).toList(),
-      lengths: stats(
-        'lengths',
-        LengthStat.fromJson,
-        (a, b) => a.sortOrder.compareTo(b.sortOrder),
-      ),
       releaseYears: stats(
         'releaseYears',
         ReleaseYearStat.fromJson,

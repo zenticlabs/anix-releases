@@ -1,6 +1,6 @@
 /// Threads of AniList's forum.
 abstract final class ForumQueries {
-  /// `isBlocked` and `isLiked` are the viewer's: these reads are not `publicData`.
+  /// `isBlocked`, `isLiked` and `isSubscribed` are the viewer's: these reads are not `publicData`.
   static const String _userFields = '''
           user {
             id
@@ -13,13 +13,16 @@ abstract final class ForumQueries {
           }
   ''';
 
-  /// What a list shows: fifty posts whole would weigh half a megabyte.
-  static const String _listedThreadFields =
+  /// The lists bring the posts too: a card shows how each begins, and a tap
+  /// opens it without another request.
+  static const String _threadFields =
       '''
+          body(asHtml: true)
           id
           title
           replyCount
           isLiked
+          isSubscribed
           isLocked
           likeCount
           createdAt
@@ -39,6 +42,7 @@ abstract final class ForumQueries {
           mediaCategories {
             id
             type
+            format
             isAdult
             bannerImage
             coverImage {
@@ -48,12 +52,6 @@ abstract final class ForumQueries {
             }
           }
           $_userFields
-  ''';
-
-  static const String _threadFields =
-      '''
-          body(asHtml: true)
-          $_listedThreadFields
   ''';
 
   /// `childComments` brings every answer, however deep, with these fields.
@@ -71,14 +69,14 @@ abstract final class ForumQueries {
   /// The whole forum. A variable left out filters nothing.
   static const String threadsQuery =
       '''
-    query (\$categoryId: Int, \$search: String, \$page: Int, \$perPage: Int, \$sort: [ThreadSort]) {
+    query (\$categoryId: Int, \$search: String, \$subscribed: Boolean, \$page: Int, \$perPage: Int, \$sort: [ThreadSort]) {
       Page(page: \$page, perPage: \$perPage) {
         pageInfo {
           currentPage
           hasNextPage
         }
-        threads(categoryId: \$categoryId, search: \$search, sort: \$sort) {
-          $_listedThreadFields
+        threads(categoryId: \$categoryId, search: \$search, subscribed: \$subscribed, sort: \$sort) {
+          $_threadFields
         }
       }
     }
@@ -121,13 +119,13 @@ abstract final class ForumQueries {
 
   static const String threadCommentsQuery =
       '''
-    query (\$threadId: Int, \$page: Int, \$perPage: Int) {
+    query (\$threadId: Int, \$page: Int, \$perPage: Int, \$sort: [ThreadCommentSort]) {
       Page(page: \$page, perPage: \$perPage) {
         pageInfo {
           currentPage
           hasNextPage
         }
-        threadComments(threadId: \$threadId, sort: [ID]) {
+        threadComments(threadId: \$threadId, sort: \$sort) {
           $_commentFields
         }
       }
@@ -157,6 +155,15 @@ abstract final class ForumQueries {
     query ($text: String!) {
       Markdown(markdown: $text) {
         html
+      }
+    }
+  ''';
+
+  static const String toggleFollowMutation = r'''
+    mutation ($id: Int, $subscribe: Boolean) {
+      ToggleThreadSubscription(threadId: $id, subscribe: $subscribe) {
+        id
+        isSubscribed
       }
     }
   ''';

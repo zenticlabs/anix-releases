@@ -1,9 +1,11 @@
 import 'dart:ui';
 
 import 'package:anix/data/repositories/phone_notification_texts.dart';
+import 'package:anix/domain/models/anix_announcement.dart';
 import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/domain/models/episode_alert.dart';
 import 'package:anix/domain/models/notification_models.dart';
+import 'package:anix/domain/utils/review_text.dart';
 import 'package:anix/l10n/app_localizations.dart';
 import 'package:anix/ui/core/l10n/anix_forum_labels.dart';
 import 'package:anix/ui/core/l10n/domain_labels.dart';
@@ -65,4 +67,19 @@ class L10nPhoneNotificationTexts implements PhoneNotificationTexts {
   @override
   String forumBody(AniXThread thread) =>
       '${thread.title}: ${thread.stateLabel(l10n)}';
+
+  @override
+  String announcementsChannelName() => l10n.aniXAnnouncementsChannel;
+
+  @override
+  String announcementsChannelDescription() =>
+      l10n.aniXAnnouncementsChannelDescription;
+
+  @override
+  String announcementTitle(AniXAnnouncement announcement) =>
+      announcement.textIn(l10n.localeName).title;
+
+  @override
+  String announcementBody(AniXAnnouncement announcement) =>
+      plainReviewText(announcement.textIn(l10n.localeName).blocks);
 }

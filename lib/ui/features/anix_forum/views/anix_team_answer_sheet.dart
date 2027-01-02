@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/option_row.dart';
 import 'package:anix/ui/core/widgets/sheet_drag_handle.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_logo.dart';
-import 'package:anix/ui/features/anix_forum/views/widgets/anix_option_row.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -202,7 +202,7 @@ class _TeamAnswerSheetState extends State<_TeamAnswerSheet> {
           ),
         ),
         for (final step in widget.choices)
-          AniXOptionRow(
+          OptionRow(
             label: step.label(context.l10n, widget.type),
             color: AniXState.colorOf(step),
             isSelected: step == _progress,

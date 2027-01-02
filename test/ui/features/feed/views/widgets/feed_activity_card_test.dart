@@ -2,7 +2,6 @@ import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_activity_card.dart';
 import 'package:anix/ui/features/reviews/views/widgets/post_image.dart';
 import 'package:flutter/material.dart';
@@ -50,7 +49,6 @@ void main() {
     'FeedActivityCard opens replies on empty space tap and media on cover tap',
     (WidgetTester tester) async {
       var cardTapped = 0;
-      var commentTapped = 0;
       var mediaTapped = 0;
 
       const item = FeedActivityItem(
@@ -72,7 +70,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: Scaffold(
             body: FeedActivityCard(
               item: item,
@@ -81,7 +79,6 @@ void main() {
               onTapMedia: (_) => mediaTapped++,
               onToggleLike: () {},
               onTapCard: () => cardTapped++,
-              onTapComment: () => commentTapped++,
             ),
           ),
         ),
@@ -94,7 +91,7 @@ void main() {
 
       await tester.tap(find.byIcon(AppIcons.comment));
       await tester.pump();
-      expect(commentTapped, 1);
+      expect(cardTapped, 2);
     },
   );
 
@@ -115,7 +112,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: Scaffold(
             body: Column(
               children: [
@@ -172,7 +169,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: Scaffold(
             body: Column(
               children: [

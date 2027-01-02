@@ -70,6 +70,7 @@ class ImportMalViewModel extends ChangeNotifier with SafeChangeNotifier {
 
   bool _cancelled = false;
   int _sourceRequestId = 0;
+  int _xmlRequestId = 0;
 
   void setTab(int tab) {
     if (_isImporting || !readsProfiles || _selectedTab == tab) return;
@@ -97,16 +98,8 @@ class ImportMalViewModel extends ChangeNotifier with SafeChangeNotifier {
     final target = preview.favorites[index];
     if (!target.isMatched || target.alreadyFavorited) return;
 
-    final updated = List<MalFavoriteItem>.of(preview.favorites);
-    updated[index] = target.copyWith(selected: selected);
-    _profilePreview = MalProfilePreview(
-      username: preview.username,
-      animeEntries: preview.animeEntries,
-      mangaEntries: preview.mangaEntries,
-      favorites: updated,
-      animeUnavailable: preview.animeUnavailable,
-      mangaUnavailable: preview.mangaUnavailable,
-      favoritesError: preview.favoritesError,
+    _profilePreview = preview.withFavorites(
+      List.of(preview.favorites)..[index] = target.copyWith(selected: selected),
     );
     notifyListeners();
   }
@@ -119,13 +112,8 @@ class ImportMalViewModel extends ChangeNotifier with SafeChangeNotifier {
         .length;
   }
 
-  int get selectedNewFavoritesCount {
-    final preview = _profilePreview;
-    if (preview == null) return 0;
-    return preview.favorites
-        .where((f) => f.selected && f.isMatched && !f.alreadyFavorited)
-        .length;
-  }
+  int get selectedNewFavoritesCount =>
+      _profilePreview?.favorites.where((f) => f.isToImport).length ?? 0;
 
   /// What the API import would send: list entries only when the list is
   /// small enough ([listNeedsSite] is false), plus the selected favourites.
@@ -167,7 +155,9 @@ class ImportMalViewModel extends ChangeNotifier with SafeChangeNotifier {
 
   /// The loaded MAL list of [type] as a MyAnimeList export XML for AniList's
   /// site importer. Null when there is nothing of that type.
-  ({String fileName, Uint8List bytes})? siteExportFile(MediaType type) {
+  Future<({String fileName, Uint8List bytes})?> siteExportFile(
+    MediaType type,
+  ) async {
     final preview = _profilePreview;
     if (preview == null) return null;
     final entries = type == MediaType.anime
@@ -299,19 +289,21 @@ class ImportMalViewModel extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  void loadXmlBytes(Uint8List bytes, String fileName) {
+  Future<void> loadXmlBytes(Uint8List bytes, String fileName) async {
     if (_isImporting) return;
-    _error = null;
-    _summary = null;
+    final id = ++_xmlRequestId;
+    MalXmlParseResult? parsed;
+    Object? error;
     try {
-      final parsed = _importRepository.readXml(bytes);
-      _xmlPreview = parsed;
-      _xmlFileName = fileName;
+      parsed = await _importRepository.readXml(bytes);
     } catch (e) {
-      _xmlPreview = null;
-      _xmlFileName = null;
-      _error = e;
+      error = e;
     }
+    if (id != _xmlRequestId || _isImporting) return;
+    _xmlPreview = parsed;
+    _xmlFileName = parsed == null ? null : fileName;
+    _error = error;
+    _summary = null;
     notifyListeners();
   }
 
@@ -348,9 +340,7 @@ class ImportMalViewModel extends ChangeNotifier with SafeChangeNotifier {
       listEntries.addAll(xml.allEntries);
     }
 
-    final checkedFavCount = favorites
-        .where((f) => f.selected && f.isMatched && !f.alreadyFavorited)
-        .length;
+    final checkedFavCount = favorites.where((f) => f.isToImport).length;
     if (listEntries.isEmpty && checkedFavCount == 0) {
       _error = const MalImportException(MalImportErrorCode.nothingSelected);
       notifyListeners();
@@ -387,39 +377,25 @@ class ImportMalViewModel extends ChangeNotifier with SafeChangeNotifier {
 
     _isImporting = false;
     _summary = result;
-    if (result.totalImported > 0) {
+    if (result.totalImported > 0 || result.sentFavorites.isNotEmpty) {
       _didImportAnything = true;
     }
-    if (result.importedFavorites > 0) _markFavoritesSaved(result);
+    _markFavoritesSaved(result.sentFavorites);
     notifyListeners();
     return result;
   }
 
-  /// ToggleFavourite flips: once imported, a favourite must never be sent
-  /// again (a second import would remove it). After a cancelled or failed
-  /// run it's unknown which ones went through, so every selected one that
-  /// didn't fail is treated as saved: skipping one beats removing one.
-  void _markFavoritesSaved(MalImportSummary result) {
+  /// ToggleFavourite flips: a favourite sent again would be removed. One
+  /// whose answer got lost counts too: skipping it beats removing it.
+  void _markFavoritesSaved(Set<MalFavoriteItem> sent) {
     final preview = _profilePreview;
-    if (preview == null) return;
-    final failed = result.failedTitles.toSet();
-    _profilePreview = MalProfilePreview(
-      username: preview.username,
-      animeEntries: preview.animeEntries,
-      mangaEntries: preview.mangaEntries,
-      favorites: [
-        for (final f in preview.favorites)
-          f.selected &&
-                  f.isMatched &&
-                  !f.alreadyFavorited &&
-                  !failed.contains(f.aniListName ?? f.name)
-              ? f.copyWith(alreadyFavorited: true, selected: false)
-              : f,
-      ],
-      animeUnavailable: preview.animeUnavailable,
-      mangaUnavailable: preview.mangaUnavailable,
-      favoritesError: preview.favoritesError,
-    );
+    if (preview == null || sent.isEmpty) return;
+    _profilePreview = preview.withFavorites([
+      for (final f in preview.favorites)
+        sent.contains(f)
+            ? f.copyWith(alreadyFavorited: true, selected: false)
+            : f,
+    ]);
   }
 
   void cancelImport() {

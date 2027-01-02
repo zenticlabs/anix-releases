@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:anix/data/services/mal_parsing.dart';
 import 'package:anix/domain/models/mal_import_exception.dart';
@@ -30,16 +29,6 @@ class MalImportService {
       _client.close();
     }
   }
-
-  /// See [MalParsing.extractUsername].
-  static String? extractUsername(String raw) => MalParsing.extractUsername(raw);
-
-  /// See [MalParsing.flipMalName].
-  static String flipMalName(String raw) => MalParsing.flipMalName(raw);
-
-  /// See [MalParsing.parseXmlBytes].
-  static MalXmlParseResult parseXmlBytes(Uint8List bytes) =>
-      MalParsing.parseXmlBytes(bytes);
 
   Future<List<MalListEntry>> fetchPublicList(
     String username,

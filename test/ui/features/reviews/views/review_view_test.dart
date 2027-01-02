@@ -1,4 +1,3 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_review.dart';
@@ -26,7 +25,7 @@ const _media = Media(
 Widget _app(Widget home, {double textScale = 1}) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
-  theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+  theme: AppTheme.dark,
   builder: (context, child) => MediaQuery(
     data: MediaQuery.of(
       context,

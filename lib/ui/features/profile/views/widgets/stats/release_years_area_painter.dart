@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Paints the release-years area chart behind [ProfileReleaseYearsCard].
@@ -154,7 +155,7 @@ class ReleaseYearsAreaPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant ReleaseYearsAreaPainter oldDelegate) {
-    return oldDelegate.years != years ||
+    return !listEquals(oldDelegate.years, years) ||
         oldDelegate.activeYear != activeYear ||
         oldDelegate.accent != accent;
   }

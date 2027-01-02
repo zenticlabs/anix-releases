@@ -70,6 +70,12 @@ if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
   echo "$tag was already published." >&2
   exit 1
 fi
+# The news a version shows are its own, never left over from another one.
+news="$(sed -n "s/.*String news = '\([^']*\)'.*/\1/p" lib/core/config/app_config.dart)"
+if [[ -n "$news" && "$news" != "$name" ]]; then
+  echo "AppConfig.news has the news of $news, not of $name: empty it, or make new ones." >&2
+  exit 1
+fi
 echo "Publishing $name (build $build) to $repo, was $current"
 
 restore() { git checkout -- pubspec.yaml; }

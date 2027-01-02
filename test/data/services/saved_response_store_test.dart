@@ -34,6 +34,14 @@ void main() {
     expect(await store.read('key'), {'a': 3});
   });
 
+  test('an edit that changes nothing writes nothing', () async {
+    await open().write('key', _answer({'a': 1}));
+    final longAgo = DateTime(2026);
+    files().single.setLastModifiedSync(longAgo);
+    await open().update('key', (data) => data);
+    expect(files().single.lastModifiedSync(), longAgo);
+  });
+
   test('a broken file reads as nothing, an old one is dropped', () async {
     await open().write('key', _answer({'a': 1}));
     files().single.writeAsStringSync('{"a":');

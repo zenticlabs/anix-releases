@@ -1,114 +1,8 @@
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
+import 'package:anix/domain/utils/list_sorts.dart';
 
-/// The orders a list can take. Each list offers only some
-/// ([ListSorts.optionsFor]); titles that lack what an order compares (no
-/// score, no end date, nothing left to watch) go last either way.
-enum ListSortOption {
-  /// Last changed first. In the lists being watched, what is still to come
-  /// (caught up, not out yet) goes last, soonest first.
-  updated,
-
-  /// Planned titles by how good a pick each is (see `PlannedSuggestions`);
-  /// what is not out yet goes last, soonest first.
-  recommended,
-
-  /// The viewer's score; ties by end date.
-  score,
-
-  /// When the title was finished.
-  completion,
-
-  /// Fewest episodes or chapters left to watch first.
-  remaining,
-  communityScore,
-  title,
-}
-
-/// Which orders each list offers, the first being its default.
-abstract final class ListSorts {
-  static List<ListSortOption> optionsFor(MediaListStatus? status) =>
-      switch (status) {
-        MediaListStatus.current || MediaListStatus.repeating => const [
-          ListSortOption.updated,
-          ListSortOption.remaining,
-          ListSortOption.communityScore,
-          ListSortOption.title,
-        ],
-        MediaListStatus.planning => const [
-          ListSortOption.recommended,
-          ListSortOption.updated,
-          ListSortOption.communityScore,
-          ListSortOption.title,
-        ],
-        MediaListStatus.completed => const [
-          ListSortOption.score,
-          ListSortOption.completion,
-          ListSortOption.updated,
-          ListSortOption.communityScore,
-          ListSortOption.title,
-        ],
-        MediaListStatus.paused => const [
-          ListSortOption.remaining,
-          ListSortOption.updated,
-          ListSortOption.communityScore,
-          ListSortOption.title,
-        ],
-        MediaListStatus.dropped => const [
-          ListSortOption.updated,
-          ListSortOption.score,
-          ListSortOption.communityScore,
-          ListSortOption.title,
-        ],
-        // All and custom lists mix every status: best scored first.
-        null => const [
-          ListSortOption.score,
-          ListSortOption.updated,
-          ListSortOption.communityScore,
-          ListSortOption.title,
-        ],
-      };
-
-  /// The lists whose default the user can choose (null is All);
-  /// Rewatching follows Watching, custom lists open by score.
-  static const List<MediaListStatus?> configurable = [
-    null,
-    MediaListStatus.current,
-    MediaListStatus.planning,
-    MediaListStatus.completed,
-    MediaListStatus.paused,
-    MediaListStatus.dropped,
-  ];
-
-  /// Another user's lists: everything that needs no ranking of one's own.
-  static const forOthers = [
-    ListSortOption.updated,
-    ListSortOption.score,
-    ListSortOption.completion,
-    ListSortOption.remaining,
-    ListSortOption.communityScore,
-    ListSortOption.title,
-  ];
-
-  /// The direction an order starts in: A to Z, fewest left first, the rest
-  /// highest or latest first.
-  static bool startsAscending(ListSortOption option) =>
-      option == ListSortOption.title || option == ListSortOption.remaining;
-
-  /// What a list opens with: the user's choice for it when the list offers
-  /// it, else the list's own default.
-  static ListSortOption defaultFor(
-    MediaListStatus? status, [
-    Map<MediaListStatus?, ListSortOption> chosen = const {},
-  ]) {
-    final key = status == MediaListStatus.repeating
-        ? MediaListStatus.current
-        : status;
-    final options = optionsFor(status);
-    final pick = chosen[key];
-    return pick != null && options.contains(pick) ? pick : options.first;
-  }
-}
+export 'package:anix/domain/utils/list_sorts.dart';
 
 enum ListQuickFilter {
   all,
@@ -119,7 +13,19 @@ enum ListQuickFilter {
   hiatus,
 }
 
-enum ListViewMode { list, grid }
+/// How a list shows its titles.
+enum ListViewMode {
+  /// Cards with every detail.
+  list,
+
+  /// Low cards: more titles in sight.
+  compact,
+
+  /// Covers.
+  grid;
+
+  bool get hasCards => this != grid;
+}
 
 class MediaListQuery {
   MediaListQuery._();
@@ -130,36 +36,19 @@ class MediaListQuery {
     return available == null ? null : available - entry.progress;
   }
 
+  /// How long the whole title is: minutes of an anime, chapters of a manga;
+  /// null when unknown.
+  static int? length(Media media) {
+    final units = media.totalUnits;
+    if (units == null || media.type == MediaType.manga) return units;
+    return units * (media.duration ?? _usualMinutes);
+  }
+
+  static const int _usualMinutes = 24;
+
   static bool hasNewEpisode(MediaListEntry entry) {
     final aired = entry.media.airedEpisodes;
     return aired != null && aired > entry.progress;
-  }
-
-  /// The entry to open a list with, out of its [entries] in display order:
-  /// the next one to continue, a planned one that changes with [day], or the
-  /// first paused. Lists with nothing to do next have none. The [held] media
-  /// count as one to continue, see `MyListViewModel.hold`.
-  static MediaListEntry? highlight(
-    List<MediaListEntry> entries,
-    MediaListStatus? status, {
-    required int day,
-    Set<int> held = const {},
-  }) {
-    if (entries.isEmpty) return null;
-    switch (status) {
-      case MediaListStatus.current || MediaListStatus.repeating:
-        return entries
-                .where((e) => e.canStep || held.contains(e.mediaId))
-                .firstOrNull ??
-            entries.first;
-      case MediaListStatus.planning:
-        final ready = startable(entries);
-        return ready.isEmpty ? null : ready[day % ready.length];
-      case MediaListStatus.paused:
-        return entries.first;
-      case MediaListStatus.completed || MediaListStatus.dropped || null:
-        return null;
-    }
   }
 
   /// The entry changed last, if any.
@@ -297,44 +186,10 @@ class MediaListQuery {
     return entry.media.title.matches(searchQuery.trim().toLowerCase());
   }
 
-  /// [sinks] tells which entries the [ListSortOption.updated] and
-  /// [ListSortOption.recommended] orders put last; null keeps them all
-  /// together (lists that mix statuses). [recommendedRank] gives each
-  /// entry id its place in the recommended order.
-  static List<MediaListEntry> filterAndSort(
-    List<MediaListEntry> statusEntries, {
-    required ListQuickFilter quickFilter,
-    String? formatFilter,
-    Set<String> genreFilters = const {},
-    Set<String> excludedGenres = const {},
-    String searchQuery = '',
-    required ListSortOption sortOption,
-    required bool sortAscending,
-    bool Function(MediaListEntry entry)? sinks,
-    Map<int, int> recommendedRank = const {},
-  }) {
-    final base = statusEntries
-        .where(
-          (entry) => matchesFilters(
-            entry,
-            quickFilter: quickFilter,
-            formatFilter: formatFilter,
-            genreFilters: genreFilters,
-            excludedGenres: excludedGenres,
-            searchQuery: searchQuery,
-          ),
-        )
-        .toList();
-    return sort(
-      base,
-      by: sortOption,
-      ascending: sortAscending,
-      sinks: sinks,
-      recommendedRank: recommendedRank,
-    );
-  }
-
-  /// [entries] in the order [by], see [filterAndSort].
+  /// [entries] in the order [by]. [sinks] tells which ones the
+  /// [ListSortOption.updated] and [ListSortOption.recommended] orders put last;
+  /// null keeps them all together (lists that mix statuses). [recommendedRank]
+  /// gives each entry id its place in the recommended order.
   static List<MediaListEntry> sort(
     Iterable<MediaListEntry> entries, {
     required ListSortOption by,
@@ -349,12 +204,36 @@ class MediaListQuery {
           : d.year! * 10000 + (d.month ?? 0) * 100 + (d.day ?? 0);
     }
 
+    int releaseKey(MediaListEntry e) =>
+        (e.media.startYear ?? 0) * 10000 +
+        (e.media.startMonth ?? 0) * 100 +
+        (e.media.startDay ?? 0);
+
+    final sorted = entries.toList();
+    // Worked out once per title: a sort compares each one some ten times.
+    final names = {
+      if (by == ListSortOption.title)
+        for (final entry in sorted)
+          entry: entry.media.title.userPreferred.toLowerCase(),
+    };
+    final sinking = {
+      if (sinks != null &&
+          (by == ListSortOption.updated || by == ListSortOption.recommended))
+        for (final entry in sorted)
+          if (sinks(entry)) entry,
+    };
+
     // Titles the order can't place: last, whichever way it runs.
     bool lacks(MediaListEntry e) => switch (by) {
       ListSortOption.score => e.score <= 0,
       ListSortOption.completion => e.completedAt.isEmpty,
       ListSortOption.remaining => (remaining(e) ?? 0) <= 0,
       ListSortOption.communityScore => e.media.averageScore == null,
+      ListSortOption.nextEpisode => e.media.nextAiringEpisode == null,
+      ListSortOption.length => length(e.media) == null,
+      ListSortOption.added => e.createdAt == 0,
+      ListSortOption.release => e.media.startYear == null,
+      ListSortOption.popularity => e.media.popularity == null,
       _ => false,
     };
 
@@ -379,19 +258,26 @@ class MediaListQuery {
             a.media.averageScore ?? -1,
           );
         case ListSortOption.title:
-          return b.media.title.userPreferred.toLowerCase().compareTo(
-            a.media.title.userPreferred.toLowerCase(),
+          return names[b]!.compareTo(names[a]!);
+        case ListSortOption.nextEpisode:
+          return b.media.nextAiringEpisode!.airingAt.compareTo(
+            a.media.nextAiringEpisode!.airingAt,
           );
+        case ListSortOption.length:
+          return length(b.media)!.compareTo(length(a.media)!);
+        case ListSortOption.added:
+          return b.createdAt.compareTo(a.createdAt);
+        case ListSortOption.release:
+          return releaseKey(b).compareTo(releaseKey(a));
+        case ListSortOption.popularity:
+          return b.media.popularity!.compareTo(a.media.popularity!);
       }
     }
 
-    final sinksHere =
-        sinks != null &&
-        (by == ListSortOption.updated || by == ListSortOption.recommended);
-    return entries.toList()..sort((a, b) {
-      if (sinksHere) {
-        final aSinks = sinks(a);
-        if (aSinks != sinks(b)) return aSinks ? 1 : -1;
+    return sorted..sort((a, b) {
+      if (sinking.isNotEmpty) {
+        final aSinks = sinking.contains(a);
+        if (aSinks != sinking.contains(b)) return aSinks ? 1 : -1;
         if (aSinks) {
           final aAir = a.media.nextAiringEpisode?.airingAt;
           final bAir = b.media.nextAiringEpisode?.airingAt;
@@ -412,22 +298,5 @@ class MediaListQuery {
       }
       return b.updatedAt.compareTo(a.updatedAt);
     });
-  }
-
-  static String formatScoreValue(double score, {String? scoreFormat}) {
-    if (score <= 0) return '-';
-    if (scoreFormat == 'POINT_100') {
-      return '${score.round()}%';
-    }
-    final formatted = score % 1 == 0
-        ? score.toInt().toString()
-        : score.toStringAsFixed(1);
-    if (scoreFormat == 'POINT_5') {
-      return '$formatted/5';
-    }
-    if (scoreFormat == 'POINT_3') {
-      return '${score.round()}/3';
-    }
-    return formatted;
   }
 }

@@ -15,7 +15,6 @@ class FeedDeckActivityRow extends StatelessWidget {
     required this.group,
     required this.relativeTime,
     required this.onTap,
-    required this.onTapComment,
     required this.onToggleLike,
     this.showMedia = false,
     this.onTapMedia,
@@ -29,7 +28,6 @@ class FeedDeckActivityRow extends StatelessWidget {
   final FeedActivityDeckGroup group;
   final String relativeTime;
   final VoidCallback onTap;
-  final VoidCallback onTapComment;
   final VoidCallback onToggleLike;
   final bool showMedia;
   final VoidCallback? onTapMedia;
@@ -132,7 +130,7 @@ class FeedDeckActivityRow extends StatelessWidget {
                   FeedAction(
                     icon: AppIcons.comment,
                     count: group.totalReplies,
-                    onTap: onTapComment,
+                    onTap: onTap,
                   ),
                   FeedAction(
                     icon: item.isLiked ? AppIcons.heart : AppIcons.heartOutline,

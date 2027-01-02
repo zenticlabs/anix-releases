@@ -1,3 +1,4 @@
+import 'package:anix/domain/models/anix_announcement.dart';
 import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/domain/models/episode_alert.dart';
 import 'package:anix/domain/models/notification_models.dart';
@@ -26,4 +27,9 @@ abstract interface class PhoneNotificationTexts {
   /// That AniX has something new about [thread], and what.
   String forumTitle(AniXThread thread);
   String forumBody(AniXThread thread);
+
+  String announcementsChannelName();
+  String announcementsChannelDescription();
+  String announcementTitle(AniXAnnouncement announcement);
+  String announcementBody(AniXAnnouncement announcement);
 }

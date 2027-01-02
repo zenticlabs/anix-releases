@@ -108,7 +108,6 @@ class MediaDetailHeader extends StatelessWidget {
     final l10n = context.l10n;
     final name = media.title.userPreferred;
     final score = media.averageScore;
-    final premiere = media.premiereLine(l10n);
     final trailerUrl = media.trailer?.launchUrl;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,9 +131,12 @@ class MediaDetailHeader extends StatelessWidget {
             color: AppTheme.textSecondary,
           ),
         ),
-        if (score != null || premiere != null || trailerUrl != null) ...[
-          const SizedBox(height: 6),
-          Row(
+        const SizedBox(height: 6),
+        // As tall as the trailer's pill, which comes with the details and
+        // would push the name up.
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Row(
             children: [
               Expanded(
                 child: score != null
@@ -142,20 +144,13 @@ class MediaDetailHeader extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: StarScore(score, fontSize: 17),
                       )
-                    : Text(
-                        premiere ?? '',
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppTheme.textPrimary,
-                        ),
-                      ),
+                    : const SizedBox.shrink(),
               ),
               if (trailerUrl != null)
                 _TrailerPill(onTap: () => onOpenUrl(trailerUrl)),
             ],
           ),
-        ],
+        ),
       ],
     );
   }

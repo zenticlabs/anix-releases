@@ -12,20 +12,14 @@ class BannerCard extends StatelessWidget {
     required this.title,
     required this.line,
     required this.onTap,
-    this.titleLines = 1,
     this.width = 286,
-    this.hero = true,
   });
 
   final Media media;
   final String title;
   final Widget line;
   final VoidCallback onTap;
-  final int titleLines;
   final double width;
-
-  /// Whether the picture flies to the page of the title.
-  final bool hero;
 
   /// The style of a [line] that is text.
   static TextStyle get lineStyle => TextStyle(
@@ -51,7 +45,6 @@ class BannerCard extends StatelessWidget {
               borderRadius: 16,
               decodeWidth: 1900,
               heroUrl: media.bestCover,
-              hero: hero,
             ),
             Align(
               alignment: Alignment.bottomCenter,
@@ -76,7 +69,7 @@ class BannerCard extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        maxLines: titleLines,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontSize: 15,

@@ -1,3 +1,4 @@
+import 'package:anix/data/repositories/anix_forum_alert_repository.dart';
 import 'package:anix/data/repositories/episode_alert_repository.dart';
 import 'package:anix/data/repositories/inbox_alert_repository.dart';
 import 'package:anix/data/repositories/phone_notification_repository.dart';
@@ -9,6 +10,7 @@ import 'package:anix/ui/features/notifications/view_models/phone_notifications_v
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../helpers/fake_anix_forum.dart';
 import '../../../../helpers/fake_auth.dart';
 import '../../../../helpers/fake_media_repository.dart';
 import '../../../../helpers/fake_notification_repository.dart';
@@ -23,6 +25,7 @@ void main() {
   late MyListViewModel myList;
   late NotificationsViewModel inbox;
   late FakeNotificationRepository inboxRepo;
+  late PhoneNotificationRepository repository;
   late PhoneNotificationsViewModel vm;
 
   setUp(() async {
@@ -46,20 +49,21 @@ void main() {
     graphql = UpcomingEpisodesGraphql();
     Future<PlainPhoneNotificationTexts> texts() async =>
         const PlainPhoneNotificationTexts();
-    vm = PhoneNotificationsViewModel(
-      repository: PhoneNotificationRepository(
+    repository = PhoneNotificationRepository(
+      service: service,
+      episodes: EpisodeAlertRepository(
+        graphql: graphql,
         service: service,
-        episodes: EpisodeAlertRepository(
-          graphql: graphql,
-          service: service,
-          texts: texts,
-        ),
-        inbox: InboxAlertRepository(
-          graphql: graphql,
-          service: service,
-          texts: texts,
-        ),
+        texts: texts,
       ),
+      inbox: InboxAlertRepository(
+        graphql: graphql,
+        service: service,
+        texts: texts,
+      ),
+    );
+    vm = PhoneNotificationsViewModel(
+      repository: repository,
       myListViewModel: myList,
       notificationsViewModel: inbox,
     );
@@ -113,6 +117,25 @@ void main() {
     expect(vm.allowed, isTrue);
   });
 
+  test('allowed again, it tells what comes from then on', () async {
+    void receive(int id) => graphql.inbox.insert(0, {
+      'id': id,
+      'type': 'FOLLOWING',
+      'createdAt': 1700000000,
+      'user': {'id': id, 'name': 'user$id'},
+    });
+    graphql.sessionToken = 'tok';
+    service.grantPermission = false;
+    await vm.start();
+    receive(11);
+    service.grantPermission = true;
+    await vm.requestPermission();
+    await pumpEventQueue();
+    receive(12);
+    await repository.runBackgroundCheck();
+    expect(service.shown.map((n) => n.id), [12]);
+  });
+
   test('the AniList new-episodes switch drives the episode alerts', () async {
     await vm.start();
     await myList.loadLists(both: true);
@@ -161,4 +184,34 @@ void main() {
     await vm.refreshAllowed();
     expect(vm.backgroundUnrestricted, isTrue);
   });
+
+  test(
+    "AniX's announcements have a switch only where there is a forum",
+    () async {
+      await vm.loadAnnouncements();
+      expect(vm.announcements, isNull);
+
+      final world = await ForumWorld.create();
+      final withForum = PhoneNotificationsViewModel(
+        repository: PhoneNotificationRepository(
+          service: service,
+          episodes: repository.episodes,
+          inbox: repository.inbox,
+          forum: AniXForumAlertRepository(
+            forum: world.repository,
+            service: service,
+            texts: () async => const PlainPhoneNotificationTexts(),
+          ),
+        ),
+        myListViewModel: myList,
+        notificationsViewModel: inbox,
+      );
+      addTearDown(withForum.dispose);
+      await withForum.loadAnnouncements();
+      expect(withForum.announcements, isTrue);
+      await withForum.setAnnouncements(false);
+      expect(withForum.announcements, isFalse);
+      expect(await service.areAnnouncementsEnabled(), isFalse);
+    },
+  );
 }

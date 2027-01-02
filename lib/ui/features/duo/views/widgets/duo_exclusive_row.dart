@@ -1,8 +1,8 @@
 import 'package:anix/domain/models/media_list_entry.dart';
-import 'package:anix/domain/utils/media_list_query.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/utils/score_scale.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -131,10 +131,7 @@ class DuoExclusiveRow extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   entry.score > 0
-                      ? MediaListQuery.formatScoreValue(
-                          entry.score,
-                          scoreFormat: scoreFormat,
-                        )
+                      ? ScoreScale.convert(entry.score, scoreFormat)
                       : '–',
                   style: TextStyle(
                     fontSize: 19,

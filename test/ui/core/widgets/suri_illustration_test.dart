@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +34,7 @@ void main() {
   });
 
   Widget wrap(Widget child) => MaterialApp(
-    theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+    theme: AppTheme.dark,
     home: Scaffold(body: child),
   );
 

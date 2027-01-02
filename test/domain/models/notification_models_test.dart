@@ -187,6 +187,25 @@ void main() {
       },
     );
   });
+
+  test('a notification of the forum knows its thread and comment', () {
+    final reply = AppNotification.fromJson({
+      'id': 3,
+      'type': 'THREAD_COMMENT_REPLY',
+      'commentId': 8,
+      'thread': {'id': 14},
+      'user': {'id': 20, 'name': 'hana'},
+    })!;
+    expect((reply.threadId, reply.commentId), (14, 8));
+    final read = reply.copyWith(isUnread: true);
+    expect((read.threadId, read.commentId), (14, 8));
+    final like = AppNotification.fromJson({
+      'id': 4,
+      'type': 'THREAD_LIKE',
+      'threadId': 14,
+    })!;
+    expect((like.threadId, like.commentId), (14, null));
+  });
 }
 
 final AppLocalizations ptL10n = lookupAppLocalizations(const Locale('pt'));

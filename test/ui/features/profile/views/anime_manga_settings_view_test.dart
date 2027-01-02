@@ -1,4 +1,3 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/domain/models/account_options.dart';
 import 'package:anix/l10n/app_localizations.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
@@ -32,7 +31,7 @@ void main() {
     }))!;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: MediaQuery(
@@ -66,6 +65,6 @@ void main() {
     await tester.tap(find.byType(AppSwitch));
     await tester.pumpAndSettle();
     expect(repo.stored.displayAdultContent, isTrue);
-    expect(vm.takeNeedsReload(), isTrue);
+    expect(await vm.takeNeedsReload(), isTrue);
   });
 }

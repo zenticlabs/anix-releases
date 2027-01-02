@@ -163,7 +163,6 @@
   "linkLanguageThai": "Thai",
   "linkLanguageVietnamese": "Vietnamese",
   "addToList": "Add to List",
-  "watchTrailer": "Watch Trailer",
   "detailLoadError": "Couldn't load details",
   "detailFollowingTitle": "People you follow",
   "detailNextEpisode": "Episode {episode} airs in {countdown}",
@@ -279,16 +278,6 @@
     }
   },
   "duoClashes": "Clashes (high score vs dropped)",
-  "duoTitlesInCommon": "Titles in common",
-  "duoScoreAgreement": "Score agreement ({count} rated)",
-  "@duoScoreAgreement": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "duoNoSharedScores": "No scores in common",
   "duoSharedMean": "Shared mean (0–10 scale)",
   "scoreVsScore": "{mine} vs {theirs}",
   "@scoreVsScore": {
@@ -356,7 +345,6 @@
   "duoFilterShared": "Filter in common",
   "today": "Today",
   "tomorrow": "Tomorrow",
-  "airingDateUnknown": "No date yet",
   "weekdayMonShort": "Mon",
   "weekdayTueShort": "Tue",
   "weekdayWedShort": "Wed",
@@ -374,6 +362,8 @@
   "exploreTitle": "Explore",
   "searchAnimeHint": "Search anime...",
   "searchMangaHint": "Search manga...",
+  "searchTitlesHint": "Search anime and manga...",
+  "mediaType": "Type",
   "filters": "Filters",
   "sortAndFilter": "Sort and filter",
   "clearSearch": "Clear search",
@@ -424,31 +414,55 @@
   "searchError": "Search error",
   "noResults": "No results",
   "noResultsHint": "Try different search terms or remove some filters.",
-  "episodeShort": "Ep {episode}",
-  "@episodeShort": {
-    "placeholders": {
-      "episode": {
-        "type": "int"
-      }
-    }
-  },
   "sortBy": "Sort by",
   "genres": "Genres",
   "year": "Year",
   "anyYear": "Any year",
   "applyFiltersTitle": "Apply Filters",
-  "appearanceSetupTitle": "Customize {appName}",
-  "@appearanceSetupTitle": {
+  "welcomeHi": "Hi, {name}!",
+  "@welcomeHi": {
     "placeholders": {
-      "appName": {
+      "name": {
         "type": "String"
       }
     }
   },
-  "appearanceSetupMessage": "Choose your color theme and score style. You can change them later in Settings.",
-  "colorThemeHeader": "COLOR THEME",
+  "welcomeList": "{count, plural, =1{I brought your title. How do you want to see it?} other{I brought your {count} titles. How do you want to see them?}}",
+  "@welcomeList": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeKeep": "Looks good",
+  "welcomeNew": "Welcome, {name}!",
+  "@welcomeNew": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeNewMessage": "Found one you've already seen?\nTap it and your list begins.",
+  "welcomeGotIt": "Got it",
+  "welcomeFromMal": "I use MyAnimeList",
+  "welcomeBar": "And the bar down here?",
+  "welcomeBarMessage": "You can change it later in the settings.",
+  "welcomeAlerts": "Want to be notified?",
+  "welcomeAlertsMessage": "Turn off the ones you don't want.",
+  "welcomeAlertsEpisodes": "New episodes",
+  "welcomeAlertsSeasons": "New seasons",
+  "welcomeAlertsSocial": "Replies and likes",
+  "welcomeAlertsOn": "Turn on",
+  "welcomeAlertsNotNow": "Not now",
+  "welcomeAlertsNone": "Continue without them",
+  "welcomeSkip": "Skip",
+  "listLayoutHeader": "MY LIST",
   "scoreStyleHeader": "SCORE STYLE",
-  "continueAction": "Continue",
+  "navStyleHeader": "BOTTOM BAR",
+  "navStyleFloating": "Floating",
+  "navStyleFixed": "Fixed",
   "onboardingTrack": "Track",
   "onboardingEpisodes": "New episodes",
   "onboardingCompare": "Compare",
@@ -857,22 +871,6 @@
     }
   },
   "meanScoreLower": "mean score",
-  "searchUserAnimeHint": "Search @{username}'s anime...",
-  "@searchUserAnimeHint": {
-    "placeholders": {
-      "username": {
-        "type": "String"
-      }
-    }
-  },
-  "searchUserMangaHint": "Search @{username}'s manga...",
-  "@searchUserMangaHint": {
-    "placeholders": {
-      "username": {
-        "type": "String"
-      }
-    }
-  },
   "friendScore": "Friend's score",
   "score": "Score",
   "clearAll": "Clear all",
@@ -881,6 +879,14 @@
   "noTitlesMatchFilters": "No titles match the current filters.",
   "noTitlesInStatus": "No titles in this status.",
   "clearFilters": "Clear filters",
+  "removeFilter": "Remove {filter}",
+  "@removeFilter": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
   "formats": "Formats",
   "iLikedMore": "I liked more",
   "mostLikedMore": "Most liked more",
@@ -993,20 +999,11 @@
   "saveChanges": "Save Changes",
   "ascending": "Ascending",
   "descending": "Descending",
-  "showOneTitle": "Show 1 title",
   "showTitlesCount": "{count, plural, =1{Show 1 title} other{Show {count} titles}}",
   "@showTitlesCount": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "listOfStatus": "{status} list",
-  "@listOfStatus": {
-    "placeholders": {
-      "status": {
-        "type": "String"
       }
     }
   },
@@ -1021,10 +1018,66 @@
       }
     }
   },
+  "finishedLeftTitle": "{count, plural, =1{1 title already finished} other{{count} titles already finished}}",
+  "@finishedLeftTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finishedLeftMessage": "{count, plural, =1{It's still in {status}} other{They're still in {status}}}",
+  "@finishedLeftMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedLeftAction": "{count, plural, other{Mark as completed}}",
+  "@finishedLeftAction": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finishedLeftSheetTitle": "Already finished",
+  "finishedLeftSheetHint": "Tap to leave any of them in {status}.",
+  "@finishedLeftSheetHint": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "finishedLeftSheetNote": "The finish date stays empty: nothing will count as finished today.",
+  "finishedLeftConfirm": "{count, plural, =1{Mark 1 as completed} other{Mark {count} as completed}}",
+  "@finishedLeftConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pickAtLeastOne": "Pick at least one",
+  "pickAll": "Select all",
+  "pickNone": "Clear selection",
+  "titlesMovedTo": "{count, plural, =1{1 title moved to {status}.} other{{count} titles moved to {status}.}}",
+  "@titlesMovedTo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "undo": "Undo",
-  "myListGuestTitle": "Your Lists",
-  "myListGuestMessage": "Sign in with your AniList account to track and manage your anime and manga lists.",
-  "nothingHere": "No titles here",
   "nothingFoundFor": "Nothing found for \"{query}\".",
   "@nothingFoundFor": {
     "placeholders": {
@@ -1033,19 +1086,9 @@
       }
     }
   },
-  "noItemsMatchFilters": "No items match the selected filters.",
-  "myListEmptyStatus": "You don't have anything in \"{status}\" yet. Open the Explore tab to add titles!",
-  "@myListEmptyStatus": {
-    "placeholders": {
-      "status": {
-        "type": "String"
-      }
-    }
-  },
   "viewAnimePage": "View anime page",
   "viewMangaPage": "View manga page",
   "releasing": "Releasing",
-  "finished": "Finished",
   "comingSoon": "Coming soon",
   "hiatus": "Hiatus",
   "cancelled": "Cancelled",
@@ -1157,6 +1200,7 @@
     }
   },
   "errorSaveEntry": "Couldn't save the entry to AniList.",
+  "errorEntryChanged": "This title has changed on your list. Check what it has now, then save again.",
   "errorRemoveEntry": "Couldn't remove this title.",
   "errorMediaNotFound": "Title not found on AniList.",
   "errorRequestFailed": "Unexpected failure while contacting AniList.",
@@ -1342,7 +1386,7 @@
     }
   },
   "savedOnDeviceNote": "Saved on this device.",
-  "appearanceSubtitle": "Theme, score style",
+  "appearanceSubtitle": "Scores, list, bottom bar",
   "notificationsSubtitle": "Episodes, seasons, social",
   "listsSubtitle": "Scoring system, order",
   "animeMangaSubtitle": "Title language, names, etc.",
@@ -1359,19 +1403,11 @@
   "filterFinished": "Finished",
   "filterNotYetReleased": "Coming soon",
   "filterHiatus": "On hiatus",
-  "viewModeList": "List",
+  "viewModeDetailed": "Detailed",
+  "viewModeCompact": "Compact",
   "viewModeGrid": "Grid",
-  "accentBlue": "Blue",
-  "accentBlueSubtitle": "Default",
-  "accentWhite": "White",
-  "accentWhiteSubtitle": "Monochrome",
-  "accentRed": "Red",
-  "accentRedSubtitle": "Crimson",
-  "accentAmber": "Amber",
-  "accentAmberSubtitle": "Golden",
   "scoreStyleMinimal": "Minimal",
   "scoreStyleCompact": "Compact",
-  "scoreStyleFraction": "Fraction",
   "scoreStyleRank": "Rank",
   "notifCategoryAll": "All",
   "notifCategoryActivity": "Activity",
@@ -1666,34 +1702,7 @@
   "socialSectionHeader": "SOCIAL",
   "signingInTitle": "Linking your account",
   "signingInMessage": "Getting your profile and lists from AniList.",
-  "myListShortTitle": "Your list is a bit short",
-  "myListShortMessage": "Find your next one in what's trending.",
   "goToExplore": "Go to Explore",
-  "suggestFromPlanned": "From your planned titles",
-  "suggestTitle": "How about {title}?",
-  "@suggestTitle": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "suggestNoneCaught": "None of these?",
-  "suggestSeePlanned": "See all your planned titles",
-  "suggestSee": "See",
-  "suggestAnother": "Another suggestion",
-  "suggestYourPlanned": "Your planned titles",
-  "suggestReadyCount": "{count, plural, =1{1 ready to start} other{{count} ready to start}}",
-  "@suggestReadyCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "suggestSeeAllPlanned": "See all",
-  "sectionCaughtUp": "Caught up",
-  "sectionUnreleased": "Not released yet",
   "nextEpisodeIn": "Ep {episode} in {countdown}",
   "@nextEpisodeIn": {
     "placeholders": {
@@ -1724,6 +1733,14 @@
       }
     }
   },
+  "chaptersToRead": "{count, plural, =1{1 chapter to read} other{{count} chapters to read}}",
+  "@chaptersToRead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "episodeReached": "Ep. {number}",
   "@episodeReached": {
     "placeholders": {
@@ -1737,24 +1754,6 @@
     "placeholders": {
       "number": {
         "type": "int"
-      }
-    }
-  },
-  "watchedShort": "Watched",
-  "readShort": "Read",
-  "airsInDays": "{days, plural, =1{in 1 day} other{in {days} days}}",
-  "@airsInDays": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "airsIn": "in {countdown}",
-  "@airsIn": {
-    "placeholders": {
-      "countdown": {
-        "type": "String"
       }
     }
   },
@@ -1840,6 +1839,8 @@
   "updateNow": "Update",
   "updateErrorDownload": "Couldn't download the update. Try again in a moment.",
   "updateErrorCorrupt": "The download came out damaged. Try again.",
+  "copyText": "Copy text",
+  "textCopied": "Text copied",
   "moreOptions": "More options",
   "season": "Season",
   "anySeason": "Any season",
@@ -1849,6 +1850,39 @@
   "endDate": "End date",
   "clearDate": "Clear date",
   "sortOrder": "Order",
+  "sortLatest": "Latest",
+  "sortOldest": "Oldest",
+  "sortBestFirst": "Best first",
+  "sortBestLast": "Best last",
+  "sortHighest": "Highest",
+  "sortLowest": "Lowest",
+  "sortMost": "Most",
+  "sortFewest": "Fewest",
+  "sortAToZ": "A to Z",
+  "sortZToA": "Z to A",
+  "sortNextEpisode": "Next episode",
+  "sortLength": "Length",
+  "sortAdded": "Added",
+  "sortReleaseDate": "Release date",
+  "sortByPopularity": "Popularity",
+  "sortFinishDate": "Finish date",
+  "sortAniListScoreShort": "AniList score",
+  "sortSooner": "Sooner",
+  "sortLater": "Later",
+  "sortShortest": "Shortest",
+  "sortLongest": "Longest",
+  "sortLeast": "Least",
+  "pickInclude": "Include",
+  "pickExclude": "Exclude",
+  "pickedOut": "No {name}",
+  "@pickedOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pickModeHint": "What a tap does",
   "listEndMessage": "You've reached the end",
   "milestoneAnimeCompleted": "{count} anime completed!",
   "@milestoneAnimeCompleted": {
@@ -2217,33 +2251,12 @@
   "feedTabFriends": "Friends",
   "feedDeckWatched": "Watched episodes of ",
   "feedDeckRead": "Read chapters of ",
-  "highlightContinue": "Continue",
-  "highlightFinished": "Completed",
   "giveScore": "Rate",
-  "highlightCaughtUp": "All caught up",
-  "highlightPlanned": "How about this one?",
-  "highlightResume": "Pick it up again",
   "countToWatch": "{count} to watch",
   "@countToWatch": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "watchedOn": "Watched in {date}",
-  "@watchedOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "readOn": "Read in {date}",
-  "@readOn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
       }
     }
   },
@@ -2278,7 +2291,6 @@
       }
     }
   },
-  "yourLists": "Your lists",
   "yearSingle": "One year",
   "yearSince": "Since",
   "yearBetween": "Between",
@@ -2592,31 +2604,53 @@
       }
     }
   },
+  "mediaYourScore": "Your score {score}",
+  "@mediaYourScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaNotStarted": "Not started yet",
+  "mediaWatchedAll": "You've watched it all",
+  "mediaReadAll": "You've read it all",
+  "mediaFinishedOn": "Finished on {date}",
+  "@mediaFinishedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "premieresInDays": "{count, plural, =0{Premieres today} =1{Premieres tomorrow} other{Premieres in {count} days}}",
+  "@premieresInDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "episodesUnit": "{count, plural, =1{episode} other{episodes}}",
+  "@episodesUnit": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mediaAdd": "Add",
+  "mediaWantToWatch": "Want to watch",
+  "mediaWantToRead": "Want to read",
+  "mediaRewatch": "Rewatch",
+  "mediaReread": "Reread",
+  "mediaStudio": "Studio",
+  "entryEditAll": "Edit everything",
+  "entryEditAllHint": "Dates, notes, privacy and removing it",
+  "entryRemoveScore": "Remove score",
   "seriesNotOnList": "Not on your list",
   "seriesPlan": "Plan",
   "seriesExtras": "More of this series",
-  "seriesSeasonsOf": "{count} of {total} seasons",
-  "@seriesSeasonsOf": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "seriesTitlesOf": "{count} of {total} titles",
-  "@seriesTitlesOf": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "reviews": "Reviews",
   "reviewLikes": "{likes} of {total} liked it",
   "@reviewLikes": {
@@ -2644,7 +2678,7 @@
   "reviewsEmptyMessage": "Nobody has reviewed this title on AniList.",
   "discussions": "Discussions",
   "discussion": "Discussion",
-  "threadSortRecent": "Recent",
+  "threadSortRecent": "Latest replies",
   "threadSortMostReplied": "Most discussed",
   "threadLastReply": "Last comment {when}",
   "@threadLastReply": {
@@ -2814,7 +2848,9 @@
   },
   "forumTitle": "Forum",
   "forumSearchHint": "Search the forum",
-  "forumBusiest": "Trending",
+  "forumShowNews": "See new replies",
+  "forumEpisodes": "Episodes of the week",
+  "forumConversations": "Conversations",
   "forumLastReply": "Last reply {when}",
   "@forumLastReply": {
     "placeholders": {
@@ -2835,10 +2871,27 @@
   "forumLoadError": "Could not load the forum",
   "forumNoMatchTitle": "No discussion found",
   "forumNoMatchMessage": "Try other words or another category.",
-  "threadSortNewest": "Newest",
+  "threadSortNewest": "New discussions",
+  "followThread": "Get notified of new comments",
+  "unfollowThread": "Stop notifications of this discussion",
+  "threadFollowed": "You'll be notified of new comments",
+  "threadUnfollowed": "You won't be notified anymore",
+  "errorFollowThread": "Couldn't change the notifications of this discussion.",
+  "forumResults": "Results",
+  "forumMoreReplies": "{count, plural, =1{See 1 more reply} other{See {count} more replies}}",
+  "@forumMoreReplies": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "forumFollowedEmptyTitle": "You don't follow any discussion",
+  "forumFollowedEmptyMessage": "Tap the bell in a discussion to be notified of new comments.",
+  "commentSortOldest": "Oldest",
+  "commentSortNewest": "Newest",
   "threadOrder": "Order",
   "threadLocked": "Locked: takes no new replies",
-  "forumCategory": "Category",
   "forumCategoryAll": "All",
   "forumCategoryAnime": "Anime",
   "forumCategoryManga": "Manga",
@@ -3099,5 +3152,586 @@
   "aniXStop": "Stop",
   "aniXErrorCode": "This code no longer works. Make another one on the computer.",
   "aniXAlertsChannel": "AniX forum",
-  "aniXAlertsChannelDescription": "When AniX answers what you wrote"
+  "aniXAlertsChannelDescription": "When AniX answers what you wrote",
+  "aniXAnnouncement": "Announcement",
+  "aniXAnnouncements": "Announcements",
+  "aniXAnnounceAsk": "News to tell?",
+  "aniXAnnounce": "Announce",
+  "aniXAnnounceNew": "New announcement",
+  "aniXAnnounceCorrect": "Correct the announcement",
+  "aniXAnnounceNote": "One language is enough. Everyone who uses the app gets a notification.",
+  "aniXAnnounceCorrectNote": "Nobody is notified again.",
+  "aniXAnnounceMissing": "The title or the text is missing in {language}.",
+  "@aniXAnnounceMissing": {"placeholders": {"language": {"type": "String"}}},
+  "aniXAnnouncePublish": "Publish",
+  "aniXAnnounced": "Announcement published",
+  "aniXAnnouncementsEmpty": "No announcements yet",
+  "aniXAnnouncementsEmptyMessage": "News about the app show up here.",
+  "aniXAnnouncementsError": "Couldn't load the announcements",
+  "aniXDeleteAnnouncement": "It goes away for everyone and can't be undone.",
+  "aniXAnnouncementsChannel": "AniX announcements",
+  "aniXAnnouncementsChannelDescription": "News about the app, now and then",
+  "notifAnnouncements": "AniX announcements",
+  "notifAnnouncementsSubtitle": "News about the app",
+  "aniXGuideTitle": "This forum is about the app",
+  "aniXGuideMessage": "The one about anime and manga is AniList's, next to it.",
+  "aniXGuideWrite": "Write",
+  "aniXGuideWriteMessage": "A suggestion, a problem, a question or criticism.",
+  "aniXGuideVote": "Vote",
+  "aniXGuideVoteMessage": "The most voted suggestions come first.",
+  "aniXGuideAnswer": "Get an answer",
+  "aniXGuideAnswerMessage": "AniX answers here and notifies your phone.",
+  "hoursCount": "{count, plural, =1{1 hour} other{{count} hours}}",
+  "@hoursCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "minutesCount": "{count} min",
+  "@minutesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "chaptersCount": "{count, plural, =1{1 chapter} other{{count} chapters}}",
+  "@chaptersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "daysCount": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthsCount": "{count, plural, =1{1 month} other{{count} months}}",
+  "@monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsCount": "{count, plural, =1{1 year} other{{count} years}}",
+  "@yearsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "amountInSpan": "{amount} in {span}",
+  "@amountInSpan": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "span": {
+        "type": "String"
+      }
+    }
+  },
+  "meanOf": "Mean {score}",
+  "@meanOf": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "sinceDate": "Since {date}",
+  "@sinceDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "noFinishDate": "No date",
+  "listEpisodesRemaining": "{count, plural, =1{1 episode remaining} other{{count} episodes remaining}}",
+  "@listEpisodesRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listHoursRemaining": "{count, plural, =1{1 hour remaining} other{{count} hours remaining}}",
+  "@listHoursRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listHoursToWatch": "{count, plural, =1{1 hour to watch} other{{count} hours to watch}}",
+  "@listHoursToWatch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listHoursToFinish": "{count, plural, =1{1 hour to finish} other{{count} hours to finish}}",
+  "@listHoursToFinish": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listHoursWatched": "{count, plural, =1{1 hour watched} other{{count} hours watched}}",
+  "@listHoursWatched": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listEpisodeOf": "Episode {episode} of {total}",
+  "@listEpisodeOf": {
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "listChapterOf": "Chapter {chapter} of {total}",
+  "@listChapterOf": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "listEpisode": "Episode {episode}",
+  "@listEpisode": {
+    "placeholders": {
+      "episode": {
+        "type": "String"
+      }
+    }
+  },
+  "listChapter": "Chapter {chapter}",
+  "@listChapter": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
+  "listEpisodesLeft": "{count, plural, =1{1 episode left} other{{count} episodes left}}",
+  "@listEpisodesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listChaptersLeft": "{count, plural, =1{1 chapter left} other{{count} chapters left}}",
+  "@listChaptersLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listNextToday": "Next today at {time}",
+  "@listNextToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "listNextInDays": "{days, plural, =1{Next tomorrow} other{Next in {days} days}}",
+  "@listNextInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "listNextInWeeks": "{weeks, plural, =1{Next in 1 week} other{Next in {weeks} weeks}}",
+  "@listNextInWeeks": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "listBestPickToday": "Your best pick today",
+  "listNumberOf": "{number} of {total}",
+  "@listNumberOf": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "listEpisodeShort": "Ep {number}",
+  "@listEpisodeShort": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "listChapterShort": "Ch {number}",
+  "@listChapterShort": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "listEpisodesShort": "{count} ep",
+  "@listEpisodesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listChaptersShort": "{count} ch",
+  "@listChaptersShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "listSoon": "Soon",
+  "listDone": "Done",
+  "listComesToday": "today, {time}",
+  "@listComesToday": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "listComesInDays": "{days, plural, =1{tomorrow} other{in {days} days}}",
+  "@listComesInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "listComesInWeeks": "{weeks, plural, =1{in 1 week} other{in {weeks} weeks}}",
+  "@listComesInWeeks": {
+    "placeholders": {
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "listStarted": "Started",
+  "listYourLists": "Your lists",
+  "friendsLists": "Friends' lists",
+  "friendsListsHint": "What they're watching now",
+  "friendsSearchAniList": "Search AniList for \"{name}\"",
+  "@friendsSearchAniList": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendsNoneFound": "You don't follow anyone by that name.",
+  "friendsListsEmptyTitle": "You don't follow anyone yet",
+  "friendsListsEmptyMessage": "The lists of the people you follow show up here.",
+  "inCommonWith": "{count} in common with {name}",
+  "@inCommonWith": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "onYourListAs": "On your list: {status}",
+  "@onYourListAs": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "listStoppedAt": "Stopped at {number}",
+  "@listStoppedAt": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "listStoppedAtOf": "Stopped at {number} of {total}",
+  "@listStoppedAtOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "addToPlanningHint": "Add {title} to Planning",
+  "@addToPlanningHint": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetAllWatched": "All watched",
+  "sheetAllRead": "All read",
+  "sheetFinishedOn": "Finished {date}",
+  "@sheetFinishedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetDragToScore": "Drag to give a score",
+  "sheetSameScoreAs": "Same as {title}",
+  "@sheetSameScoreAs": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "sheetFirstWithScore": "The first with this score",
+  "sheetFirstScore": "Your first score",
+  "sheetCompare": "Not sure? Compare",
+  "sheetScoreByCategory": "Score by category",
+  "sheetMore": "Dates, notes and more",
+  "sheetTapToRemove": "Tap again to remove",
+  "duelQuestion": "Which did you like more?",
+  "duelSame": "About the same",
+  "duelBetween": "Between {below} and {above}",
+  "@duelBetween": {
+    "placeholders": {
+      "below": {
+        "type": "String"
+      },
+      "above": {
+        "type": "String"
+      }
+    }
+  },
+  "duelLevel": "Level with {title}",
+  "@duelLevel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "duelBest": "Above {title}, your best so far",
+  "@duelBest": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "duelLowest": "Below {title}, your lowest so far",
+  "@duelLowest": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "duelUse": "Use {score}",
+  "@duelUse": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "duelAgain": "Play again",
+  "momentToGo": "{count, plural, =1{{amount} episode to go} other{{amount} episodes to go}}",
+  "@momentToGo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "momentChaptersToGo": "{count, plural, =1{{amount} chapter to go} other{{amount} chapters to go}}",
+  "@momentChaptersToGo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "momentReached": "You made it",
+  "momentToFinish": "{count, plural, =1{1 episode to finish} other{{count} episodes to finish}}",
+  "@momentToFinish": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "momentFinished": "You finished",
+  "momentRemember": "Remember this one?",
+  "momentStoppedAt": "Episode {episode}, {title}",
+  "@momentStoppedAt": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "momentWelcomeBack": "Welcome back to",
+  "momentLastMonth": "{count, plural, =1{You finished 1 title} other{You finished {count} titles}}",
+  "@momentLastMonth": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "momentInMonth": "in {month}",
+  "@momentInMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "momentHoursInAll": "{count, plural, =1{1 hour in all} other{{count} hours in all}}",
+  "@momentHoursInAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "momentAnniversary": "{years, plural, =1{One year ago, you finished} other{{years} years ago, you finished}}",
+  "@momentAnniversary": {
+    "placeholders": {
+      "years": {
+        "type": "int"
+      }
+    }
+  },
+  "momentLastTitle": "Almost out of anime",
+  "momentPlanned": "{count, plural, =1{1 title waiting in {list}} other{{count} titles waiting in {list}}}",
+  "@momentPlanned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "stateNothingInProgress": "Nothing in progress",
+  "stateStartPlanned": "{count, plural, =1{Pick up the title you planned.} other{Pick up one of your {count} planned titles.}}",
+  "@stateStartPlanned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stateSeeAllPlanned": "See all {count} planned",
+  "@stateSeeAllPlanned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stateFindToWatch": "Find something to watch in Explore.",
+  "stateFindToRead": "Find something to read in Explore.",
+  "stateNothingPlanned": "Nothing planned",
+  "stateNothingPlannedBody": "Save titles in Explore to start later.",
+  "stateNothingFinished": "Nothing finished yet",
+  "stateNothingFinishedBody": "What you finish comes here, with the time it took.",
+  "stateNothingPaused": "Nothing on hold",
+  "stateNothingPausedBody": "What you pause waits here, where you stopped.",
+  "stateNothingDropped": "Nothing dropped",
+  "stateNothingDroppedBody": "What you give up on stays here.",
+  "stateListEmpty": "Your list is empty",
+  "stateListEmptyBody": "Find something in Explore, or bring your list from MyAnimeList.",
+  "stateNotOnList": "Not on your list",
+  "stateSearchInExplore": "Search in Explore",
+  "stateNothingIn": "Nothing in {list}",
+  "@stateNothingIn": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "stateFoundIn": "In {list}",
+  "@stateFoundIn": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "stateNoMatch": "No title matches",
+  "stateNoMatchBody": "Remove a filter to see more titles.",
+  "stateLoadError": "Couldn't load your list",
+  "stateOffline": "You are offline. Check your connection and try again.",
+  "stateAniListDown": "AniList is not answering right now.",
+  "stateAniListDownMine": "AniList is not answering right now. Your list is safe there.",
+  "stateUpdating": "Updating…",
+  "stateSignedOut": "Your lists live here",
+  "stateSignedOutBody": "Sign in with AniList to keep track of what you watch and read.",
+  "newsTag": "AniX updated",
+  "newsRework": "A new AniX",
+  "newsReworkMessage": "List rework done. Explore, Feed and Profile are next.",
+  "newsList": "Your List, all new",
+  "newsListMessage": "Fewer boxes, more covers.",
+  "newsDuel": "Not sure of the score?",
+  "newsDuelMessage": "Compare two titles and find it.",
+  "newsAniXForum": "Talk to AniX",
+  "newsAniXForumMessage": "Suggest, report a problem, tell us what you think.",
+  "newsStart": "Start"
 }

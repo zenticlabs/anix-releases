@@ -1,11 +1,11 @@
-Última actualización: 26 de diciembre de 2026
+Última actualización: 1 de enero de 2027
 AniX for AniList (AniX) es una aplicación no oficial de AniList (anilist.co). No tiene anuncios ni rastreo publicitario, y quien la desarrolla no vende datos. Lo que haces en AniList va directamente de tu teléfono a AniList; AniX solo tiene servidor para su propio foro. Esta política explica qué usa la aplicación, adónde va y cómo eliminarlo.
 ## Tu cuenta de AniList
 Inicias sesión en el sitio de AniList; AniX nunca ve tu contraseña. AniList entrega a la aplicación un token de acceso, que se guarda cifrado en el teléfono y solo se envía a AniList.
 Con él, la aplicación lee y cambia tus datos de AniList cuando la usas: perfil, listas de anime y manga, puntuaciones, notas, favoritos, publicaciones, comentarios, me gusta, a quién sigues, notificaciones y ajustes de la cuenta. Esto va directamente de tu teléfono a AniList y se rige por la política de privacidad de AniList.
 También puedes usar AniX como invitado, sin cuenta.
 ## Foro de AniX
-AniX tiene un pequeño foro propio para sugerencias, dudas y problemas, aparte del foro de AniList. Usarlo es opcional. Hasta que escribas, votes, des me gusta, denuncies o bloquees a alguien allí, leer el foro no le dice al servidor quién eres. A partir de entonces, el servidor de AniX guarda:
+AniX tiene un pequeño foro propio para sugerencias, dudas y problemas, aparte del foro de AniList. Usarlo es opcional. Hasta que escribas, votes, des me gusta, denuncies o bloquees a alguien allí, leer el foro no le dice al servidor quién eres. Tampoco lo dice la consulta de nuevos anuncios de AniX, que la aplicación hace cada pocas horas mientras las notificaciones en el teléfono están activadas. A partir de entonces, el servidor de AniX guarda:
 - Lo que escribes, con el nombre y la foto que tienes en AniList en ese momento.
 - Tus votos, me gusta y denuncias, y a quién bloqueaste.
 - Un código aleatorio que la aplicación crea y guarda cifrado en el teléfono, para que solo este teléfono abra lo que es tuyo. El servidor solo guarda su huella (un hash), que no abre nada.
@@ -25,9 +25,9 @@ Cuando la aplicación falla, envía un informe técnico a Sentry, un servicio qu
 ## Otros servicios
 - Las imágenes, incluidas las fotos de quienes escriben en el foro de AniX, vienen de los servidores de AniList y, en los tráileres, de sitios de vídeo. Las imágenes y los vídeos de las discusiones del foro y de las publicaciones del feed vienen de los sitios que eligieron sus autores, cuando aparecen en la pantalla o reproduces el vídeo. Como cualquier sitio, todos ellos ven tu dirección IP.
 - Los enlaces que abres (AniList, tráileres, streaming) siguen las políticas de esos sitios.
-- La edición distribuida en GitHub también consulta GitHub para saber si hay una versión nueva y, si pides importar un usuario de MyAnimeList, lee su página pública en MyAnimeList y Jikan. La edición de Google Play no hace ninguna de las dos cosas.
+- La edición distribuida en GitHub también consulta GitHub para saber si hay una versión nueva y, si pides importar un usuario de MyAnimeList, lee su página pública en MyAnimeList y Jikan. La edición de Google Play no hace ninguna de las dos cosas: le pregunta a la Play Store de tu teléfono si hay una versión nueva.
 ## Permisos
-- Notificaciones: episodios nuevos, actividad de AniList y respuestas en el foro de AniX.
+- Notificaciones: episodios nuevos, actividad de AniList, anuncios de AniX y respuestas en su foro.
 - Iniciar cuando el teléfono se reinicia: para mantener los avisos de episodios programados.
 - Internet: para comunicarse con AniList, el foro de AniX y los servicios anteriores.
 - Solo en la edición de GitHub: instalar sus propias actualizaciones.

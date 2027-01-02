@@ -1,4 +1,3 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
@@ -128,7 +127,7 @@ Future<void> _pump(
   await auth.initialize();
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+      theme: AppTheme.dark,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) => MediaQuery(

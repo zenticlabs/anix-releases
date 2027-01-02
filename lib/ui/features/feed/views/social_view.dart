@@ -2,6 +2,7 @@ import 'package:anix/domain/models/social_page.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/tabs/tab_titles.dart';
+import 'package:anix/ui/core/utils/selected_value.dart';
 import 'package:anix/ui/core/widgets/section_blend.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.dart';
 import 'package:anix/ui/features/anix_forum/views/anix_forum_home_view.dart';
@@ -53,6 +54,23 @@ class _SocialViewState extends State<SocialView> {
   /// written or searched there.
   final Set<SocialPage> _seen = {};
 
+  /// What shows here of the forums: the pages listen to the rest themselves.
+  late final _shown = SelectedValue(
+    Listenable.merge([widget.forumViewModel, widget.aniXForumViewModel]),
+    () => (
+      widget.forumViewModel.page,
+      widget.aniXForumViewModel.hasNews,
+      widget.aniXForumViewModel.isTeam,
+      widget.aniXForumViewModel.home?.waitingCount,
+    ),
+  );
+
+  @override
+  void dispose() {
+    _shown.dispose();
+    super.dispose();
+  }
+
   void _select(SocialPage page) {
     FocusScope.of(context).unfocus();
     widget.forumViewModel.open(page);
@@ -60,15 +78,10 @@ class _SocialViewState extends State<SocialView> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([
-      widget.forumViewModel,
-      widget.aniXForumViewModel,
-    ]),
-    builder: (context, _) => _buildPages(context),
-  );
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: _shown, builder: _buildPages);
 
-  Widget _buildPages(BuildContext context) {
+  Widget _buildPages(BuildContext context, Widget? _) {
     final l10n = context.l10n;
     final page = widget.forumViewModel.page;
     _seen.add(page);
@@ -106,9 +119,9 @@ class _SocialViewState extends State<SocialView> {
                 viewModel: widget.viewModel,
                 authViewModel: widget.authViewModel,
                 profileViewModel: widget.profileViewModel,
-                notificationsViewModel: widget.notificationsViewModel,
                 scrollController: widget.scrollController,
                 titles: titles,
+                actions: _bell(),
               ),
             ),
           if (_seen.contains(SocialPage.aniListForum))
@@ -120,6 +133,7 @@ class _SocialViewState extends State<SocialView> {
                 pills: widget.aniXForumViewModel.isAvailable ? pills : null,
                 actions: _bell(),
                 scrollController: widget.scrollController,
+                canFollow: widget.authViewModel.session.isAuthenticated,
               ),
             ),
           if (_seen.contains(SocialPage.aniXForum))

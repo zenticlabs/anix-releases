@@ -1,6 +1,4 @@
-import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/search/search_row.dart';
-import 'package:anix/ui/core/widgets/media_type_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,15 +21,12 @@ void main() {
           controller: controller,
           hintText: 'Search anime...',
           onChanged: typed.add,
-          type: MediaType.anime,
-          onTypeChanged: (_) {},
           filterCount: 2,
           onFilters: () => opened++,
         ),
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(find.byType(MediaTypeSelector), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'frieren');

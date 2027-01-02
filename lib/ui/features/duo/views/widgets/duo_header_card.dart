@@ -25,7 +25,6 @@ class DuoHeaderCard extends StatelessWidget {
 
   void _showAffinitySheet(BuildContext context, ColorScheme scheme) {
     final breakdown = comparison.affinityBreakdown;
-    final agreement = comparison.scoreAgreementPercent;
     final sharedMeans = comparison.sharedMeanScoresPer10;
 
     showModalBottomSheet<void>(
@@ -54,27 +53,22 @@ class DuoHeaderCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (breakdown != null) ...[
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    breakdown.confidenceLabel(context.l10n),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: scheme.primary,
-                    ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                decoration: BoxDecoration(
+                  color: scheme.primary.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  breakdown.confidenceLabel(context.l10n),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.primary,
                   ),
                 ),
-              ],
+              ),
               const SizedBox(height: 10),
               Text(
                 context.l10n.duoAffinityExplanation,
@@ -90,62 +84,46 @@ class DuoHeaderCard extends StatelessWidget {
                 decoration: AppTheme.solidBlockDecoration(radius: 14),
                 child: Column(
                   children: [
-                    if (breakdown != null) ...[
-                      _BreakdownRow(
-                        label: context.l10n.duoScoreAlignment,
-                        subtitle: breakdown.scoredCount > 0
-                            ? context.l10n.duoScoreAlignmentDetail(
-                                breakdown.relativeAlignmentPercent,
-                                breakdown.directAgreementPercent,
-                              )
-                            : null,
-                        value: '${breakdown.tastePercent}%',
+                    _BreakdownRow(
+                      label: context.l10n.duoScoreAlignment,
+                      subtitle: breakdown.scoredCount > 0
+                          ? context.l10n.duoScoreAlignmentDetail(
+                              breakdown.relativeAlignmentPercent,
+                              breakdown.directAgreementPercent,
+                            )
+                          : null,
+                      value: '${breakdown.tastePercent}%',
+                    ),
+                    const SizedBox(height: 10),
+                    _BreakdownRow(
+                      label: context.l10n.duoGenreProfile,
+                      value: breakdown.hasGenreSignal
+                          ? '${breakdown.genreSimilarityPercent}%'
+                          : context.l10n.noData,
+                    ),
+                    const SizedBox(height: 10),
+                    _BreakdownRow(
+                      label: context.l10n.duoActiveOverlap,
+                      subtitle: context.l10n.duoActiveOverlapDetail(
+                        breakdown.sharedActiveCount,
                       ),
+                      value: '${breakdown.catalogOverlapPercent}%',
+                    ),
+                    const SizedBox(height: 10),
+                    _BreakdownRow(
+                      label: context.l10n.duoCommitmentFavorites,
+                      subtitle: breakdown.sharedFavCount > 0
+                          ? context.l10n.duoSharedFavorites(
+                              breakdown.sharedFavCount,
+                            )
+                          : null,
+                      value: '${breakdown.engagementPercent}%',
+                    ),
+                    if (breakdown.statusClashCount > 0) ...[
                       const SizedBox(height: 10),
                       _BreakdownRow(
-                        label: context.l10n.duoGenreProfile,
-                        value: breakdown.hasGenreSignal
-                            ? '${breakdown.genreSimilarityPercent}%'
-                            : context.l10n.noData,
-                      ),
-                      const SizedBox(height: 10),
-                      _BreakdownRow(
-                        label: context.l10n.duoActiveOverlap,
-                        subtitle: context.l10n.duoActiveOverlapDetail(
-                          breakdown.sharedActiveCount,
-                        ),
-                        value: '${breakdown.catalogOverlapPercent}%',
-                      ),
-                      const SizedBox(height: 10),
-                      _BreakdownRow(
-                        label: context.l10n.duoCommitmentFavorites,
-                        subtitle: breakdown.sharedFavCount > 0
-                            ? context.l10n.duoSharedFavorites(
-                                breakdown.sharedFavCount,
-                              )
-                            : null,
-                        value: '${breakdown.engagementPercent}%',
-                      ),
-                      if (breakdown.statusClashCount > 0) ...[
-                        const SizedBox(height: 10),
-                        _BreakdownRow(
-                          label: context.l10n.duoClashes,
-                          value: '${breakdown.statusClashCount}',
-                        ),
-                      ],
-                    ] else ...[
-                      _BreakdownRow(
-                        label: context.l10n.duoTitlesInCommon,
-                        value: '${comparison.shared.length}',
-                      ),
-                      const SizedBox(height: 8),
-                      _BreakdownRow(
-                        label: context.l10n.duoScoreAgreement(
-                          comparison.bothScoredCount,
-                        ),
-                        value: agreement != null
-                            ? '$agreement%'
-                            : context.l10n.duoNoSharedScores,
+                        label: context.l10n.duoClashes,
+                        value: '${breakdown.statusClashCount}',
                       ),
                     ],
                     if (sharedMeans != null) ...[
@@ -172,9 +150,6 @@ class DuoHeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final genres = comparison.commonGenres.take(2).toList();
-    final tasteValue =
-        comparison.affinityBreakdown?.tastePercent ??
-        comparison.scoreAgreementPercent;
     final watchingLabel = type == MediaType.anime
         ? context.l10n.watchingTogether
         : context.l10n.readingTogether;
@@ -307,7 +282,7 @@ class DuoHeaderCard extends StatelessWidget {
               ),
               Expanded(
                 child: _HeaderMetric(
-                  value: tasteValue != null ? '$tasteValue%' : '—',
+                  value: '${comparison.affinityBreakdown.tastePercent}%',
                   label: context.l10n.inScores,
                 ),
               ),
@@ -334,14 +309,7 @@ class _RingAvatar extends StatelessWidget {
         color: AppTheme.amoledBlack,
         border: Border.all(color: color, width: 2),
       ),
-      child: ClipOval(
-        child: MediaCover(
-          imageUrl: url,
-          width: 68,
-          height: 68,
-          borderRadius: 34,
-        ),
-      ),
+      child: MediaCover.avatar(imageUrl: url, size: 68),
     );
   }
 }

@@ -1,5 +1,5 @@
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/tabs/face_fan.dart';
+import 'package:anix/ui/core/tabs/tab_faces.dart';
 import 'package:anix/ui/core/tabs/tab_hero.dart';
 import 'package:anix/ui/core/tabs/tab_page.dart';
 import 'package:anix/ui/core/tabs/tab_picture_switch.dart';
@@ -57,20 +57,13 @@ class FeedPage extends StatelessWidget {
       overlay: selectionBar,
       onRefresh: () => vm.loadFeed(force: true),
       hero: TabHero(
-        picture: TabPictureSwitch(media: vm.pictureTitle, sharpCover: true),
-        leading: Semantics(
-          button: true,
+        picture: TabPictureSwitch(media: vm.pictureTitle),
+        leading: TabFaces(
+          urls: hasFriends
+              ? [for (final user in faces.take(3)) user.avatarUrl]
+              : [viewerAvatarUrl],
           label: l10n.friendsYours,
-          child: GestureDetector(
-            onTap: openTop,
-            child: FaceFan(
-              urls: hasFriends
-                  ? [for (final user in faces.take(3)) user.avatarUrl]
-                  : [viewerAvatarUrl],
-              size: const Size.square(64),
-              step: 40,
-            ),
-          ),
+          onTap: openTop,
         ),
         title: l10n.feedTitle,
         titles: titles,

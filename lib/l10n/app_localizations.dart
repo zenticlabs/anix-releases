@@ -616,12 +616,6 @@ abstract class AppLocalizations {
   /// **'Add to List'**
   String get addToList;
 
-  /// No description provided for @watchTrailer.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch Trailer'**
-  String get watchTrailer;
-
   /// No description provided for @detailLoadError.
   ///
   /// In en, this message translates to:
@@ -856,24 +850,6 @@ abstract class AppLocalizations {
   /// **'Clashes (high score vs dropped)'**
   String get duoClashes;
 
-  /// No description provided for @duoTitlesInCommon.
-  ///
-  /// In en, this message translates to:
-  /// **'Titles in common'**
-  String get duoTitlesInCommon;
-
-  /// No description provided for @duoScoreAgreement.
-  ///
-  /// In en, this message translates to:
-  /// **'Score agreement ({count} rated)'**
-  String duoScoreAgreement(int count);
-
-  /// No description provided for @duoNoSharedScores.
-  ///
-  /// In en, this message translates to:
-  /// **'No scores in common'**
-  String get duoNoSharedScores;
-
   /// No description provided for @duoSharedMean.
   ///
   /// In en, this message translates to:
@@ -1036,12 +1012,6 @@ abstract class AppLocalizations {
   /// **'Tomorrow'**
   String get tomorrow;
 
-  /// No description provided for @airingDateUnknown.
-  ///
-  /// In en, this message translates to:
-  /// **'No date yet'**
-  String get airingDateUnknown;
-
   /// No description provided for @weekdayMonShort.
   ///
   /// In en, this message translates to:
@@ -1144,6 +1114,18 @@ abstract class AppLocalizations {
   /// **'Search manga...'**
   String get searchMangaHint;
 
+  /// No description provided for @searchTitlesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search anime and manga...'**
+  String get searchTitlesHint;
+
+  /// No description provided for @mediaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get mediaType;
+
   /// No description provided for @filters.
   ///
   /// In en, this message translates to:
@@ -1240,12 +1222,6 @@ abstract class AppLocalizations {
   /// **'Try different search terms or remove some filters.'**
   String get noResultsHint;
 
-  /// No description provided for @episodeShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Ep {episode}'**
-  String episodeShort(int episode);
-
   /// No description provided for @sortBy.
   ///
   /// In en, this message translates to:
@@ -1276,23 +1252,119 @@ abstract class AppLocalizations {
   /// **'Apply Filters'**
   String get applyFiltersTitle;
 
-  /// No description provided for @appearanceSetupTitle.
+  /// No description provided for @welcomeHi.
   ///
   /// In en, this message translates to:
-  /// **'Customize {appName}'**
-  String appearanceSetupTitle(String appName);
+  /// **'Hi, {name}!'**
+  String welcomeHi(String name);
 
-  /// No description provided for @appearanceSetupMessage.
+  /// No description provided for @welcomeList.
   ///
   /// In en, this message translates to:
-  /// **'Choose your color theme and score style. You can change them later in Settings.'**
-  String get appearanceSetupMessage;
+  /// **'{count, plural, =1{I brought your title. How do you want to see it?} other{I brought your {count} titles. How do you want to see them?}}'**
+  String welcomeList(int count);
 
-  /// No description provided for @colorThemeHeader.
+  /// No description provided for @welcomeKeep.
   ///
   /// In en, this message translates to:
-  /// **'COLOR THEME'**
-  String get colorThemeHeader;
+  /// **'Looks good'**
+  String get welcomeKeep;
+
+  /// No description provided for @welcomeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, {name}!'**
+  String welcomeNew(String name);
+
+  /// No description provided for @welcomeNewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Found one you\'ve already seen?\nTap it and your list begins.'**
+  String get welcomeNewMessage;
+
+  /// No description provided for @welcomeGotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get welcomeGotIt;
+
+  /// No description provided for @welcomeFromMal.
+  ///
+  /// In en, this message translates to:
+  /// **'I use MyAnimeList'**
+  String get welcomeFromMal;
+
+  /// No description provided for @welcomeBar.
+  ///
+  /// In en, this message translates to:
+  /// **'And the bar down here?'**
+  String get welcomeBar;
+
+  /// No description provided for @welcomeBarMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it later in the settings.'**
+  String get welcomeBarMessage;
+
+  /// No description provided for @welcomeAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to be notified?'**
+  String get welcomeAlerts;
+
+  /// No description provided for @welcomeAlertsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the ones you don\'t want.'**
+  String get welcomeAlertsMessage;
+
+  /// No description provided for @welcomeAlertsEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'New episodes'**
+  String get welcomeAlertsEpisodes;
+
+  /// No description provided for @welcomeAlertsSeasons.
+  ///
+  /// In en, this message translates to:
+  /// **'New seasons'**
+  String get welcomeAlertsSeasons;
+
+  /// No description provided for @welcomeAlertsSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies and likes'**
+  String get welcomeAlertsSocial;
+
+  /// No description provided for @welcomeAlertsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get welcomeAlertsOn;
+
+  /// No description provided for @welcomeAlertsNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get welcomeAlertsNotNow;
+
+  /// No description provided for @welcomeAlertsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without them'**
+  String get welcomeAlertsNone;
+
+  /// No description provided for @welcomeSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get welcomeSkip;
+
+  /// No description provided for @listLayoutHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'MY LIST'**
+  String get listLayoutHeader;
 
   /// No description provided for @scoreStyleHeader.
   ///
@@ -1300,11 +1372,23 @@ abstract class AppLocalizations {
   /// **'SCORE STYLE'**
   String get scoreStyleHeader;
 
-  /// No description provided for @continueAction.
+  /// No description provided for @navStyleHeader.
   ///
   /// In en, this message translates to:
-  /// **'Continue'**
-  String get continueAction;
+  /// **'BOTTOM BAR'**
+  String get navStyleHeader;
+
+  /// No description provided for @navStyleFloating.
+  ///
+  /// In en, this message translates to:
+  /// **'Floating'**
+  String get navStyleFloating;
+
+  /// No description provided for @navStyleFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get navStyleFixed;
 
   /// No description provided for @onboardingTrack.
   ///
@@ -2272,18 +2356,6 @@ abstract class AppLocalizations {
   /// **'mean score'**
   String get meanScoreLower;
 
-  /// No description provided for @searchUserAnimeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search @{username}\'s anime...'**
-  String searchUserAnimeHint(String username);
-
-  /// No description provided for @searchUserMangaHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search @{username}\'s manga...'**
-  String searchUserMangaHint(String username);
-
   /// No description provided for @friendScore.
   ///
   /// In en, this message translates to:
@@ -2331,6 +2403,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clear filters'**
   String get clearFilters;
+
+  /// No description provided for @removeFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {filter}'**
+  String removeFilter(String filter);
 
   /// No description provided for @formats.
   ///
@@ -2566,23 +2644,11 @@ abstract class AppLocalizations {
   /// **'Descending'**
   String get descending;
 
-  /// No description provided for @showOneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Show 1 title'**
-  String get showOneTitle;
-
   /// No description provided for @showTitlesCount.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{Show 1 title} other{Show {count} titles}}'**
   String showTitlesCount(int count);
-
-  /// No description provided for @listOfStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'{status} list'**
-  String listOfStatus(String status);
 
   /// No description provided for @movedTo.
   ///
@@ -2590,47 +2656,83 @@ abstract class AppLocalizations {
   /// **'{title} moved to {status}.'**
   String movedTo(String title, String status);
 
+  /// No description provided for @finishedLeftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 title already finished} other{{count} titles already finished}}'**
+  String finishedLeftTitle(int count);
+
+  /// No description provided for @finishedLeftMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{It\'s still in {status}} other{They\'re still in {status}}}'**
+  String finishedLeftMessage(int count, String status);
+
+  /// No description provided for @finishedLeftAction.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, other{Mark as completed}}'**
+  String finishedLeftAction(int count);
+
+  /// No description provided for @finishedLeftSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already finished'**
+  String get finishedLeftSheetTitle;
+
+  /// No description provided for @finishedLeftSheetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to leave any of them in {status}.'**
+  String finishedLeftSheetHint(String status);
+
+  /// No description provided for @finishedLeftSheetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The finish date stays empty: nothing will count as finished today.'**
+  String get finishedLeftSheetNote;
+
+  /// No description provided for @finishedLeftConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Mark 1 as completed} other{Mark {count} as completed}}'**
+  String finishedLeftConfirm(int count);
+
+  /// No description provided for @pickAtLeastOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one'**
+  String get pickAtLeastOne;
+
+  /// No description provided for @pickAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get pickAll;
+
+  /// No description provided for @pickNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear selection'**
+  String get pickNone;
+
+  /// No description provided for @titlesMovedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 title moved to {status}.} other{{count} titles moved to {status}.}}'**
+  String titlesMovedTo(int count, String status);
+
   /// No description provided for @undo.
   ///
   /// In en, this message translates to:
   /// **'Undo'**
   String get undo;
 
-  /// No description provided for @myListGuestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your Lists'**
-  String get myListGuestTitle;
-
-  /// No description provided for @myListGuestMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in with your AniList account to track and manage your anime and manga lists.'**
-  String get myListGuestMessage;
-
-  /// No description provided for @nothingHere.
-  ///
-  /// In en, this message translates to:
-  /// **'No titles here'**
-  String get nothingHere;
-
   /// No description provided for @nothingFoundFor.
   ///
   /// In en, this message translates to:
   /// **'Nothing found for \"{query}\".'**
   String nothingFoundFor(String query);
-
-  /// No description provided for @noItemsMatchFilters.
-  ///
-  /// In en, this message translates to:
-  /// **'No items match the selected filters.'**
-  String get noItemsMatchFilters;
-
-  /// No description provided for @myListEmptyStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'You don\'t have anything in \"{status}\" yet. Open the Explore tab to add titles!'**
-  String myListEmptyStatus(String status);
 
   /// No description provided for @viewAnimePage.
   ///
@@ -2649,12 +2751,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Releasing'**
   String get releasing;
-
-  /// No description provided for @finished.
-  ///
-  /// In en, this message translates to:
-  /// **'Finished'**
-  String get finished;
 
   /// No description provided for @comingSoon.
   ///
@@ -2985,6 +3081,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t save the entry to AniList.'**
   String get errorSaveEntry;
+
+  /// No description provided for @errorEntryChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This title has changed on your list. Check what it has now, then save again.'**
+  String get errorEntryChanged;
 
   /// No description provided for @errorRemoveEntry.
   ///
@@ -3805,7 +3907,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Theme, score style'**
+  /// **'Scores, list, bottom bar'**
   String get appearanceSubtitle;
 
   /// No description provided for @notificationsSubtitle.
@@ -3904,65 +4006,23 @@ abstract class AppLocalizations {
   /// **'On hiatus'**
   String get filterHiatus;
 
-  /// No description provided for @viewModeList.
+  /// No description provided for @viewModeDetailed.
   ///
   /// In en, this message translates to:
-  /// **'List'**
-  String get viewModeList;
+  /// **'Detailed'**
+  String get viewModeDetailed;
+
+  /// No description provided for @viewModeCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get viewModeCompact;
 
   /// No description provided for @viewModeGrid.
   ///
   /// In en, this message translates to:
   /// **'Grid'**
   String get viewModeGrid;
-
-  /// No description provided for @accentBlue.
-  ///
-  /// In en, this message translates to:
-  /// **'Blue'**
-  String get accentBlue;
-
-  /// No description provided for @accentBlueSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Default'**
-  String get accentBlueSubtitle;
-
-  /// No description provided for @accentWhite.
-  ///
-  /// In en, this message translates to:
-  /// **'White'**
-  String get accentWhite;
-
-  /// No description provided for @accentWhiteSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Monochrome'**
-  String get accentWhiteSubtitle;
-
-  /// No description provided for @accentRed.
-  ///
-  /// In en, this message translates to:
-  /// **'Red'**
-  String get accentRed;
-
-  /// No description provided for @accentRedSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Crimson'**
-  String get accentRedSubtitle;
-
-  /// No description provided for @accentAmber.
-  ///
-  /// In en, this message translates to:
-  /// **'Amber'**
-  String get accentAmber;
-
-  /// No description provided for @accentAmberSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Golden'**
-  String get accentAmberSubtitle;
 
   /// No description provided for @scoreStyleMinimal.
   ///
@@ -3975,12 +4035,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Compact'**
   String get scoreStyleCompact;
-
-  /// No description provided for @scoreStyleFraction.
-  ///
-  /// In en, this message translates to:
-  /// **'Fraction'**
-  String get scoreStyleFraction;
 
   /// No description provided for @scoreStyleRank.
   ///
@@ -4552,89 +4606,11 @@ abstract class AppLocalizations {
   /// **'Getting your profile and lists from AniList.'**
   String get signingInMessage;
 
-  /// No description provided for @myListShortTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Your list is a bit short'**
-  String get myListShortTitle;
-
-  /// No description provided for @myListShortMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Find your next one in what\'s trending.'**
-  String get myListShortMessage;
-
   /// No description provided for @goToExplore.
   ///
   /// In en, this message translates to:
   /// **'Go to Explore'**
   String get goToExplore;
-
-  /// No description provided for @suggestFromPlanned.
-  ///
-  /// In en, this message translates to:
-  /// **'From your planned titles'**
-  String get suggestFromPlanned;
-
-  /// No description provided for @suggestTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'How about {title}?'**
-  String suggestTitle(String title);
-
-  /// No description provided for @suggestNoneCaught.
-  ///
-  /// In en, this message translates to:
-  /// **'None of these?'**
-  String get suggestNoneCaught;
-
-  /// No description provided for @suggestSeePlanned.
-  ///
-  /// In en, this message translates to:
-  /// **'See all your planned titles'**
-  String get suggestSeePlanned;
-
-  /// No description provided for @suggestSee.
-  ///
-  /// In en, this message translates to:
-  /// **'See'**
-  String get suggestSee;
-
-  /// No description provided for @suggestAnother.
-  ///
-  /// In en, this message translates to:
-  /// **'Another suggestion'**
-  String get suggestAnother;
-
-  /// No description provided for @suggestYourPlanned.
-  ///
-  /// In en, this message translates to:
-  /// **'Your planned titles'**
-  String get suggestYourPlanned;
-
-  /// No description provided for @suggestReadyCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 ready to start} other{{count} ready to start}}'**
-  String suggestReadyCount(int count);
-
-  /// No description provided for @suggestSeeAllPlanned.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get suggestSeeAllPlanned;
-
-  /// No description provided for @sectionCaughtUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Caught up'**
-  String get sectionCaughtUp;
-
-  /// No description provided for @sectionUnreleased.
-  ///
-  /// In en, this message translates to:
-  /// **'Not released yet'**
-  String get sectionUnreleased;
 
   /// No description provided for @nextEpisodeIn.
   ///
@@ -4654,6 +4630,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 episode to watch} other{{count} episodes to watch}}'**
   String episodesToWatch(int count);
 
+  /// No description provided for @chaptersToRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 chapter to read} other{{count} chapters to read}}'**
+  String chaptersToRead(int count);
+
   /// No description provided for @episodeReached.
   ///
   /// In en, this message translates to:
@@ -4665,30 +4647,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ch. {number}'**
   String chapterReached(int number);
-
-  /// No description provided for @watchedShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Watched'**
-  String get watchedShort;
-
-  /// No description provided for @readShort.
-  ///
-  /// In en, this message translates to:
-  /// **'Read'**
-  String get readShort;
-
-  /// No description provided for @airsInDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =1{in 1 day} other{in {days} days}}'**
-  String airsInDays(int days);
-
-  /// No description provided for @airsIn.
-  ///
-  /// In en, this message translates to:
-  /// **'in {countdown}'**
-  String airsIn(String countdown);
 
   /// No description provided for @language.
   ///
@@ -4852,6 +4810,18 @@ abstract class AppLocalizations {
   /// **'The download came out damaged. Try again.'**
   String get updateErrorCorrupt;
 
+  /// No description provided for @copyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy text'**
+  String get copyText;
+
+  /// No description provided for @textCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Text copied'**
+  String get textCopied;
+
   /// No description provided for @moreOptions.
   ///
   /// In en, this message translates to:
@@ -4905,6 +4875,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Order'**
   String get sortOrder;
+
+  /// No description provided for @sortLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get sortLatest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get sortOldest;
+
+  /// No description provided for @sortBestFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Best first'**
+  String get sortBestFirst;
+
+  /// No description provided for @sortBestLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Best last'**
+  String get sortBestLast;
+
+  /// No description provided for @sortHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get sortHighest;
+
+  /// No description provided for @sortLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get sortLowest;
+
+  /// No description provided for @sortMost.
+  ///
+  /// In en, this message translates to:
+  /// **'Most'**
+  String get sortMost;
+
+  /// No description provided for @sortFewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewest'**
+  String get sortFewest;
+
+  /// No description provided for @sortAToZ.
+  ///
+  /// In en, this message translates to:
+  /// **'A to Z'**
+  String get sortAToZ;
+
+  /// No description provided for @sortZToA.
+  ///
+  /// In en, this message translates to:
+  /// **'Z to A'**
+  String get sortZToA;
+
+  /// No description provided for @sortNextEpisode.
+  ///
+  /// In en, this message translates to:
+  /// **'Next episode'**
+  String get sortNextEpisode;
+
+  /// No description provided for @sortLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get sortLength;
+
+  /// No description provided for @sortAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get sortAdded;
+
+  /// No description provided for @sortReleaseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Release date'**
+  String get sortReleaseDate;
+
+  /// No description provided for @sortByPopularity.
+  ///
+  /// In en, this message translates to:
+  /// **'Popularity'**
+  String get sortByPopularity;
+
+  /// No description provided for @sortFinishDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish date'**
+  String get sortFinishDate;
+
+  /// No description provided for @sortAniListScoreShort.
+  ///
+  /// In en, this message translates to:
+  /// **'AniList score'**
+  String get sortAniListScoreShort;
+
+  /// No description provided for @sortSooner.
+  ///
+  /// In en, this message translates to:
+  /// **'Sooner'**
+  String get sortSooner;
+
+  /// No description provided for @sortLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get sortLater;
+
+  /// No description provided for @sortShortest.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest'**
+  String get sortShortest;
+
+  /// No description provided for @sortLongest.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest'**
+  String get sortLongest;
+
+  /// No description provided for @sortLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Least'**
+  String get sortLeast;
+
+  /// No description provided for @pickInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get pickInclude;
+
+  /// No description provided for @pickExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude'**
+  String get pickExclude;
+
+  /// No description provided for @pickedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'No {name}'**
+  String pickedOut(String name);
+
+  /// No description provided for @pickModeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What a tap does'**
+  String get pickModeHint;
 
   /// No description provided for @listEndMessage.
   ///
@@ -5392,59 +5518,17 @@ abstract class AppLocalizations {
   /// **'Read chapters of '**
   String get feedDeckRead;
 
-  /// No description provided for @highlightContinue.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get highlightContinue;
-
-  /// No description provided for @highlightFinished.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get highlightFinished;
-
   /// No description provided for @giveScore.
   ///
   /// In en, this message translates to:
   /// **'Rate'**
   String get giveScore;
 
-  /// No description provided for @highlightCaughtUp.
-  ///
-  /// In en, this message translates to:
-  /// **'All caught up'**
-  String get highlightCaughtUp;
-
-  /// No description provided for @highlightPlanned.
-  ///
-  /// In en, this message translates to:
-  /// **'How about this one?'**
-  String get highlightPlanned;
-
-  /// No description provided for @highlightResume.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick it up again'**
-  String get highlightResume;
-
   /// No description provided for @countToWatch.
   ///
   /// In en, this message translates to:
   /// **'{count} to watch'**
   String countToWatch(int count);
-
-  /// No description provided for @watchedOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Watched in {date}'**
-  String watchedOn(String date);
-
-  /// No description provided for @readOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Read in {date}'**
-  String readOn(String date);
 
   /// No description provided for @rewatchedTimes.
   ///
@@ -5505,12 +5589,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'without {genre}'**
   String withoutGenre(String genre);
-
-  /// No description provided for @yourLists.
-  ///
-  /// In en, this message translates to:
-  /// **'Your lists'**
-  String get yourLists;
 
   /// No description provided for @yearSingle.
   ///
@@ -5938,6 +6016,102 @@ abstract class AppLocalizations {
   /// **'{from} to {to}'**
   String seriesYears(int from, int to);
 
+  /// No description provided for @mediaYourScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your score {score}'**
+  String mediaYourScore(String score);
+
+  /// No description provided for @mediaNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started yet'**
+  String get mediaNotStarted;
+
+  /// No description provided for @mediaWatchedAll.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve watched it all'**
+  String get mediaWatchedAll;
+
+  /// No description provided for @mediaReadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve read it all'**
+  String get mediaReadAll;
+
+  /// No description provided for @mediaFinishedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished on {date}'**
+  String mediaFinishedOn(String date);
+
+  /// No description provided for @premieresInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Premieres today} =1{Premieres tomorrow} other{Premieres in {count} days}}'**
+  String premieresInDays(int count);
+
+  /// No description provided for @episodesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{episode} other{episodes}}'**
+  String episodesUnit(int count);
+
+  /// No description provided for @mediaAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get mediaAdd;
+
+  /// No description provided for @mediaWantToWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to watch'**
+  String get mediaWantToWatch;
+
+  /// No description provided for @mediaWantToRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Want to read'**
+  String get mediaWantToRead;
+
+  /// No description provided for @mediaRewatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewatch'**
+  String get mediaRewatch;
+
+  /// No description provided for @mediaReread.
+  ///
+  /// In en, this message translates to:
+  /// **'Reread'**
+  String get mediaReread;
+
+  /// No description provided for @mediaStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Studio'**
+  String get mediaStudio;
+
+  /// No description provided for @entryEditAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit everything'**
+  String get entryEditAll;
+
+  /// No description provided for @entryEditAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates, notes, privacy and removing it'**
+  String get entryEditAllHint;
+
+  /// No description provided for @entryRemoveScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove score'**
+  String get entryRemoveScore;
+
   /// No description provided for @seriesNotOnList.
   ///
   /// In en, this message translates to:
@@ -5955,18 +6129,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More of this series'**
   String get seriesExtras;
-
-  /// No description provided for @seriesSeasonsOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of {total} seasons'**
-  String seriesSeasonsOf(int count, int total);
-
-  /// No description provided for @seriesTitlesOf.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of {total} titles'**
-  String seriesTitlesOf(int count, int total);
 
   /// No description provided for @reviews.
   ///
@@ -6073,7 +6235,7 @@ abstract class AppLocalizations {
   /// No description provided for @threadSortRecent.
   ///
   /// In en, this message translates to:
-  /// **'Recent'**
+  /// **'Latest replies'**
   String get threadSortRecent;
 
   /// No description provided for @threadSortMostReplied.
@@ -6502,11 +6664,23 @@ abstract class AppLocalizations {
   /// **'Search the forum'**
   String get forumSearchHint;
 
-  /// No description provided for @forumBusiest.
+  /// No description provided for @forumShowNews.
   ///
   /// In en, this message translates to:
-  /// **'Trending'**
-  String get forumBusiest;
+  /// **'See new replies'**
+  String get forumShowNews;
+
+  /// No description provided for @forumEpisodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Episodes of the week'**
+  String get forumEpisodes;
+
+  /// No description provided for @forumConversations.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversations'**
+  String get forumConversations;
 
   /// No description provided for @forumLastReply.
   ///
@@ -6541,8 +6715,74 @@ abstract class AppLocalizations {
   /// No description provided for @threadSortNewest.
   ///
   /// In en, this message translates to:
-  /// **'Newest'**
+  /// **'New discussions'**
   String get threadSortNewest;
+
+  /// No description provided for @followThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Get notified of new comments'**
+  String get followThread;
+
+  /// No description provided for @unfollowThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop notifications of this discussion'**
+  String get unfollowThread;
+
+  /// No description provided for @threadFollowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll be notified of new comments'**
+  String get threadFollowed;
+
+  /// No description provided for @threadUnfollowed.
+  ///
+  /// In en, this message translates to:
+  /// **'You won\'t be notified anymore'**
+  String get threadUnfollowed;
+
+  /// No description provided for @errorFollowThread.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t change the notifications of this discussion.'**
+  String get errorFollowThread;
+
+  /// No description provided for @forumResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get forumResults;
+
+  /// No description provided for @forumMoreReplies.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{See 1 more reply} other{See {count} more replies}}'**
+  String forumMoreReplies(int count);
+
+  /// No description provided for @forumFollowedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t follow any discussion'**
+  String get forumFollowedEmptyTitle;
+
+  /// No description provided for @forumFollowedEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the bell in a discussion to be notified of new comments.'**
+  String get forumFollowedEmptyMessage;
+
+  /// No description provided for @commentSortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get commentSortOldest;
+
+  /// No description provided for @commentSortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get commentSortNewest;
 
   /// No description provided for @threadOrder.
   ///
@@ -6555,12 +6795,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Locked: takes no new replies'**
   String get threadLocked;
-
-  /// No description provided for @forumCategory.
-  ///
-  /// In en, this message translates to:
-  /// **'Category'**
-  String get forumCategory;
 
   /// No description provided for @forumCategoryAll.
   ///
@@ -7749,6 +7983,882 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When AniX answers what you wrote'**
   String get aniXAlertsChannelDescription;
+
+  /// No description provided for @aniXAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement'**
+  String get aniXAnnouncement;
+
+  /// No description provided for @aniXAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get aniXAnnouncements;
+
+  /// No description provided for @aniXAnnounceAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'News to tell?'**
+  String get aniXAnnounceAsk;
+
+  /// No description provided for @aniXAnnounce.
+  ///
+  /// In en, this message translates to:
+  /// **'Announce'**
+  String get aniXAnnounce;
+
+  /// No description provided for @aniXAnnounceNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New announcement'**
+  String get aniXAnnounceNew;
+
+  /// No description provided for @aniXAnnounceCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the announcement'**
+  String get aniXAnnounceCorrect;
+
+  /// No description provided for @aniXAnnounceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One language is enough. Everyone who uses the app gets a notification.'**
+  String get aniXAnnounceNote;
+
+  /// No description provided for @aniXAnnounceCorrectNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is notified again.'**
+  String get aniXAnnounceCorrectNote;
+
+  /// No description provided for @aniXAnnounceMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The title or the text is missing in {language}.'**
+  String aniXAnnounceMissing(String language);
+
+  /// No description provided for @aniXAnnouncePublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get aniXAnnouncePublish;
+
+  /// No description provided for @aniXAnnounced.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement published'**
+  String get aniXAnnounced;
+
+  /// No description provided for @aniXAnnouncementsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No announcements yet'**
+  String get aniXAnnouncementsEmpty;
+
+  /// No description provided for @aniXAnnouncementsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'News about the app show up here.'**
+  String get aniXAnnouncementsEmptyMessage;
+
+  /// No description provided for @aniXAnnouncementsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load the announcements'**
+  String get aniXAnnouncementsError;
+
+  /// No description provided for @aniXDeleteAnnouncement.
+  ///
+  /// In en, this message translates to:
+  /// **'It goes away for everyone and can\'t be undone.'**
+  String get aniXDeleteAnnouncement;
+
+  /// No description provided for @aniXAnnouncementsChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'AniX announcements'**
+  String get aniXAnnouncementsChannel;
+
+  /// No description provided for @aniXAnnouncementsChannelDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'News about the app, now and then'**
+  String get aniXAnnouncementsChannelDescription;
+
+  /// No description provided for @notifAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'AniX announcements'**
+  String get notifAnnouncements;
+
+  /// No description provided for @notifAnnouncementsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'News about the app'**
+  String get notifAnnouncementsSubtitle;
+
+  /// No description provided for @aniXGuideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This forum is about the app'**
+  String get aniXGuideTitle;
+
+  /// No description provided for @aniXGuideMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The one about anime and manga is AniList\'s, next to it.'**
+  String get aniXGuideMessage;
+
+  /// No description provided for @aniXGuideWrite.
+  ///
+  /// In en, this message translates to:
+  /// **'Write'**
+  String get aniXGuideWrite;
+
+  /// No description provided for @aniXGuideWriteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'A suggestion, a problem, a question or criticism.'**
+  String get aniXGuideWriteMessage;
+
+  /// No description provided for @aniXGuideVote.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote'**
+  String get aniXGuideVote;
+
+  /// No description provided for @aniXGuideVoteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The most voted suggestions come first.'**
+  String get aniXGuideVoteMessage;
+
+  /// No description provided for @aniXGuideAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Get an answer'**
+  String get aniXGuideAnswer;
+
+  /// No description provided for @aniXGuideAnswerMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'AniX answers here and notifies your phone.'**
+  String get aniXGuideAnswerMessage;
+
+  /// No description provided for @hoursCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour} other{{count} hours}}'**
+  String hoursCount(int count);
+
+  /// No description provided for @minutesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String minutesCount(int count);
+
+  /// No description provided for @chaptersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 chapter} other{{count} chapters}}'**
+  String chaptersCount(int count);
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String daysCount(int count);
+
+  /// No description provided for @monthsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String monthsCount(int count);
+
+  /// No description provided for @yearsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String yearsCount(int count);
+
+  /// No description provided for @amountInSpan.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} in {span}'**
+  String amountInSpan(String amount, String span);
+
+  /// No description provided for @meanOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Mean {score}'**
+  String meanOf(String score);
+
+  /// No description provided for @sinceDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String sinceDate(String date);
+
+  /// No description provided for @noFinishDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get noFinishDate;
+
+  /// No description provided for @listEpisodesRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 episode remaining} other{{count} episodes remaining}}'**
+  String listEpisodesRemaining(int count);
+
+  /// No description provided for @listHoursRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour remaining} other{{count} hours remaining}}'**
+  String listHoursRemaining(int count);
+
+  /// No description provided for @listHoursToWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour to watch} other{{count} hours to watch}}'**
+  String listHoursToWatch(int count);
+
+  /// No description provided for @listHoursToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour to finish} other{{count} hours to finish}}'**
+  String listHoursToFinish(int count);
+
+  /// No description provided for @listHoursWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour watched} other{{count} hours watched}}'**
+  String listHoursWatched(int count);
+
+  /// No description provided for @listEpisodeOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode {episode} of {total}'**
+  String listEpisodeOf(String episode, int total);
+
+  /// No description provided for @listChapterOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {chapter} of {total}'**
+  String listChapterOf(String chapter, int total);
+
+  /// No description provided for @listEpisode.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode {episode}'**
+  String listEpisode(String episode);
+
+  /// No description provided for @listChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter {chapter}'**
+  String listChapter(String chapter);
+
+  /// No description provided for @listEpisodesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 episode left} other{{count} episodes left}}'**
+  String listEpisodesLeft(int count);
+
+  /// No description provided for @listChaptersLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 chapter left} other{{count} chapters left}}'**
+  String listChaptersLeft(int count);
+
+  /// No description provided for @listNextToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Next today at {time}'**
+  String listNextToday(String time);
+
+  /// No description provided for @listNextInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Next tomorrow} other{Next in {days} days}}'**
+  String listNextInDays(int days);
+
+  /// No description provided for @listNextInWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks, plural, =1{Next in 1 week} other{Next in {weeks} weeks}}'**
+  String listNextInWeeks(int weeks);
+
+  /// No description provided for @listBestPickToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Your best pick today'**
+  String get listBestPickToday;
+
+  /// No description provided for @listNumberOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} of {total}'**
+  String listNumberOf(String number, int total);
+
+  /// No description provided for @listEpisodeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Ep {number}'**
+  String listEpisodeShort(String number);
+
+  /// No description provided for @listChapterShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Ch {number}'**
+  String listChapterShort(String number);
+
+  /// No description provided for @listEpisodesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ep'**
+  String listEpisodesShort(int count);
+
+  /// No description provided for @listChaptersShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ch'**
+  String listChaptersShort(int count);
+
+  /// No description provided for @listSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get listSoon;
+
+  /// No description provided for @listDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get listDone;
+
+  /// No description provided for @listComesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today, {time}'**
+  String listComesToday(String time);
+
+  /// No description provided for @listComesInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{tomorrow} other{in {days} days}}'**
+  String listComesInDays(int days);
+
+  /// No description provided for @listComesInWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{weeks, plural, =1{in 1 week} other{in {weeks} weeks}}'**
+  String listComesInWeeks(int weeks);
+
+  /// No description provided for @listStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Started'**
+  String get listStarted;
+
+  /// No description provided for @listYourLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lists'**
+  String get listYourLists;
+
+  /// No description provided for @friendsLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends\' lists'**
+  String get friendsLists;
+
+  /// No description provided for @friendsListsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What they\'re watching now'**
+  String get friendsListsHint;
+
+  /// No description provided for @friendsSearchAniList.
+  ///
+  /// In en, this message translates to:
+  /// **'Search AniList for \"{name}\"'**
+  String friendsSearchAniList(String name);
+
+  /// No description provided for @friendsNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t follow anyone by that name.'**
+  String get friendsNoneFound;
+
+  /// No description provided for @friendsListsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t follow anyone yet'**
+  String get friendsListsEmptyTitle;
+
+  /// No description provided for @friendsListsEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The lists of the people you follow show up here.'**
+  String get friendsListsEmptyMessage;
+
+  /// No description provided for @inCommonWith.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} in common with {name}'**
+  String inCommonWith(int count, String name);
+
+  /// No description provided for @onYourListAs.
+  ///
+  /// In en, this message translates to:
+  /// **'On your list: {status}'**
+  String onYourListAs(String status);
+
+  /// No description provided for @listStoppedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped at {number}'**
+  String listStoppedAt(int number);
+
+  /// No description provided for @listStoppedAtOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped at {number} of {total}'**
+  String listStoppedAtOf(int number, int total);
+
+  /// No description provided for @addToPlanningHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add {title} to Planning'**
+  String addToPlanningHint(String title);
+
+  /// No description provided for @sheetAllWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'All watched'**
+  String get sheetAllWatched;
+
+  /// No description provided for @sheetAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'All read'**
+  String get sheetAllRead;
+
+  /// No description provided for @sheetFinishedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished {date}'**
+  String sheetFinishedOn(String date);
+
+  /// No description provided for @sheetDragToScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to give a score'**
+  String get sheetDragToScore;
+
+  /// No description provided for @sheetSameScoreAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as {title}'**
+  String sheetSameScoreAs(String title);
+
+  /// No description provided for @sheetFirstWithScore.
+  ///
+  /// In en, this message translates to:
+  /// **'The first with this score'**
+  String get sheetFirstWithScore;
+
+  /// No description provided for @sheetFirstScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first score'**
+  String get sheetFirstScore;
+
+  /// No description provided for @sheetCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure? Compare'**
+  String get sheetCompare;
+
+  /// No description provided for @sheetScoreByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Score by category'**
+  String get sheetScoreByCategory;
+
+  /// No description provided for @sheetMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates, notes and more'**
+  String get sheetMore;
+
+  /// No description provided for @sheetTapToRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to remove'**
+  String get sheetTapToRemove;
+
+  /// No description provided for @duelQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Which did you like more?'**
+  String get duelQuestion;
+
+  /// No description provided for @duelSame.
+  ///
+  /// In en, this message translates to:
+  /// **'About the same'**
+  String get duelSame;
+
+  /// No description provided for @duelBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {below} and {above}'**
+  String duelBetween(String below, String above);
+
+  /// No description provided for @duelLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level with {title}'**
+  String duelLevel(String title);
+
+  /// No description provided for @duelBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Above {title}, your best so far'**
+  String duelBest(String title);
+
+  /// No description provided for @duelLowest.
+  ///
+  /// In en, this message translates to:
+  /// **'Below {title}, your lowest so far'**
+  String duelLowest(String title);
+
+  /// No description provided for @duelUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {score}'**
+  String duelUse(String score);
+
+  /// No description provided for @duelAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get duelAgain;
+
+  /// No description provided for @momentToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{amount} episode to go} other{{amount} episodes to go}}'**
+  String momentToGo(int count, String amount);
+
+  /// No description provided for @momentChaptersToGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{amount} chapter to go} other{{amount} chapters to go}}'**
+  String momentChaptersToGo(int count, String amount);
+
+  /// No description provided for @momentReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You made it'**
+  String get momentReached;
+
+  /// No description provided for @momentToFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 episode to finish} other{{count} episodes to finish}}'**
+  String momentToFinish(int count);
+
+  /// No description provided for @momentFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'You finished'**
+  String get momentFinished;
+
+  /// No description provided for @momentRemember.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember this one?'**
+  String get momentRemember;
+
+  /// No description provided for @momentStoppedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Episode {episode}, {title}'**
+  String momentStoppedAt(String title, int episode);
+
+  /// No description provided for @momentWelcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back to'**
+  String get momentWelcomeBack;
+
+  /// No description provided for @momentLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You finished 1 title} other{You finished {count} titles}}'**
+  String momentLastMonth(int count);
+
+  /// No description provided for @momentInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'in {month}'**
+  String momentInMonth(String month);
+
+  /// No description provided for @momentHoursInAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hour in all} other{{count} hours in all}}'**
+  String momentHoursInAll(int count);
+
+  /// No description provided for @momentAnniversary.
+  ///
+  /// In en, this message translates to:
+  /// **'{years, plural, =1{One year ago, you finished} other{{years} years ago, you finished}}'**
+  String momentAnniversary(int years);
+
+  /// No description provided for @momentLastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost out of anime'**
+  String get momentLastTitle;
+
+  /// No description provided for @momentPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 title waiting in {list}} other{{count} titles waiting in {list}}}'**
+  String momentPlanned(int count, String list);
+
+  /// No description provided for @stateNothingInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in progress'**
+  String get stateNothingInProgress;
+
+  /// No description provided for @stateStartPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Pick up the title you planned.} other{Pick up one of your {count} planned titles.}}'**
+  String stateStartPlanned(int count);
+
+  /// No description provided for @stateSeeAllPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'See all {count} planned'**
+  String stateSeeAllPlanned(int count);
+
+  /// No description provided for @stateFindToWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Find something to watch in Explore.'**
+  String get stateFindToWatch;
+
+  /// No description provided for @stateFindToRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Find something to read in Explore.'**
+  String get stateFindToRead;
+
+  /// No description provided for @stateNothingPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned'**
+  String get stateNothingPlanned;
+
+  /// No description provided for @stateNothingPlannedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save titles in Explore to start later.'**
+  String get stateNothingPlannedBody;
+
+  /// No description provided for @stateNothingFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing finished yet'**
+  String get stateNothingFinished;
+
+  /// No description provided for @stateNothingFinishedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you finish comes here, with the time it took.'**
+  String get stateNothingFinishedBody;
+
+  /// No description provided for @stateNothingPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing on hold'**
+  String get stateNothingPaused;
+
+  /// No description provided for @stateNothingPausedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you pause waits here, where you stopped.'**
+  String get stateNothingPausedBody;
+
+  /// No description provided for @stateNothingDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing dropped'**
+  String get stateNothingDropped;
+
+  /// No description provided for @stateNothingDroppedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you give up on stays here.'**
+  String get stateNothingDroppedBody;
+
+  /// No description provided for @stateListEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your list is empty'**
+  String get stateListEmpty;
+
+  /// No description provided for @stateListEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Find something in Explore, or bring your list from MyAnimeList.'**
+  String get stateListEmptyBody;
+
+  /// No description provided for @stateNotOnList.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on your list'**
+  String get stateNotOnList;
+
+  /// No description provided for @stateSearchInExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in Explore'**
+  String get stateSearchInExplore;
+
+  /// No description provided for @stateNothingIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in {list}'**
+  String stateNothingIn(String list);
+
+  /// No description provided for @stateFoundIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In {list}'**
+  String stateFoundIn(String list);
+
+  /// No description provided for @stateNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No title matches'**
+  String get stateNoMatch;
+
+  /// No description provided for @stateNoMatchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove a filter to see more titles.'**
+  String get stateNoMatchBody;
+
+  /// No description provided for @stateLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load your list'**
+  String get stateLoadError;
+
+  /// No description provided for @stateOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'You are offline. Check your connection and try again.'**
+  String get stateOffline;
+
+  /// No description provided for @stateAniListDown.
+  ///
+  /// In en, this message translates to:
+  /// **'AniList is not answering right now.'**
+  String get stateAniListDown;
+
+  /// No description provided for @stateAniListDownMine.
+  ///
+  /// In en, this message translates to:
+  /// **'AniList is not answering right now. Your list is safe there.'**
+  String get stateAniListDownMine;
+
+  /// No description provided for @stateUpdating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating…'**
+  String get stateUpdating;
+
+  /// No description provided for @stateSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lists live here'**
+  String get stateSignedOut;
+
+  /// No description provided for @stateSignedOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with AniList to keep track of what you watch and read.'**
+  String get stateSignedOutBody;
+
+  /// No description provided for @newsTag.
+  ///
+  /// In en, this message translates to:
+  /// **'AniX updated'**
+  String get newsTag;
+
+  /// No description provided for @newsRework.
+  ///
+  /// In en, this message translates to:
+  /// **'A new AniX'**
+  String get newsRework;
+
+  /// No description provided for @newsReworkMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'List rework done. Explore, Feed and Profile are next.'**
+  String get newsReworkMessage;
+
+  /// No description provided for @newsList.
+  ///
+  /// In en, this message translates to:
+  /// **'Your List, all new'**
+  String get newsList;
+
+  /// No description provided for @newsListMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer boxes, more covers.'**
+  String get newsListMessage;
+
+  /// No description provided for @newsDuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure of the score?'**
+  String get newsDuel;
+
+  /// No description provided for @newsDuelMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare two titles and find it.'**
+  String get newsDuelMessage;
+
+  /// No description provided for @newsAniXForum.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk to AniX'**
+  String get newsAniXForum;
+
+  /// No description provided for @newsAniXForumMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest, report a problem, tell us what you think.'**
+  String get newsAniXForumMessage;
+
+  /// No description provided for @newsStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get newsStart;
 }
 
 class _AppLocalizationsDelegate

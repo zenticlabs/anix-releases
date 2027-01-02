@@ -7,16 +7,7 @@ import 'package:anix/ui/core/utils/paged_view_model.dart';
 /// The public threads of one type in AniX's forum.
 class AniXThreadsViewModel extends PagedViewModel<AniXThread> {
   AniXThreadsViewModel({required this._repository, required this.type}) {
-    _updates = _repository.updates.listen(
-      (thread) => updateItems(
-        (items) => [
-          for (final item in items)
-            item.id == thread.id
-                ? item.withVote(isVoted: thread.isVoted, votes: thread.votes)
-                : item,
-        ],
-      ),
-    );
+    _updates = _repository.updates.listen(_showVote);
     _changes = _repository.changes.listen((change) {
       if (change == AniXForumChange.threads) unawaited(load());
     });
@@ -32,27 +23,33 @@ class AniXThreadsViewModel extends PagedViewModel<AniXThread> {
   /// Shows the vote at once; when the server refuses, goes back and rethrows.
   Future<void> toggleVote(AniXThread thread) async {
     if (!_voting.add(thread.id)) return;
-    void show(AniXThread changed) => updateItems(
-      (items) => [
-        for (final item in items) item.id == changed.id ? changed : item,
-      ],
-    );
     final isVoted = !thread.isVoted;
-    show(
+    _showVote(
       thread.withVote(
         isVoted: isVoted,
         votes: thread.votes + (isVoted ? 1 : -1),
       ),
     );
     try {
-      show(await _repository.setVote(thread, isVoted: isVoted));
+      // What the server counted comes by the repository's updates.
+      await _repository.setVote(thread, isVoted: isVoted);
     } catch (_) {
-      show(thread);
+      _showVote(thread);
       rethrow;
     } finally {
       _voting.remove(thread.id);
     }
   }
+
+  /// Only the vote of [voted]: the rest of the one listed may be newer.
+  void _showVote(AniXThread voted) => updateItems(
+    (items) => [
+      for (final item in items)
+        item.id == voted.id
+            ? item.withVote(isVoted: voted.isVoted, votes: voted.votes)
+            : item,
+    ],
+  );
 
   @override
   Future<AniXThreadPage> fetchPage(

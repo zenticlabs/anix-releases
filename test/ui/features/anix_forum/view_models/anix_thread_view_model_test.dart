@@ -1,3 +1,4 @@
+import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_thread_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,12 +8,13 @@ import '../../../../helpers/fake_anix_forum.dart';
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  AniXThreadViewModel create(ForumWorld world) {
+  AniXThreadViewModel create(ForumWorld world, {AniXThread? listed}) {
     final viewModel = AniXThreadViewModel(
       repository: world.repository,
       authViewModel: world.auth,
       profileViewModel: world.profile,
       threadId: 1,
+      thread: listed,
     );
     addTearDown(viewModel.dispose);
     return viewModel;
@@ -54,6 +56,38 @@ void main() {
     await liking;
     expect(viewModel.items.single.likeCount, 9);
   });
+
+  for (final (answer, votes, isVoted) in [
+    (const {'votes': 8}, 8, true),
+    ('too_fast', 3, false),
+  ]) {
+    test('the text that arrives while a vote is on its way stays, '
+        '${isVoted ? 'accepted' : 'refused'}', () async {
+      final world = await ForumWorld.create();
+      world.server
+        ..isFar = true
+        ..answers['GET threads/1?page=1'] = wholeThreadJson(
+          1,
+          more: {'answer': postJson(5)},
+        )
+        ..answers['PUT threads/1/vote'] = answer;
+      final viewModel = create(
+        world,
+        listed: AniXThread.tryParse(threadJson(1)),
+      );
+      final loading = viewModel.load();
+      // The thread was asked for before the vote: it arrives first.
+      await Future<void>.delayed(Duration.zero);
+      expect(viewModel.isWhole, isFalse);
+      final voting = viewModel.toggleVote().catchError((Object _) {});
+      await loading;
+      await voting;
+      final thread = viewModel.thread!;
+      expect((thread.votes, thread.isVoted), (votes, isVoted));
+      expect(thread.blocks, isNotEmpty);
+      expect(thread.answer?.id, 5);
+    });
+  }
 
   test('a reply forgets its draft and shows, on a later page too', () async {
     final world = await ForumWorld.create();

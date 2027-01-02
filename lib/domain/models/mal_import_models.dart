@@ -137,6 +137,8 @@ class MalFavoriteItem {
 
   bool get isMatched => aniListId != null && aniListId! > 0;
 
+  bool get isToImport => selected && isMatched && !alreadyFavorited;
+
   MalFavoriteItem copyWith({
     MalFavoriteCategory? category,
     int? malId,
@@ -182,6 +184,17 @@ class MalProfilePreview {
   final bool animeUnavailable;
   final bool mangaUnavailable;
   final Object? favoritesError;
+
+  MalProfilePreview withFavorites(List<MalFavoriteItem> favorites) =>
+      MalProfilePreview(
+        username: username,
+        animeEntries: animeEntries,
+        mangaEntries: mangaEntries,
+        favorites: favorites,
+        animeUnavailable: animeUnavailable,
+        mangaUnavailable: mangaUnavailable,
+        favoritesError: favoritesError,
+      );
 }
 
 /// What a MAL preview/import is doing right now; views turn it into text.
@@ -247,6 +260,7 @@ class MalImportSummary {
     required this.skipped,
     required this.notFoundTitles,
     required this.failedTitles,
+    required this.sentFavorites,
     this.cancelled = false,
     this.error,
   });
@@ -256,6 +270,10 @@ class MalImportSummary {
   final int skipped;
   final List<String> notFoundTitles;
   final List<String> failedTitles;
+
+  /// The favourites AniList may have taken, even when its answer got lost:
+  /// all that were sent, save those it refused.
+  final Set<MalFavoriteItem> sentFavorites;
   final bool cancelled;
   final Object? error;
 

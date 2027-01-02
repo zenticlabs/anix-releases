@@ -19,8 +19,7 @@ class AniXReplyTile extends StatelessWidget {
     required this.onOpenUrl,
     required this.onLike,
     this.onReply,
-    this.onReport,
-    this.onDelete,
+    this.onMore,
   });
 
   /// Where [post] goes among the others.
@@ -35,8 +34,7 @@ class AniXReplyTile extends StatelessWidget {
 
   /// Null when the thread takes no more.
   final VoidCallback? onReply;
-  final VoidCallback? onReport;
-  final VoidCallback? onDelete;
+  final VoidCallback? onMore;
 
   @override
   Widget build(BuildContext context) {
@@ -52,8 +50,7 @@ class AniXReplyTile extends StatelessWidget {
       onOpenUrl: onOpenUrl,
       onLike: isPublished ? onLike : null,
       onReply: isPublished ? onReply : null,
-      onReport: onReport,
-      onDelete: onDelete,
+      onMore: onMore,
     );
   }
 

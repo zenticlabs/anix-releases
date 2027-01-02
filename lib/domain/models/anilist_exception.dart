@@ -26,6 +26,9 @@ enum AniListErrorCode {
   /// The user cancelled or denied the login; `detail` holds AniList's reason.
   authDenied,
   saveEntryFailed,
+
+  /// The entry being edited was not as the list has it: nothing was saved.
+  entryChanged,
   removeEntryFailed,
   mediaNotFound,
   requestFailed,
@@ -41,6 +44,7 @@ enum AniListErrorCode {
   deleteActivityFailed,
   likeActivityFailed,
   subscribeFailed,
+  followThreadFailed,
   replyEmpty,
   replyPostFailed,
   deleteReplyFailed,

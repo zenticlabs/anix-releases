@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/notification_models.dart';
 import 'package:anix/routing/app_routes.dart';
@@ -75,9 +76,7 @@ class _NotificationsViewState extends State<NotificationsView> {
   }
 
   void _openUserProfile(String username) {
-    final cleaned = username.trim().replaceFirst(RegExp(r'^@+'), '');
-    if (cleaned.isEmpty) return;
-    AppRoutes.userProfile(context, cleaned);
+    AppRoutes.userProfile(context, username);
   }
 
   Future<void> _handleNotificationTap(AppNotification item) async {
@@ -113,6 +112,16 @@ class _NotificationsViewState extends State<NotificationsView> {
           setState(() => _loadingActivityId = null);
         }
       }
+      return;
+    }
+
+    final threadId = item.threadId;
+    if (threadId != null && threadId > 0) {
+      await AppRoutes.forumThread(
+        context,
+        ForumThread.linked(threadId),
+        commentId: item.commentId,
+      );
       return;
     }
 
@@ -197,7 +206,10 @@ class _NotificationsViewState extends State<NotificationsView> {
                           title: context.l10n.notificationsLoadError,
                           message: context.l10n.errorText(vm.error!),
                           actionLabel: context.l10n.tryAgain,
-                          onAction: () => vm.loadNotifications(force: true),
+                          onAction: () => vm.loadNotifications(
+                            force: true,
+                            markAsRead: true,
+                          ),
                         );
                       }
 

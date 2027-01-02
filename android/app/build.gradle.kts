@@ -83,6 +83,14 @@ android {
     }
 }
 
+// The icon package ships six fonts and the app draws with two (AppIcons): the
+// others take 2 MB (0.8 of the download). `test/code_rules_test.dart` keeps it so.
+tasks.withType<Copy>().configureEach {
+    if (name.startsWith("copyFlutterAssets")) {
+        exclude("**/SolarIconsOutline.ttf", "**/SolarIconsBroken.ttf", "**/SolarIcons*Duotone.ttf")
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
@@ -97,4 +105,6 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
     // FileProvider for in-app updates (MainActivity).
     implementation("androidx.core:core:1.13.1")
+    // The store's own update screen (the play flavor's AppUpdater).
+    "playImplementation"("com.google.android.play:app-update:2.1.0")
 }

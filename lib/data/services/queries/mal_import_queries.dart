@@ -6,7 +6,7 @@
 /// the repositories read the response back by those aliases.
 library;
 
-import 'package:anix/data/services/mal_import_service.dart';
+import 'package:anix/data/services/mal_parsing.dart';
 import 'package:anix/domain/models/mal_import_models.dart';
 import 'package:anix/domain/models/media.dart';
 
@@ -131,7 +131,7 @@ abstract final class MalImportQueries {
         case MalFavoriteCategory.character:
           final varName = 'c$j';
           varDecls.add('\$$varName: String');
-          variables[varName] = MalImportService.flipMalName(item.name);
+          variables[varName] = MalParsing.flipMalName(item.name);
           fields.add('''
             $varName: Page(perPage: 1) {
               characters(search: \$$varName) {
@@ -144,7 +144,7 @@ abstract final class MalImportQueries {
         case MalFavoriteCategory.staff:
           final varName = 's$j';
           varDecls.add('\$$varName: String');
-          variables[varName] = MalImportService.flipMalName(item.name);
+          variables[varName] = MalParsing.flipMalName(item.name);
           fields.add('''
             $varName: Page(perPage: 1) {
               staff(search: \$$varName) {

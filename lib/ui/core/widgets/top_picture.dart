@@ -10,24 +10,9 @@ import 'package:flutter/material.dart';
 /// Its colors are muted and a bright one is brought down, so no title shouts
 /// louder than another. A new [url] fades over the old one.
 class TopPicture extends StatelessWidget {
-  const TopPicture({
-    super.key,
-    required this.url,
-    this.quiet = false,
-    this.lift = false,
-    this.alignment = Alignment.center,
-  });
+  const TopPicture({super.key, required this.url});
 
   final String? url;
-
-  /// Keeps the whole picture dim, when no highlight shows it off.
-  final bool quiet;
-
-  /// Brings a dark picture up too, so that it doesn't vanish when quiet.
-  final bool lift;
-
-  /// What stays in sight of a picture taller or wider than the box.
-  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -52,10 +37,8 @@ class TopPicture extends StatelessWidget {
                     // A wide banner shows a narrow slice: it needs its full
                     // 1900 px. Covers are smaller and are never scaled up.
                     decodeWidth: 1900,
-                    bake: (source) =>
-                        _PictureTone.apply(picture, source, lift: lift),
+                    bake: (source) => _PictureTone.apply(picture, source),
                     fadeIn: const Duration(milliseconds: 240),
-                    alignment: alignment,
                   ),
           ),
         ),
@@ -64,24 +47,15 @@ class TopPicture extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              stops: quiet
-                  ? const [0, 0.4, 0.75, 0.985]
-                  : const [0, 0.33, 0.47, 0.6, 0.84, 0.985],
-              colors: quiet
-                  ? [
-                      shade(0.55),
-                      shade(0.55),
-                      shade(0.82),
-                      AppTheme.amoledBlack,
-                    ]
-                  : [
-                      shade(0.6),
-                      shade(0.54),
-                      shade(0.26),
-                      shade(0.66),
-                      shade(0.9),
-                      AppTheme.amoledBlack,
-                    ],
+              stops: const [0, 0.33, 0.47, 0.6, 0.84, 0.985],
+              colors: [
+                shade(0.6),
+                shade(0.54),
+                shade(0.26),
+                shade(0.66),
+                shade(0.9),
+                AppTheme.amoledBlack,
+              ],
             ),
           ),
         ),
@@ -96,9 +70,6 @@ abstract final class _PictureTone {
   static const double _maxBrightness = 0.3;
   static const double _saturation = 0.6;
 
-  /// How much a dark picture may be brought up.
-  static const double _maxLift = 2.2;
-
   /// When the brightness can't be read.
   static const double _fallbackGain = 0.65;
 
@@ -107,13 +78,8 @@ abstract final class _PictureTone {
   /// The gain measured for each picture, by its URL.
   static final Map<String, double> _gains = {};
 
-  static Future<ui.Image> apply(
-    String url,
-    ui.Image source, {
-    required bool lift,
-  }) async {
-    final measured = _gains[url] ??= await _measure(source);
-    final gain = lift ? measured : math.min(measured, 1.0);
+  static Future<ui.Image> apply(String url, ui.Image source) async {
+    final gain = _gains[url] ??= await _measure(source);
     return BakedImage.draw(
       source.width,
       source.height,
@@ -164,6 +130,6 @@ abstract final class _PictureTone {
       count++;
     }
     final brightness = count == 0 ? 1.0 : sum / count / 255;
-    return (_maxBrightness / math.max(brightness, 0.01)).clamp(0.35, _maxLift);
+    return (_maxBrightness / math.max(brightness, 0.01)).clamp(0.35, 1);
   }
 }

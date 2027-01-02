@@ -16,10 +16,14 @@ class AppUpdateViewModel extends ChangeNotifier with SafeChangeNotifier {
   final AppUpdateRepository _repository;
   final DateTime Function() _now;
 
-  /// False when a store updates the app: only [installed] is read then.
+  /// False when Google Play updates the app: a newer version is offered by
+  /// the store's own screen ([openStoreUpdate]), and [available] stays null.
   final bool updatesItself;
 
   static const checkInterval = Duration(hours: 6);
+
+  /// The least between two looks when the first one failed.
+  static const retryInterval = Duration(minutes: 10);
 
   InstalledVersion? _installed;
   InstalledVersion? get installed => _installed;
@@ -27,10 +31,13 @@ class AppUpdateViewModel extends ChangeNotifier with SafeChangeNotifier {
   AppUpdate? _available;
   AppUpdate? get available => _available;
 
-  /// Set when [available] should come up by itself; the view clears it
+  /// Set when a newer version should come up by itself; the view clears it
   /// with [markPrompted] once shown.
   bool _promptPending = false;
   bool get promptPending => _promptPending;
+
+  /// The newer version Google Play has, when [updatesItself] is false.
+  int? _storeVersion;
 
   /// Download progress (0–1) while installing, null otherwise.
   double? _progress;
@@ -40,33 +47,30 @@ class AppUpdateViewModel extends ChangeNotifier with SafeChangeNotifier {
   Object? _error;
   Object? get error => _error;
 
-  DateTime? _checkedAt;
+  /// When to look again; null before the first time.
+  DateTime? _nextCheck;
   bool _checking = false;
-  int _requestId = 0;
 
-  /// Looks for a newer version, at most once per [checkInterval] unless
-  /// [force]d.
-  Future<void> check({bool force = false}) async {
-    final checkedAt = _checkedAt;
+  /// Looks for a newer version, at most once per [checkInterval]. One that
+  /// fails leaves what was known.
+  Future<void> check() async {
     if (_checking || _installing) return;
-    if (!force &&
-        checkedAt != null &&
-        _now().difference(checkedAt) < checkInterval) {
-      return;
-    }
+    final next = _nextCheck;
+    if (next != null && _now().isBefore(next)) return;
     _checking = true;
-    final id = ++_requestId;
+    _nextCheck = _now().add(retryInterval);
     try {
       final installed = _installed ??= await _repository.installedVersion();
       if (installed == null) return;
       if (!updatesItself) {
-        _checkedAt = _now();
+        _storeVersion = await _repository.storeVersionToOffer();
+        _promptPending = _storeVersion != null;
+        _nextCheck = _now().add(checkInterval);
         notifyListeners();
         return;
       }
       final update = await _repository.newerThan(installed);
-      if (id != _requestId) return;
-      _checkedAt = _now();
+      _nextCheck = _now().add(checkInterval);
       _available = update;
       _promptPending = update != null && await _repository.shouldPrompt(update);
       notifyListeners();
@@ -78,6 +82,18 @@ class AppUpdateViewModel extends ChangeNotifier with SafeChangeNotifier {
   }
 
   void markPrompted() => _promptPending = false;
+
+  /// Google Play's update screen, over the app.
+  Future<void> openStoreUpdate() async {
+    final version = _storeVersion;
+    if (version == null) return;
+    try {
+      await _repository.openStoreUpdate(version);
+    } catch (e) {
+      // Offered again by a later check.
+      debugPrint('Store update failed: $e');
+    }
+  }
 
   /// "Later": not brought up again for a while (still in Settings).
   Future<void> postpone() async {

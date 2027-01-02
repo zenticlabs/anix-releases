@@ -17,12 +17,13 @@ import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/media_detail/view_models/media_detail_view_model.dart';
 import 'package:anix/ui/features/media_detail/views/media_detail_widgets.dart';
-import 'package:anix/ui/features/media_detail/views/widgets/media_detail_actions.dart';
 import 'package:anix/ui/features/media_detail/views/widgets/media_detail_app_bar.dart';
 import 'package:anix/ui/features/media_detail/views/widgets/media_detail_cast.dart';
 import 'package:anix/ui/features/media_detail/views/widgets/media_detail_header.dart';
+import 'package:anix/ui/features/media_detail/views/widgets/media_detail_list_edits.dart';
 import 'package:anix/ui/features/media_detail/views/widgets/media_detail_overview.dart';
-import 'package:anix/ui/features/media_detail/views/widgets/media_detail_quick_increment.dart';
+import 'package:anix/ui/features/media_detail/views/widgets/media_detail_overview_skeleton.dart';
+import 'package:anix/ui/features/media_detail/views/widgets/media_detail_progress.dart';
 import 'package:anix/ui/features/media_detail/views/widgets/media_detail_related_content.dart';
 import 'package:anix/ui/features/media_detail/views/widgets/media_detail_social.dart';
 import 'package:anix/ui/features/media_detail/views/widgets/media_detail_stats.dart';
@@ -59,7 +60,7 @@ class MediaDetailView extends StatefulWidget {
 }
 
 class _MediaDetailViewState extends State<MediaDetailView>
-    with SingleTickerProviderStateMixin, MediaDetailQuickIncrement {
+    with SingleTickerProviderStateMixin, MediaDetailListEdits {
   late final MediaDetailViewModel _viewModel;
   final ScrollController _scrollController = ScrollController();
   late final TabController _tabs = TabController(
@@ -72,6 +73,10 @@ class _MediaDetailViewState extends State<MediaDetailView>
     MediaDetailTab.overview,
   );
   bool _isOpeningLink = false;
+
+  /// How solid the bar is: 1 just before the header is all under it.
+  final ValueNotifier<double> _barSolidity = ValueNotifier(0);
+
   @override
   MyListViewModel get myListViewModel => widget.myListViewModel;
 
@@ -90,8 +95,10 @@ class _MediaDetailViewState extends State<MediaDetailView>
   @override
   void initState() {
     super.initState();
-    _viewModel = widget.viewModel..loadDetails();
+    _viewModel = widget.viewModel;
+    unawaited(_viewModel.loadDetails());
     _tabs.animation!.addListener(_onTabMoved);
+    _scrollController.addListener(_followHeader);
   }
 
   @override
@@ -142,6 +149,7 @@ class _MediaDetailViewState extends State<MediaDetailView>
     _scrollController.dispose();
     _tabs.dispose();
     _tab.dispose();
+    _barSolidity.dispose();
     super.dispose();
   }
 
@@ -157,13 +165,25 @@ class _MediaDetailViewState extends State<MediaDetailView>
     duration: AppMotion.of(context, kTabScrollDuration),
   );
 
-  Future<void> _openEditSheet(Media media, MediaListEntry? existing) async {
-    if (!widget.authViewModel.session.isAuthenticated) {
-      showAppSnackBar(context, context.l10n.signInToEditList);
-      return;
-    }
+  bool _canEditList() {
+    if (widget.authViewModel.session.isAuthenticated) return true;
+    showAppSnackBar(context, context.l10n.signInToEditList);
+    return false;
+  }
 
-    await AppRoutes.editEntry(context, media: media, existingEntry: existing);
+  Future<void> _pickStatus(Media media) async {
+    if (!_canEditList()) return;
+    final status = await AppRoutes.entryStatus(
+      context,
+      media: media,
+      entry: entryOf(media),
+    );
+    if (mounted && status != null) await setStatus(media, status);
+  }
+
+  Future<void> _rate(MediaListEntry entry) async {
+    final score = await AppRoutes.entryScore(context, entry);
+    if (mounted && score != null) await rateEntry(entry, score);
   }
 
   void _openUrl(String url) => unawaited(openExternalLink(context, url));
@@ -209,18 +229,14 @@ class _MediaDetailViewState extends State<MediaDetailView>
   double get _pinnedExtent =>
       MediaQuery.paddingOf(context).top + kToolbarHeight + _tabBarExtent;
 
-  /// How solid the bar is: 1 just before the header is all under it.
-  double get _barSolidity {
-    if (!_scrollController.hasClients) return 0;
-    final position = _scrollController.position;
-    if (!position.hasContentDimensions) return 0;
+  void _followHeader() {
     // The page itself only scrolls the header away.
+    final position = _scrollController.position;
     final left = position.maxScrollExtent - position.pixels;
-    return ((130 - left) / 70).clamp(0.0, 1.0);
+    _barSolidity.value = ((130 - left) / 70).clamp(0.0, 1.0);
   }
 
   Widget _header(Media media, Color accent) {
-    final entry = widget.myListViewModel.findEntry(media.id);
     return RepaintBoundary(
       child: ColoredBox(
         color: AppTheme.amoledBlack,
@@ -238,18 +254,9 @@ class _MediaDetailViewState extends State<MediaDetailView>
             const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: mediaDetailInset),
-              child: MediaDetailActions(
-                media: media,
-                entry: entry,
-                accent: accent,
-                isSignedIn: widget.authViewModel.session.isAuthenticated,
-                canUndo: canUndo,
-                isIncrementing: isQuickIncrementing,
-                onEdit: () => _openEditSheet(media, entry),
-                onIncrement: () {
-                  if (entry != null) quickIncrement(entry);
-                },
-                onUndo: handleInlineUndo,
+              child: ListenableBuilder(
+                listenable: listEdits,
+                builder: (context, _) => _progress(media),
               ),
             ),
             const SizedBox(height: 8),
@@ -285,29 +292,51 @@ class _MediaDetailViewState extends State<MediaDetailView>
     );
   }
 
+  Widget _progress(Media media) {
+    // The page knows its title better than the list, where one just added
+    // doesn't say when its next episode airs.
+    final entry = entryOf(
+      media,
+    )?.copyWith(media: _viewModel.hasDetails ? media : null);
+    return MediaDetailProgress(
+      media: media,
+      entry: entry,
+      canUndo: canUndo,
+      onPickStatus: () => _pickStatus(media),
+      onSetStatus: (status) {
+        if (_canEditList()) unawaited(setStatus(media, status));
+      },
+      onRate: () {
+        if (entry != null) unawaited(_rate(entry));
+      },
+      onStep: () {
+        if (entry != null) unawaited(stepEntry(entry));
+      },
+      onUndo: () => undoEdit(media),
+    );
+  }
+
   Widget _tabContent(MediaDetailTab tab, Media media, Color accent) {
     final error = _viewModel.error;
-    final waiting = [
-      if (error != null)
-        ErrorEmptyState(
-          pose: SuriPose.forError(error),
-          title: context.l10n.detailLoadError,
-          message: context.l10n.errorText(error),
-          actionLabel: context.l10n.tryAgain,
-          onAction: () => _viewModel.loadDetails(forceRefresh: true),
-        )
-      else if (_viewModel.isLoading && !_viewModel.hasDetails)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 24),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-    ];
+    final failed = error == null
+        ? null
+        : ErrorEmptyState(
+            pose: SuriPose.forError(error),
+            title: context.l10n.detailLoadError,
+            message: context.l10n.errorText(error),
+            actionLabel: context.l10n.tryAgain,
+            onAction: () => _viewModel.loadDetails(forceRefresh: true),
+          );
     if (tab == MediaDetailTab.overview) {
       return MediaDetailOverview(
         viewModel: _viewModel,
         accent: accent,
         onOpenStreamingLink: _openStreamingLink,
-        waiting: waiting,
+        waiting:
+            failed ??
+            (_viewModel.hasDetails
+                ? null
+                : const MediaDetailOverviewSkeleton()),
         related: _routeSettled
             ? StaggeredEntrance(
                 index: 0,
@@ -322,7 +351,13 @@ class _MediaDetailViewState extends State<MediaDetailView>
     }
     return MediaDetailTabPage(
       children: [
-        ...waiting,
+        if (failed != null)
+          failed
+        else if (!_viewModel.hasDetails)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: CircularProgressIndicator()),
+          ),
         if (_viewModel.hasDetails)
           switch (tab) {
             MediaDetailTab.cast => MediaDetailCast(viewModel: _viewModel),
@@ -344,20 +379,15 @@ class _MediaDetailViewState extends State<MediaDetailView>
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([
-        _viewModel,
-        widget.myListViewModel,
-        widget.authViewModel,
-      ]),
+      listenable: Listenable.merge([_viewModel, widget.authViewModel]),
       builder: (context, _) {
         final media = _viewModel.media;
         final session = widget.authViewModel.session;
-        final baseAccent = session.accentPreset.primary;
         final parsedCover = DynamicColorUtils.parseHex(media.coverColorHex);
         final dynamicAccent =
             session.useDynamicCoverTheme && parsedCover != null
-            ? DynamicColorUtils.vibrantOnDark(parsedCover, fallback: baseAccent)
-            : baseAccent;
+            ? DynamicColorUtils.vibrantOnDark(parsedCover)
+            : AppTheme.accent;
         final baseTheme = Theme.of(context);
         return Theme(
           data: baseTheme.copyWith(
@@ -375,11 +405,11 @@ class _MediaDetailViewState extends State<MediaDetailView>
                   top: 0,
                   left: 0,
                   right: 0,
-                  child: ListenableBuilder(
-                    listenable: _scrollController,
-                    builder: (context, _) => MediaDetailAppBar(
+                  child: ValueListenableBuilder(
+                    valueListenable: _barSolidity,
+                    builder: (context, solidity, _) => MediaDetailAppBar(
                       media: media,
-                      solidity: _barSolidity,
+                      solidity: solidity,
                       isFavourite: _viewModel.isFavourite,
                       onToggleFavourite: _toggleFavourite,
                       onOpenUrl: _openUrl,
@@ -403,23 +433,30 @@ class _MediaDetailViewState extends State<MediaDetailView>
     notificationPredicate: (notification) =>
         notification.depth == (notification is OverscrollNotification ? 2 : 0),
     onRefresh: _viewModel.refresh,
-    child: NestedScrollView(
-      controller: _scrollController,
-      headerSliverBuilder: (context, _) => [
-        SliverOverlapAbsorber(
-          handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-          sliver: PinnedFootSliver(
-            footExtent: _pinnedExtent,
-            child: _header(media, accent),
+    // The header may grow or shrink with the page still.
+    child: NotificationListener<ScrollMetricsNotification>(
+      onNotification: (notification) {
+        if (notification.depth == 0) _followHeader();
+        return false;
+      },
+      child: NestedScrollView(
+        controller: _scrollController,
+        headerSliverBuilder: (context, _) => [
+          SliverOverlapAbsorber(
+            handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
+            sliver: PinnedFootSliver(
+              footExtent: _pinnedExtent,
+              child: _header(media, accent),
+            ),
           ),
-        ),
-      ],
-      body: TabBarView(
-        controller: _tabs,
-        children: [
-          for (final tab in MediaDetailTab.values)
-            _tabContent(tab, media, accent),
         ],
+        body: TabBarView(
+          controller: _tabs,
+          children: [
+            for (final tab in MediaDetailTab.values)
+              _tabContent(tab, media, accent),
+          ],
+        ),
       ),
     ),
   );

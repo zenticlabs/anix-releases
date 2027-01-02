@@ -41,5 +41,6 @@ void main() {
 
   test('a removed entry leaves', () {
     expect(progressOf(savedListWithout(1)(data)), {2: 5});
+    expect(savedListWithout(9)(data), same(data));
   });
 }

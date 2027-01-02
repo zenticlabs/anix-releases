@@ -10,6 +10,13 @@ extension ForumThreadSortLabel on ForumThreadSort {
   };
 }
 
+extension ForumCommentSortLabel on ForumCommentSort {
+  String label(AppLocalizations l10n) => switch (this) {
+    ForumCommentSort.oldest => l10n.commentSortOldest,
+    ForumCommentSort.newest => l10n.commentSortNewest,
+  };
+}
+
 extension ForumCategoryLabel on ForumCategory {
   String label(AppLocalizations l10n) => switch (this) {
     ForumCategory.anime => l10n.forumCategoryAnime,

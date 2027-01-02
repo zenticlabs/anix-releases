@@ -28,17 +28,42 @@ void main() {
 
   test('news are asked once an hour, and not by guests', () async {
     final world = await ForumWorld.create();
-    world.server.answers['GET news'] = {
+    world.server.answers['GET news?after=0'] = {
       'items': [threadJson(1)],
     };
     await world.viewModel.checkNews();
     await world.viewModel.checkNews();
     expect(world.viewModel.hasNews, isTrue);
-    expect(world.server.asked, ['GET news']);
+    expect(world.server.asked, ['GET news?after=0']);
 
     final guest = await ForumWorld.create(signedIn: false);
     await guest.viewModel.checkNews();
     expect(guest.server.calls, isEmpty);
+  });
+
+  test('an announcement is new until the first page shows it', () async {
+    final world = await ForumWorld.create();
+    world.server.answers
+      ..['GET news?after=0'] = {
+        'announcements': [announcementJson(4)],
+      }
+      ..['GET home'] = {'announcement': announcementJson(4)};
+    await world.viewModel.checkNews();
+    expect(world.viewModel.hasNews, isTrue);
+    await world.viewModel.load();
+    await pumpEventQueue();
+    expect(world.viewModel.hasNews, isFalse);
+    expect(await world.repository.getSeenAnnouncement(), 4);
+  });
+
+  test('the forum is explained once per phone, and never to AniX', () async {
+    final world = await ForumWorld.create();
+    world.storage.teamKey = 'team';
+    expect(await world.viewModel.wantsGuide(), isFalse);
+    world.storage.teamKey = null;
+    expect(await world.viewModel.wantsGuide(), isTrue);
+    await world.viewModel.markGuideSeen();
+    expect(await world.viewModel.wantsGuide(), isFalse);
   });
 
   test('the first page comes again after what the viewer does', () async {

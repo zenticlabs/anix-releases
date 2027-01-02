@@ -1,4 +1,3 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/data/repositories/anix_forum_repository.dart';
 import 'package:anix/data/repositories/credit_repository.dart';
 import 'package:anix/data/repositories/mal_import_repository.dart';
@@ -9,10 +8,10 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/list_moves.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/notifications/view_models/notifications_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/account_options_view_model.dart';
@@ -28,7 +27,7 @@ Widget wrapScrollableCard(
   double width = 360,
 }) {
   return MaterialApp(
-    theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+    theme: AppTheme.dark,
     home: MediaQuery(
       data: MediaQueryData(
         size: Size(width, 820),
@@ -72,7 +71,7 @@ Widget wrapCardForTest({
   double textScale = 1.0,
 }) {
   return MaterialApp(
-    theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+    theme: AppTheme.dark,
     home: MediaQuery(
       data: MediaQueryData(
         size: Size(width, 780),
@@ -100,6 +99,7 @@ Widget withProviders({
   CreditRepository? creditRepository,
   MalImportRepository? malImportRepository,
   MyListViewModel? myListViewModel,
+  ListMoves? listMoves,
   ProfileViewModel? profileViewModel,
   NotificationsViewModel? notificationsViewModel,
   DiscoverViewModel? discoverViewModel,
@@ -123,6 +123,8 @@ Widget withProviders({
         Provider<MalImportRepository>.value(value: malImportRepository),
       if (myListViewModel != null)
         InheritedProvider<MyListViewModel>.value(value: myListViewModel),
+      if (listMoves != null)
+        InheritedProvider<ListMoves>.value(value: listMoves),
       if (profileViewModel != null)
         InheritedProvider<ProfileViewModel>.value(value: profileViewModel),
       if (notificationsViewModel != null)

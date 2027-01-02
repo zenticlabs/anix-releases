@@ -209,8 +209,9 @@ abstract final class MalXmlWriter {
     builder.element(name, nest: () => builder.cdata(_clean(value)));
   }
 
+  static final RegExp _forbidden = RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]');
+
   /// Drops characters XML 1.0 forbids and splits `]]>` so CDATA stays valid.
-  static String _clean(String value) => value
-      .replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]'), '')
-      .replaceAll(']]>', ']] >');
+  static String _clean(String value) =>
+      value.replaceAll(_forbidden, '').replaceAll(']]>', ']] >');
 }

@@ -48,6 +48,8 @@ List<Widget> _buildProfileStatsCards({
     statsType,
   );
   final l10n = context.l10n;
+  // Planned titles count only among the statuses.
+  final isEmpty = stats.count == 0 && stats.statuses.isEmpty;
 
   return [
     Row(
@@ -68,12 +70,12 @@ List<Widget> _buildProfileStatsCards({
         ],
       ],
     ),
-    if (stats.count == 0 && isLoadingEntries)
+    if (isEmpty && isLoadingEntries)
       const Padding(
         padding: EdgeInsets.symmetric(vertical: 48),
         child: Center(child: CircularProgressIndicator()),
       )
-    else if (stats.count == 0)
+    else if (isEmpty)
       ErrorEmptyState(
         pose: SuriPose.searchNoResults,
         title: statsType == MediaType.anime

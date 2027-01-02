@@ -8,6 +8,7 @@ import 'package:anix/data/services/queries/notification_queries.dart';
 import 'package:anix/data/services/queries/user_queries.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/feed_models.dart';
+import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/social_change.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
@@ -358,6 +359,55 @@ void main() {
       UserQueries.userSocialOverviewQuery,
     ]);
   });
+
+  test(
+    'a comparison reuses the profiles already read, unless forced',
+    () async {
+      final profiles = <Object?>[];
+      final lists = <Object?>[];
+      final gql = AniListGraphqlService(
+        client: MockClient((req) async {
+          final body = jsonDecode(req.body) as Map<String, dynamic>;
+          final isProfile = body['query'] == UserQueries.userFullProfileQuery;
+          final variables = body['variables'] as Map<String, dynamic>;
+          (isProfile ? profiles : lists).add(variables.values.first);
+          return http.Response(
+            jsonEncode({
+              'data': isProfile
+                  ? {
+                      'User': {'id': 1, 'name': variables['name']},
+                    }
+                  : {
+                      'MediaListCollection': {'lists': <Object>[]},
+                    },
+            }),
+            200,
+          );
+        }),
+      );
+      addTearDown(gql.close);
+      final repo = UserRepository(
+        graphqlService: gql,
+        mediaRepository: MediaRepository(graphqlService: gql),
+      );
+      Future<void> compare({bool forceRefresh = false}) =>
+          repo.loadDuoComparison(
+            myUsername: 'bia',
+            friendUsername: 'rafa',
+            mediaType: MediaType.anime,
+            forceRefresh: forceRefresh,
+          );
+
+      await repo.getUserProfile('bia');
+      await compare();
+      expect(profiles, ['bia', 'rafa']);
+      await compare();
+      expect(lists, ['bia', 'rafa']);
+      await compare(forceRefresh: true);
+      expect(profiles, ['bia', 'rafa', 'bia', 'rafa']);
+      expect(lists, ['bia', 'rafa', 'bia', 'rafa']);
+    },
+  );
 
   test('setFavouriteCharacter toggles only what differs, then tells', () async {
     var isFavourite = true;

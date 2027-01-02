@@ -37,7 +37,6 @@ void main() {
 
     final groups = FollowingMediaGroup.groupFromEntries([
       const FollowingMediaEntry(
-        id: 9,
         user: alice,
         status: MediaListStatus.current,
         progress: 11,
@@ -46,7 +45,6 @@ void main() {
         media: finishedStuck,
       ),
       const FollowingMediaEntry(
-        id: 1,
         user: alice,
         status: MediaListStatus.current,
         progress: 5,
@@ -55,7 +53,6 @@ void main() {
         media: frieren,
       ),
       const FollowingMediaEntry(
-        id: 2,
         user: alice,
         status: MediaListStatus.current,
         progress: 8,
@@ -64,7 +61,6 @@ void main() {
         media: frieren,
       ),
       const FollowingMediaEntry(
-        id: 3,
         user: bob,
         status: MediaListStatus.current,
         progress: 10,
@@ -73,7 +69,6 @@ void main() {
         media: frieren,
       ),
       const FollowingMediaEntry(
-        id: 4,
         user: bob,
         status: MediaListStatus.current,
         progress: 20,

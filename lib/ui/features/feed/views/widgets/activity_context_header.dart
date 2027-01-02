@@ -54,12 +54,9 @@ class ActivityContextHeader extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ClipOval(
-                        child: MediaCover(
-                          imageUrl: activity.user.avatarUrl,
-                          width: 28,
-                          height: 28,
-                        ),
+                      MediaCover.avatar(
+                        imageUrl: activity.user.avatarUrl,
+                        size: 28,
                       ),
                       const SizedBox(width: 8),
                       Flexible(

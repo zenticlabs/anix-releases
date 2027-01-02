@@ -51,9 +51,7 @@ class FeedActivityDeckGroup {
     if (kind != ListActivityKind.watched && kind != ListActivityKind.read) {
       return single;
     }
-    final numbers = _extractProgressNumbers(
-      isWatch: kind == ListActivityKind.watched,
-    );
+    final numbers = _progressNumbers();
     if (numbers.isEmpty) return (kind: kind, range: null);
     var minVal = numbers.first;
     var maxVal = numbers.first;
@@ -67,23 +65,13 @@ class FeedActivityDeckGroup {
     );
   }
 
-  List<int> _extractProgressNumbers({required bool isWatch}) {
-    final numbers = <int>[];
-    final digitsRe = RegExp(r'\d+');
-    for (final item in items) {
-      final lower = item.statusText.toLowerCase();
-      final matchesAction = isWatch
-          ? (lower.contains('watched episode') || lower.contains('assistiu'))
-          : (lower.contains('read chapter') || lower.contains('leu'));
-      if (!matchesAction) continue;
-      final prog = item.progressText;
-      if (prog == null || prog.trim().isEmpty) continue;
-      for (final m in digitsRe.allMatches(prog)) {
-        final parsed = int.tryParse(m.group(0)!);
-        if (parsed != null) numbers.add(parsed);
-      }
-    }
-    return numbers;
+  List<int> _progressNumbers() {
+    final digits = RegExp(r'\d+');
+    return [
+      for (final item in items)
+        for (final match in digits.allMatches(item.progressText ?? ''))
+          ?int.tryParse(match.group(0)!),
+    ];
   }
 
   static bool _canGroup(FeedActivityItem prev, FeedActivityItem curr) {

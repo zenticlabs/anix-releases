@@ -26,7 +26,6 @@ enum FeedActivityKind { list, text }
 
 class FollowingMediaEntry {
   const FollowingMediaEntry({
-    required this.id,
     required this.user,
     required this.status,
     required this.progress,
@@ -35,7 +34,6 @@ class FollowingMediaEntry {
     this.media,
   });
 
-  final int id;
   final SocialUserSummary user;
   final MediaListStatus status;
   final int progress;
@@ -46,7 +44,6 @@ class FollowingMediaEntry {
   factory FollowingMediaEntry.fromJson(Map<String, dynamic> json) {
     final media = json.objectOrNull('media');
     return FollowingMediaEntry(
-      id: json.integer('id'),
       user: SocialUserSummary.fromJson(json.object('user')),
       status: MediaListStatus.fromApi(json.textOrNull('status')),
       progress: json.integer('progress'),
@@ -209,6 +206,12 @@ class FeedActivityItem {
     );
   }
 
+  /// The order of every list of activities.
+  static int newestFirst(FeedActivityItem a, FeedActivityItem b) {
+    final byTime = b.createdAt.compareTo(a.createdAt);
+    return byTime != 0 ? byTime : b.id.compareTo(a.id);
+  }
+
   /// The activity as it looks once the like is toggled.
   FeedActivityItem withLikeToggled() => copyWith(
     isLiked: !isLiked,
@@ -277,12 +280,12 @@ class ActivityReplyItem {
     isUtc: true,
   ).toLocal();
 
-  ActivityReplyItem copyWith({int? likeCount, bool? isLiked, String? text}) {
+  ActivityReplyItem copyWith({int? likeCount, bool? isLiked}) {
     return ActivityReplyItem(
       id: id,
       activityId: activityId,
       user: user,
-      text: text ?? this.text,
+      text: text,
       createdAt: createdAt,
       likeCount: likeCount ?? this.likeCount,
       isLiked: isLiked ?? this.isLiked,

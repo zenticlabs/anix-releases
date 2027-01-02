@@ -54,7 +54,7 @@ void main() {
   });
 
   test(
-    'MediaStatsSummary parses enriched statuses, lengths, releaseYears and Media.source',
+    'MediaStatsSummary parses enriched statuses, releaseYears and Media.source',
     () {
       final media = Media.fromJson({
         'id': 99,
@@ -84,27 +84,6 @@ void main() {
             'minutesWatched': 0,
           },
         ],
-        'lengths': [
-          {
-            'length': null,
-            'count': 2,
-            'meanScore': 72.5,
-            'minutesWatched': 28191,
-          },
-          {
-            'length': '101+',
-            'count': 9,
-            'meanScore': 75.0,
-            'minutesWatched': 32711,
-          },
-          {
-            'length': '7-16',
-            'count': 76,
-            'meanScore': 67.4,
-            'minutesWatched': 23590,
-          },
-          {'length': '1', 'count': 16, 'meanScore': 0, 'minutesWatched': 1591},
-        ],
         'releaseYears': [
           {
             'releaseYear': 2025,
@@ -128,14 +107,6 @@ void main() {
       });
 
       expect(stats.statuses.first.minutesWatched, 72232);
-      expect(stats.statuses.first.daysWatched, closeTo(50.16, 0.02));
-
-      expect(stats.lengths.map((l) => l.length).toList(), [
-        '1',
-        '7-16',
-        '101+',
-        null,
-      ]);
 
       expect(stats.releaseYears.map((y) => y.releaseYear).toList(), [
         1999,

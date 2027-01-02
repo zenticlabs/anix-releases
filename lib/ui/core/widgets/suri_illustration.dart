@@ -34,7 +34,14 @@ enum SuriPose {
 
   /// Winking, open hand forward. Cut flat at the waist and flush with the
   /// bottom of its box: stand her on an edge.
-  suggesting('suggesting');
+  suggesting('suggesting'),
+
+  /// The ones of the card after signing in, cut as [suggesting]: with only her
+  /// head and hands over the edge, holding the bottom bar, and seeing a new
+  /// episode on her phone.
+  peeking('peeking'),
+  placingNavBar('placing_nav_bar'),
+  newEpisode('new_episode');
 
   const SuriPose(this.fileName, {this.folder = 'suri'});
 

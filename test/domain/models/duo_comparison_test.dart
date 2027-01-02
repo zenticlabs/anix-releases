@@ -345,7 +345,7 @@ void main() {
         ],
       );
 
-      final bdAligned = alignedWithBias.affinityBreakdown!;
+      final bdAligned = alignedWithBias.affinityBreakdown;
       expect(bdAligned.relativeAlignmentPercent, 100);
       expect(bdAligned.directAgreementPercent, 80);
       expect(bdAligned.genreSimilarityPercent, greaterThan(95));
@@ -426,7 +426,7 @@ void main() {
         ],
       );
 
-      final bdInverted = withClashAndInverted.affinityBreakdown!;
+      final bdInverted = withClashAndInverted.affinityBreakdown;
       expect(bdInverted.statusClashCount, 1);
       expect(bdInverted.relativeAlignmentPercent, lessThan(40));
       expect(

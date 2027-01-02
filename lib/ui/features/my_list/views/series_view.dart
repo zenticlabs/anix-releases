@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/series_group.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
@@ -74,12 +73,8 @@ class _SeriesViewState extends State<SeriesView>
     setState(() {});
     unawaited(HapticFeedback.lightImpact());
     try {
-      final saved = await widget.myListViewModel.saveEntry(
-        mediaId: id,
-        status: MediaListStatus.planning,
-        progress: 0,
-      );
-      if (!mounted) return;
+      final saved = await widget.myListViewModel.plan(part.media);
+      if (!mounted || saved == null) return;
       showAppSnackBar(
         context,
         context.l10n.addedToList(
@@ -152,7 +147,7 @@ class _SeriesViewState extends State<SeriesView>
   void _openDetails(SeriesPart part) =>
       unawaited(AppRoutes.mediaDetail(context, part.media));
 
-  void _open(SeriesPart part) {
+  void _edit(SeriesPart part) {
     final entry = part.entry;
     if (entry == null) return _openDetails(part);
     unawaited(
@@ -202,7 +197,7 @@ class _SeriesViewState extends State<SeriesView>
         part: part,
         order: order,
         isFavorite: isFavorite,
-        onTap: () => _open(part),
+        onTap: () => _edit(part),
         onOpenDetails: () => _openDetails(part),
         onPlan: _saving.contains(part.media.id)
             ? null

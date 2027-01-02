@@ -8,9 +8,9 @@ class ProfileStickyTabBarDelegate extends SliverPersistentHeaderDelegate {
     required this.tabs,
     required this.selectedIndex,
     required this.onSelect,
-    this.extent = 44,
-    this.solidBackground,
-    this.topInset = 0,
+    required this.extent,
+    required this.solidBackground,
+    required this.topInset,
   });
 
   final List<String> tabs;
@@ -18,11 +18,10 @@ class ProfileStickyTabBarDelegate extends SliverPersistentHeaderDelegate {
   final ValueChanged<int> onSelect;
   final double extent;
 
-  /// True once the bar is pinned over content; null keeps it always solid.
-  final ValueListenable<bool>? solidBackground;
+  /// True once the bar is pinned over content.
+  final ValueListenable<bool> solidBackground;
 
-  /// Status bar height when the list scrolls under it (no SafeArea): the
-  /// pinned bar then covers it.
+  /// Status bar height: the list scrolls under it, so the pinned bar covers it.
   final double topInset;
 
   @override
@@ -37,26 +36,22 @@ class ProfileStickyTabBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    final bar = Padding(
-      padding: EdgeInsets.fromLTRB(16, topInset + 4, 16, 4),
-      child: PillTabBar(
-        tabs: tabs,
-        selectedIndex: selectedIndex,
-        onSelect: onSelect,
-      ),
-    );
-    final solid = solidBackground;
     return RepaintBoundary(
-      child: solid == null
-          ? ColoredBox(color: AppTheme.amoledBlack, child: bar)
-          : ValueListenableBuilder<bool>(
-              valueListenable: solid,
-              builder: (_, pinned, child) => ColoredBox(
-                color: pinned ? AppTheme.amoledBlack : Colors.transparent,
-                child: child,
-              ),
-              child: bar,
-            ),
+      child: ValueListenableBuilder<bool>(
+        valueListenable: solidBackground,
+        builder: (_, pinned, child) => ColoredBox(
+          color: pinned ? AppTheme.amoledBlack : Colors.transparent,
+          child: child,
+        ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, topInset + 4, 16, 4),
+          child: PillTabBar(
+            tabs: tabs,
+            selectedIndex: selectedIndex,
+            onSelect: onSelect,
+          ),
+        ),
+      ),
     );
   }
 

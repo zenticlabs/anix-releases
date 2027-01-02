@@ -6,7 +6,6 @@ import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/social_change.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/feed/view_models/activity_replies_view_model.dart';
 import 'package:anix/ui/features/feed/views/activity_replies_sheet.dart';
@@ -62,7 +61,7 @@ void main() {
         withProviders(
           authViewModel: authVm,
           child: MaterialApp(
-            theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+            theme: AppTheme.dark,
             home: Scaffold(
               body: ActivityRepliesSheet(
                 viewModel: ActivityRepliesViewModel(
@@ -125,7 +124,7 @@ void main() {
         withProviders(
           authViewModel: authVm,
           child: MaterialApp(
-            theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+            theme: AppTheme.dark,
             home: Scaffold(
               body: ActivityRepliesSheet(
                 viewModel: ActivityRepliesViewModel(
@@ -170,7 +169,7 @@ void main() {
       withProviders(
         authViewModel: authVm,
         child: MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: Scaffold(
             body: ActivityRepliesSheet(
               viewModel: ActivityRepliesViewModel(

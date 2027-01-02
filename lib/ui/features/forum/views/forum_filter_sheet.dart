@@ -1,4 +1,3 @@
-import 'package:anix/domain/models/forum_category.dart';
 import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/widgets/choice_field.dart';
@@ -7,15 +6,17 @@ import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/features/forum/view_models/forum_home_view_model.dart';
 import 'package:flutter/material.dart';
 
-/// The order and the category of the forum's list.
-Future<void> showForumFilterSheet(
+/// The order of the forum's list and whether only what is followed shows (the
+/// category has its tabs); completes with whether they were applied.
+/// [canFollow]: only who is signed in follows threads.
+Future<bool> showForumFilterSheet(
   BuildContext context,
-  ForumHomeViewModel viewModel,
-) async {
+  ForumHomeViewModel viewModel, {
+  required bool canFollow,
+}) async {
   var sort = viewModel.sort;
-  // A null value would read as "nothing picked".
-  var category = (viewModel.category,);
-  await showModalBottomSheet<void>(
+  var onlyFollowed = viewModel.onlyFollowed;
+  final applied = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -25,12 +26,16 @@ Future<void> showForumFilterSheet(
         return FilterSheetScaffold(
           title: l10n.filters,
           applyLabel: l10n.applyFilters,
-          onClear: category.$1 == null
+          onClear: !onlyFollowed
               ? null
-              : () => setSheetState(() => category = (null,)),
+              : () => setSheetState(() => onlyFollowed = false),
           onApply: () {
-            Navigator.of(context).pop();
-            viewModel.show(sort: sort, category: category.$1);
+            Navigator.of(context).pop(true);
+            viewModel.show(
+              sort: sort,
+              category: viewModel.category,
+              onlyFollowed: onlyFollowed,
+            );
           },
           children: [
             LabeledFieldRow(
@@ -43,20 +48,23 @@ Future<void> showForumFilterSheet(
                 ],
                 onChanged: (value) => setSheetState(() => sort = value),
               ),
-              right: ChoiceField<(ForumCategory?,)>(
-                label: l10n.forumCategory,
-                value: category,
-                options: [
-                  (value: (null,), label: l10n.forumCategoryAll),
-                  for (final option in ForumCategory.values)
-                    (value: (option,), label: option.label(l10n)),
-                ],
-                onChanged: (value) => setSheetState(() => category = value),
-              ),
+              right: !canFollow
+                  ? null
+                  : ChoiceField<bool>(
+                      label: l10n.discussions,
+                      value: onlyFollowed,
+                      options: [
+                        (value: false, label: l10n.forumCategoryAll),
+                        (value: true, label: l10n.following),
+                      ],
+                      onChanged: (value) =>
+                          setSheetState(() => onlyFollowed = value),
+                    ),
             ),
           ],
         );
       },
     ),
   );
+  return applied ?? false;
 }

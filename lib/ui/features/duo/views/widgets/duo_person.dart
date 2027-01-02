@@ -27,14 +27,7 @@ class DuoPerson extends StatelessWidget {
         shape: BoxShape.circle,
         border: Border.all(color: color, width: 2),
       ),
-      child: ClipOval(
-        child: MediaCover(
-          imageUrl: avatarUrl,
-          width: 20,
-          height: 20,
-          borderRadius: 10,
-        ),
-      ),
+      child: MediaCover.avatar(imageUrl: avatarUrl, size: 20),
     );
     final label = Flexible(
       child: Text(

@@ -3,19 +3,21 @@ import 'dart:async';
 import 'package:anix/data/repositories/list_preferences_repository.dart';
 import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
-import 'package:anix/domain/models/fuzzy_date.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/utils/planned_suggestions.dart';
 import 'package:anix/ui/core/utils/list_filtering.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/finished_titles.dart';
+import 'package:anix/ui/features/my_list/view_models/list_edits.dart';
+import 'package:anix/ui/features/my_list/view_models/list_parts_keeper.dart';
 import 'package:flutter/foundation.dart';
 
 export 'package:anix/ui/core/utils/list_filtering.dart';
 
 class MyListViewModel extends ChangeNotifier
-    with SafeChangeNotifier, ListFiltering {
+    with SafeChangeNotifier, ListFiltering, ListEdits, FinishedTitles {
   MyListViewModel({
     required this._mediaRepository,
     required this._authViewModel,
@@ -23,10 +25,20 @@ class MyListViewModel extends ChangeNotifier
   }) {
     selectedStatus = MediaListStatus.current;
     unawaited(_restorePreferences());
+    unawaited(restoreKept());
   }
 
   final MediaRepository _mediaRepository;
   final AuthViewModel _authViewModel;
+
+  @override
+  MediaRepository get mediaRepository => _mediaRepository;
+
+  @override
+  ListPreferencesRepository? get listPreferences => _preferences;
+
+  @override
+  bool get canEdit => _authViewModel.session.isAuthenticated;
 
   /// Remembers the layout and each list's default order between launches;
   /// null keeps them in memory only. An order picked on screen belongs to
@@ -42,34 +54,19 @@ class MyListViewModel extends ChangeNotifier
     // Choices made while this was loading win.
     _defaultSorts = {...sorts, ..._defaultSorts};
     if (!_sortChosen) _resetSort();
-    _swipeLearned =
-        _swipeLearned || await preferences.loadSuggestionSwipeLearned();
-    _swipeRestored = true;
     // A choice made while this was loading wins.
     if (mode != null && !_viewModeChosen) viewMode = mode;
-    notifyListeners();
-  }
-
-  bool _swipeLearned = false;
-  bool _swipeRestored = false;
-
-  /// Suri's suggestion card should show once that it can be thrown aside.
-  /// Never before the saved answer is known, nor without one to keep.
-  bool get showsSuggestionSwipeHint => _swipeRestored && !_swipeLearned;
-
-  void learnSuggestionSwipe() {
-    if (_swipeLearned) return;
-    _swipeLearned = true;
-    unawaited(_preferences?.saveSuggestionSwipeLearned());
     notifyListeners();
   }
 
   MediaType _selectedType = MediaType.anime;
   MediaType get selectedType => _selectedType;
 
-  /// The orders the list on screen offers, its default first.
-  List<ListSortOption> get sortOptions =>
-      ListSorts.optionsFor(_customList != null ? null : selectedStatus);
+  /// The orders the list on screen offers.
+  List<ListSortOption> get sortOptions => ListSorts.optionsFor(
+    _customList != null ? null : selectedStatus,
+    type: _selectedType,
+  );
 
   /// Defaults the user picked in settings, per list.
   Map<MediaListStatus?, ListSortOption> _defaultSorts = {};
@@ -85,7 +82,7 @@ class MyListViewModel extends ChangeNotifier
 
   /// The order [status]'s list (null: All) opens in.
   ListSortOption defaultSortFor(MediaListStatus? status) =>
-      ListSorts.defaultFor(status, _defaultSorts);
+      ListSorts.defaultFor(status, chosen: _defaultSorts);
 
   /// Makes [option] the order [status]'s list opens in, and applies it now
   /// when that list is on screen in its default order.
@@ -108,28 +105,8 @@ class MyListViewModel extends ChangeNotifier
   String? _customList;
   String? get customList => _customList;
 
-  final Map<MediaType, List<MediaListEntry>> _entries = {};
   final Set<MediaType> _loadedTypes = {};
 
-  final Set<int> _heldMediaIds = <int>{};
-
-  /// Keeps a title where it is after a +1 that catches up with it, so it
-  /// doesn't drop to the end of the list while that can still be undone.
-  void hold(int mediaId) => _heldMediaIds.add(mediaId);
-
-  void release(int mediaId) {
-    if (_heldMediaIds.remove(mediaId)) notifyListeners();
-  }
-
-  /// Nothing to watch or start yet; listed last in the automatic order.
-  bool isToCome(MediaListEntry entry) =>
-      entry.isWaiting && !_heldMediaIds.contains(entry.mediaId);
-
-  /// Titles with a quick edit (a +1, a start) still being saved.
-  final Set<int> _quickEdits = <int>{};
-  final Map<int, Future<void>> _pendingMediaOps = <int, Future<void>>{};
-  final Map<int, int> _localEditEpochs = <int, int>{};
-  final Set<int> _deletedDuringLoad = <int>{};
   int _listRequestId = 0;
   bool _isLoadingBoth = false;
   bool get hasLoaded => _loadedTypes.isNotEmpty;
@@ -142,22 +119,27 @@ class MyListViewModel extends ChangeNotifier
   Object? _error;
   Object? get error => _error;
 
-  ({MediaListEntry? entry})? _cachedPick;
+  @override
+  Object get listKey => (super.listKey, _customList);
+
   List<MediaListEntry>? _cachedRankedPlanned;
   Map<int, int>? _cachedRecommendedRank;
+  Object? _rankedFrom;
 
-  @override
-  void notifyListeners() {
-    _cachedPick = null;
+  /// The ranks go over the whole list: they are kept while it is the same, for
+  /// a minute at most, as an episode may air meanwhile.
+  void _dropOldRanks() {
+    final minute =
+        DateTime.now().millisecondsSinceEpoch ~/ Duration.millisecondsPerMinute;
+    final key = (listKey, sortOption, minute);
+    if (key == _rankedFrom) return;
+    _rankedFrom = key;
     _cachedRankedPlanned = null;
     _cachedRecommendedRank = null;
-    super.notifyListeners();
   }
 
   @override
   List<MediaListEntry> get allEntries => entriesFor(_selectedType);
-
-  List<MediaListEntry> entriesFor(MediaType type) => _entries[type] ?? const [];
 
   /// The user's own lists with how many titles each holds.
   Map<String, int> get customListCounts =>
@@ -179,92 +161,95 @@ class MyListViewModel extends ChangeNotifier
 
   @override
   bool Function(MediaListEntry entry)? get sinks =>
-      selectedStatus == null || _customList != null ? null : isToCome;
+      selectedStatus == null || _customList != null
+      ? null
+      : (entry) => entry.isWaiting;
 
-  /// The selected list's title to open with, whatever is searched in it.
-  MediaListEntry? get _pick =>
-      (_cachedPick ??= (entry: _pickOf(selectedStatus))).entry;
-
-  /// The planned titles that can be started, best pick today first.
-  List<MediaListEntry> get _rankedPlanned => _cachedRankedPlanned ??=
-      PlannedSuggestions.rank(allEntries, now: DateTime.now());
-
-  /// Places in the recommended order: the same ranking as the suggestions',
-  /// without its daily turn, so the list holds still.
-  @override
-  Map<int, int> get recommendedRank => _cachedRecommendedRank ??= {
-    for (final (i, entry) in PlannedSuggestions.rank(
+  /// The best planned title to start today, if any can be started.
+  MediaListEntry? get bestPlanned {
+    _dropOldRanks();
+    return (_cachedRankedPlanned ??= PlannedSuggestions.rank(
       allEntries,
       now: DateTime.now(),
-      daily: false,
-    ).indexed)
-      entry.id: i,
-  };
-
-  MediaListEntry? _pickOf(MediaListStatus? status) =>
-      status == MediaListStatus.planning
-      ? _rankedPlanned.firstOrNull
-      : MediaListQuery.highlight(
-          MediaListQuery.filterAndSort(
-            MediaListQuery.entriesForStatus(allEntries, status),
-            quickFilter: ListQuickFilter.all,
-            sortOption: sortOption,
-            sortAscending: sortAscending,
-            sinks: isToCome,
-          ),
-          status,
-          day: DateTime.now().day,
-          held: _heldMediaIds,
-        );
-
-  /// Whether nothing being watched can be continued now.
-  bool get hasNothingToContinue {
-    final pick = _pick;
-    return selectedStatus == MediaListStatus.current &&
-        _customList == null &&
-        pick != null &&
-        !pick.canStep &&
-        !_heldMediaIds.contains(pick.mediaId);
+    )).firstOrNull;
   }
 
-  /// Whether what is still to come is shown apart, under its own title.
-  bool get isSplit =>
-      viewMode == ListViewMode.list &&
+  /// Whether All is split in a part for each status.
+  bool get isInParts =>
+      selectedStatus == null &&
       _customList == null &&
-      filterQuery.isEmpty &&
-      !hasActiveFilters &&
-      switch (selectedStatus) {
-        MediaListStatus.current => sortOption == ListSortOption.updated,
-        MediaListStatus.planning => sortOption == ListSortOption.recommended,
-        _ => false,
-      };
+      sortOption == ListSortOption.recommended;
 
-  /// The title whose art opens the tab: the next one to continue or start,
-  /// else the last one changed in the list.
-  Media? get coverStory =>
-      (_pick ?? MediaListQuery.latest(statusEntries))?.media;
+  /// All, part by part: in the lists one goes on from, the best pick first and
+  /// what is still to come last; in the others, the best scored first.
+  List<MediaListEntry> _rankParts() {
+    final open = {
+      for (final (i, entry) in PlannedSuggestions.rankOpen(
+        allEntries,
+        now: DateTime.now(),
+      ).indexed)
+        entry.id: i,
+    };
+    return [
+      for (final status in ListPartsKeeper.order)
+        ...MediaListQuery.sort(
+          MediaListQuery.entriesForStatus(allEntries, status),
+          by:
+              status == MediaListStatus.completed ||
+                  status == MediaListStatus.dropped
+              ? ListSortOption.score
+              : ListSortOption.recommended,
+          ascending: false,
+          sinks: (entry) => entry.isWaiting,
+          recommendedRank: open,
+        ),
+    ];
+  }
 
-  /// Up to three planned titles of the selected type to suggest under the
-  /// list being watched, best first; empty in the other lists.
-  List<MediaListEntry> get plannedSuggestions =>
-      selectedStatus == MediaListStatus.current
-      ? _rankedPlanned.take(3).toList()
+  /// Places in the recommended order: the same measure as the suggestions',
+  /// without its daily turn, so the list holds still.
+  @override
+  Map<int, int> get recommendedRank {
+    _dropOldRanks();
+    return _cachedRecommendedRank ??= {
+      for (final (i, entry) in _recommendedOrder().indexed) entry.id: i,
+    };
+  }
+
+  List<MediaListEntry> _recommendedOrder() {
+    if (isInParts) return _rankParts();
+    final now = DateTime.now();
+    return selectedStatus == MediaListStatus.planning && _customList == null
+        ? PlannedSuggestions.rank(allEntries, now: now, daily: false)
+        : PlannedSuggestions.rankOpen(allEntries, now: now);
+  }
+
+  /// Whether the completed titles are shown under the year of each.
+  bool get isByYear =>
+      _customList == null &&
+      selectedStatus == MediaListStatus.completed &&
+      sortOption == ListSortOption.completion;
+
+  /// The finished titles to offer to complete now: only over the whole list
+  /// being watched.
+  List<MediaListEntry> get finishedToOffer =>
+      selectedStatus == MediaListStatus.current &&
+          _customList == null &&
+          filterQuery.isEmpty &&
+          !hasActiveFilters
+      ? finishedIn(_selectedType)
       : const [];
 
-  MediaListEntry? findEntry(int mediaId) {
-    for (final entries in _entries.values) {
-      for (final e in entries) {
-        if (e.mediaId == mediaId) return e;
-      }
-    }
-    return null;
-  }
+  /// The title Planning opens with: today's pick, else the last one changed.
+  MediaListEntry? get firstPlanned =>
+      bestPlanned ?? MediaListQuery.latest(statusEntries);
 
   void setSelectedType(MediaType type) {
     if (_selectedType == type) return;
     _selectedType = type;
     _customList = null;
     resetFilters();
+    if (!_sortChosen || !sortOptions.contains(sortOption)) _resetSort();
     notifyListeners();
     if (_isLoading && _isLoadingBoth) return;
     if (!hasLoadedType(type)) loadLists();
@@ -295,8 +280,12 @@ class MyListViewModel extends ChangeNotifier
   void _resetSort() {
     sortBy(
       _customList != null
-          ? ListSorts.defaultFor(null)
-          : ListSorts.defaultFor(selectedStatus, _defaultSorts),
+          ? ListSorts.forCustomLists
+          : ListSorts.defaultFor(
+              selectedStatus,
+              type: _selectedType,
+              chosen: _defaultSorts,
+            ),
     );
     _sortChosen = false;
   }
@@ -311,8 +300,8 @@ class MyListViewModel extends ChangeNotifier
   void setViewMode(ListViewMode mode) {
     if (viewMode == mode) return;
     _viewModeChosen = true;
-    unawaited(_preferences?.saveViewMode(mode));
     super.setViewMode(mode);
+    unawaited(_preferences?.saveViewMode(mode));
   }
 
   /// Shows the lists saved in an earlier launch until the fresh ones arrive.
@@ -331,33 +320,48 @@ class MyListViewModel extends ChangeNotifier
         entriesFor(type).isNotEmpty) {
       return;
     }
-    _entries[type] = saved;
+    showSaved(type, saved);
     notifyListeners();
   }
 
-  /// [entry] as it is on AniList: one from a saved list may be days old, so
-  /// an edit that builds on it waits for the fresh list, and fails with it.
-  /// Null if it changed meanwhile: what was tapped is not what would be saved.
-  Future<MediaListEntry?> _confirmed(MediaListEntry entry) async {
-    final load = _loading;
-    final type = entry.media.type;
-    if (load == null ||
-        hasLoadedType(type) ||
-        findEntry(entry.mediaId) == null) {
-      return entry;
+  @override
+  Future<void> freshList(MediaType type) async {
+    while (_isLoading && !hasLoadedType(type)) {
+      await _loading;
     }
-    await load;
-    final error = _error;
-    if (!hasLoadedType(type) && error != null) {
-      Error.throwWithStackTrace(error, StackTrace.current);
+    // A load of the other type only may have taken the place of its own.
+    if (!hasLoadedType(type) && _error == null) await loadLists(both: true);
+    if (!hasLoadedType(type)) {
+      Error.throwWithStackTrace(
+        _error ?? const AniListException(AniListErrorCode.requestFailed),
+        StackTrace.current,
+      );
     }
-    final fresh = findEntry(entry.mediaId);
-    if (fresh == null ||
-        (fresh.progress == entry.progress && fresh.status == entry.status)) {
-      return entry;
-    }
-    return null;
   }
+
+  /// [media]'s entry; null only once its list is known not to have it, for what
+  /// adds it not to write over the progress it has. One from an earlier launch
+  /// does, unless it has to be [fresh]. Fails when the list can't be loaded.
+  Future<MediaListEntry?> entryOnList(Media media, {bool fresh = false}) async {
+    requireSignIn();
+    final type = media.type;
+    if (!hasLoadedType(type) && (fresh || findEntry(media.id) == null)) {
+      // One that failed is asked for again.
+      if (!_isLoading) await loadLists(both: true);
+      await freshList(type);
+    }
+    return findEntry(media.id);
+  }
+
+  /// Puts [media] on Planning; null when it was on a list already.
+  Future<MediaListEntry?> plan(Media media) async =>
+      await entryOnList(media) == null
+      ? await saveEntry(
+          mediaId: media.id,
+          status: MediaListStatus.planning,
+          progress: 0,
+        )
+      : null;
 
   Future<void>? _loading;
 
@@ -376,8 +380,7 @@ class MyListViewModel extends ChangeNotifier
 
     final requestId = ++_listRequestId;
     final types = both ? MediaType.values : [_selectedType];
-    final epochSnapshot = Map<int, int>.from(_localEditEpochs);
-    _deletedDuringLoad.clear();
+    final epochSnapshot = startFetch();
     _isLoading = true;
     _isLoadingBoth = both;
     _error = null;
@@ -395,11 +398,7 @@ class MyListViewModel extends ChangeNotifier
       ]);
       if (requestId != _listRequestId) return;
       for (final (i, type) in types.indexed) {
-        _entries[type] = _mergeWithLocalEdits(
-          lists[i],
-          entriesFor(type),
-          epochSnapshot,
-        );
+        showFetched(type, lists[i], epochSnapshot);
         _loadedTypes.add(type);
       }
     } catch (e) {
@@ -412,239 +411,5 @@ class MyListViewModel extends ChangeNotifier
         notifyListeners();
       }
     }
-  }
-
-  List<MediaListEntry> _mergeWithLocalEdits(
-    List<MediaListEntry> fetched,
-    List<MediaListEntry> current,
-    Map<int, int> epochSnapshot,
-  ) {
-    final currentByMediaId = <int, MediaListEntry>{
-      for (final item in current) item.mediaId: item,
-    };
-    final result = <MediaListEntry>[];
-    final seenIds = <int>{};
-
-    for (final item in fetched) {
-      seenIds.add(item.mediaId);
-      final mutated =
-          (_localEditEpochs[item.mediaId] ?? 0) !=
-          (epochSnapshot[item.mediaId] ?? 0);
-      if (!mutated) {
-        result.add(item);
-      } else if (!_deletedDuringLoad.contains(item.mediaId)) {
-        final local = currentByMediaId[item.mediaId];
-        if (local != null) result.add(local);
-      }
-    }
-
-    for (final local in current) {
-      if (seenIds.contains(local.mediaId)) continue;
-      final mutated =
-          (_localEditEpochs[local.mediaId] ?? 0) !=
-          (epochSnapshot[local.mediaId] ?? 0);
-      if (mutated && !_deletedDuringLoad.contains(local.mediaId)) {
-        result.insert(0, local);
-      }
-    }
-    return result;
-  }
-
-  Future<T> _serializeMediaOp<T>(int mediaId, Future<T> Function() op) {
-    final prev = _pendingMediaOps[mediaId];
-    final completer = Completer<void>();
-    _pendingMediaOps[mediaId] = completer.future;
-    return (() async {
-      if (prev != null) {
-        try {
-          await prev;
-        } catch (_) {}
-      }
-      try {
-        return await op();
-      } finally {
-        if (identical(_pendingMediaOps[mediaId], completer.future)) {
-          unawaited(_pendingMediaOps.remove(mediaId));
-        }
-        completer.complete();
-      }
-    })();
-  }
-
-  void _requireSignIn() {
-    if (!_authViewModel.session.isAuthenticated) {
-      throw const AniListException(AniListErrorCode.signInRequired);
-    }
-  }
-
-  /// Marks one more episode or chapter, finishing the title with its last
-  /// one. Returns the entry as it ends up.
-  Future<MediaListEntry> incrementProgress(MediaListEntry entry) =>
-      _quickEdit(entry, (current) {
-        final total = current.media.totalUnits;
-        if (total != null && current.progress >= total) return current;
-        final progress = current.progress + 1;
-        return current.copyWith(
-          progress: progress,
-          status: total != null && progress >= total
-              ? MediaListStatus.completed
-              : switch (current.status) {
-                  MediaListStatus.planning ||
-                  MediaListStatus.paused ||
-                  MediaListStatus.dropped => MediaListStatus.current,
-                  final status => status,
-                },
-        );
-      });
-
-  /// Moves a planning/paused/dropped entry to active watching/reading.
-  Future<MediaListEntry> startEntry(MediaListEntry entry) => _quickEdit(
-    entry,
-    (current) => current.copyWith(status: MediaListStatus.current),
-  );
-
-  /// Shows [change] at once and saves it; AniList refusing it (the error is
-  /// thrown) puts the entry back. Does nothing when [change] returns the
-  /// entry it got or while the title's last quick edit is being saved.
-  Future<MediaListEntry> _quickEdit(
-    MediaListEntry entry,
-    MediaListEntry Function(MediaListEntry current) change,
-  ) async {
-    _requireSignIn();
-    if (identical(change(entry), entry)) return entry;
-    if (!_quickEdits.add(entry.mediaId)) return entry;
-    try {
-      return await _serializeMediaOp(entry.mediaId, () async {
-        final confirmed = await _confirmed(entry);
-        final current = findEntry(entry.mediaId) ?? entry;
-        if (confirmed == null) return current;
-        final edited = change(current);
-        if (identical(edited, current)) return current;
-        _upsertLocal(
-          edited.copyWith(
-            updatedAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-          ),
-        );
-        try {
-          final saved = await _mediaRepository.saveEntry(
-            entryId: current.id,
-            mediaId: current.mediaId,
-            status: edited.status,
-            progress: edited.progress,
-          );
-          _upsertLocal(saved);
-          return saved;
-        } catch (_) {
-          _upsertLocal(current);
-          rethrow;
-        }
-      });
-    } finally {
-      _quickEdits.remove(entry.mediaId);
-    }
-  }
-
-  /// Restores a previously captured [MediaListEntry] snapshot (for undo).
-  Future<MediaListEntry> restoreEntry(MediaListEntry previous) async {
-    _requireSignIn();
-    return _serializeMediaOp(previous.mediaId, () async {
-      final current = findEntry(previous.mediaId);
-      _upsertLocal(previous);
-
-      try {
-        final saved = await _mediaRepository.saveEntry(
-          entryId: previous.id,
-          mediaId: previous.mediaId,
-          status: previous.status,
-          progress: previous.progress,
-          progressVolumes: previous.media.type == MediaType.manga
-              ? previous.progressVolumes
-              : null,
-          score: previous.score,
-          repeat: previous.repeat,
-          notes: previous.notes,
-          isPrivate: previous.isPrivate,
-          // AniList fills these in when a title is started or finished.
-          startedAt: previous.startedAt,
-          completedAt: previous.completedAt,
-        );
-        _upsertLocal(saved);
-        return saved;
-      } catch (e) {
-        if (current != null) _upsertLocal(current);
-        rethrow;
-      }
-    });
-  }
-
-  Future<MediaListEntry> saveEntry({
-    int? entryId,
-    required int mediaId,
-    required MediaListStatus status,
-    required int progress,
-    int? progressVolumes,
-    double? score,
-    int? repeat,
-    String? notes,
-    bool? isPrivate,
-    List<double>? advancedScores,
-    FuzzyDate? startedAt,
-    FuzzyDate? completedAt,
-  }) async {
-    _requireSignIn();
-    return _serializeMediaOp(mediaId, () async {
-      final resolvedEntryId = entryId ?? findEntry(mediaId)?.id;
-      final saved = await _mediaRepository.saveEntry(
-        entryId: resolvedEntryId,
-        mediaId: mediaId,
-        status: status,
-        progress: progress,
-        progressVolumes: progressVolumes,
-        score: score,
-        repeat: repeat,
-        notes: notes,
-        isPrivate: isPrivate,
-        advancedScores: advancedScores,
-        startedAt: startedAt,
-        completedAt: completedAt,
-      );
-      _upsertLocal(saved);
-      return saved;
-    });
-  }
-
-  Future<void> deleteEntry(MediaListEntry entry) async {
-    _requireSignIn();
-    return _serializeMediaOp(entry.mediaId, () async {
-      await _mediaRepository.deleteEntry(entryId: entry.id);
-      _localEditEpochs[entry.mediaId] =
-          (_localEditEpochs[entry.mediaId] ?? 0) + 1;
-      _deletedDuringLoad.add(entry.mediaId);
-      final type = entry.media.type;
-      _entries[type] = [
-        for (final e in entriesFor(type))
-          if (e.id != entry.id) e,
-      ];
-      notifyListeners();
-    });
-  }
-
-  void _upsertLocal(MediaListEntry entry) {
-    _localEditEpochs[entry.mediaId] =
-        (_localEditEpochs[entry.mediaId] ?? 0) + 1;
-    _deletedDuringLoad.remove(entry.mediaId);
-    final type = entry.media.type;
-    final list = entriesFor(type).toList();
-    final idx = list.indexWhere((e) => e.mediaId == entry.mediaId);
-    if (idx >= 0) {
-      // A saved edit comes back without the user's own lists.
-      list[idx] = entry.customLists.isEmpty
-          ? entry.copyWith(customLists: list[idx].customLists)
-          : entry;
-    } else {
-      list.insert(0, entry);
-    }
-    _entries[type] = list;
-    notifyListeners();
   }
 }

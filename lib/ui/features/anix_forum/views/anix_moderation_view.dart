@@ -9,13 +9,13 @@ import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/inline_error_banner.dart';
+import 'package:anix/ui/core/widgets/options_sheet.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_moderation_view_model.dart';
 import 'package:anix/ui/features/anix_forum/views/anix_refuse_sheet.dart';
 import 'package:anix/ui/features/anix_forum/views/anix_team_answer_sheet.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_ban.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_notice_sheet.dart';
-import 'package:anix/ui/features/anix_forum/views/widgets/anix_options_sheet.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_queue_card.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_queue_row.dart';
 import 'package:flutter/material.dart';
@@ -96,7 +96,7 @@ class _AniXModerationViewState extends State<AniXModerationView> {
 
   Future<void> _more() async {
     final l10n = context.l10n;
-    final stops = await showAniXOptions<bool>(
+    final stops = await showOptionsSheet<bool>(
       context,
       options: [
         (

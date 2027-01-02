@@ -12,8 +12,8 @@ const int minSuggestionTextLength = 3;
 mixin DiscoverSuggestions on ChangeNotifier {
   MediaRepository get suggestionsRepository;
 
-  /// Anime or manga: the titles suggested.
-  MediaType get suggestionsType;
+  /// The titles suggested: anime, manga or, when null, both.
+  MediaType? get suggestionsType;
 
   SearchSuggestions _suggestions = SearchSuggestions.empty;
 

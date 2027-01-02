@@ -58,14 +58,14 @@ void main() {
   test('a request waits until all its points fit', () async {
     await fire(24);
     const wait = Duration(seconds: 65);
-    expect(await limiter.acquire(maxWait: wait, cost: 3), isTrue);
+    expect(await limiter.acquire(maxWait: wait, cost: 3), isNotNull);
     expect(sleeps, [limiter.window]);
     expect(limiter.freeSlots, 23);
   });
 
   test('a request over the whole budget goes out alone', () async {
     const wait = Duration(seconds: 65);
-    expect(await limiter.acquire(maxWait: wait, cost: 40), isTrue);
+    expect(await limiter.acquire(maxWait: wait, cost: 40), isNotNull);
     limiter.exit();
     expect(sleeps, isEmpty);
     await fire(1);
@@ -74,24 +74,44 @@ void main() {
 
   test('gives up without recording when the wait exceeds maxWait', () async {
     await fire(26);
-    final ok = await limiter.acquire(maxWait: const Duration(seconds: 20));
-    expect(ok, isFalse);
+    final sentIn = await limiter.acquire(maxWait: const Duration(seconds: 20));
+    expect(sentIn, isNull);
     expect(sleeps, isEmpty);
   });
 
   test('follows the limit AniList reports', () async {
-    limiter.recordResponse(limit: 90, remaining: 89);
+    final sentIn = await limiter.acquire(maxWait: Duration.zero);
+    limiter.recordResponse(sentIn: sentIn!, limit: 90, remaining: 89);
     await fire(85); // 86 slots, one already used per the server
     expect(sleeps, isEmpty);
-    expect(limiter.limit, 90);
   });
 
   test('counts requests the server saw but this process did not', () async {
     // A previous launch used 20 of the 30 slots a few seconds ago.
-    limiter.recordResponse(limit: 30, remaining: 10);
+    final sentIn = await limiter.acquire(maxWait: Duration.zero);
+    limiter.recordResponse(sentIn: sentIn!, limit: 30, remaining: 10);
     await fire(6);
     expect(sleeps, isEmpty);
     expect(limiter.delayForNextRequest(), greaterThan(Duration.zero));
+  });
+
+  test('what was left in the last window does not fill the new one', () async {
+    await fire(25);
+    final late = await limiter.acquire(maxWait: Duration.zero);
+    now = now.add(limiter.window);
+    await fire(1);
+    limiter.recordResponse(sentIn: late!, limit: 30, remaining: 4);
+    expect(limiter.freeSlots, 25);
+
+    // Nor does it open one by itself.
+    now = now.add(limiter.window);
+    limiter.recordResponse(sentIn: late, limit: 30, remaining: 4);
+    expect(limiter.freeSlots, 26);
+
+    // The first answer of a launch still tells what an earlier one used.
+    final first = await limiter.acquire(maxWait: Duration.zero);
+    limiter.recordResponse(sentIn: first!, limit: 30, remaining: 10);
+    expect(limiter.freeSlots, 6);
   });
 
   test('release gives back the slot of a request that never left', () async {
@@ -126,7 +146,7 @@ void main() {
     await pumpEventQueue();
     expect(limiter.isSaturated, isTrue);
     // Answers now instead of queueing behind the five.
-    expect(await limiter.acquire(maxWait: Duration.zero), isFalse);
+    expect(await limiter.acquire(maxWait: Duration.zero), isNull);
 
     now = now.add(limiter.window);
     wakeUp.complete();

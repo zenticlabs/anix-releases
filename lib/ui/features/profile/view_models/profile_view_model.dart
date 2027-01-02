@@ -137,21 +137,27 @@ class ProfileViewModel extends ProfileDataViewModel {
   }
 
   Future<void> deleteActivity(FeedActivityItem item) async {
-    final previous = data?.activities;
-    if (previous == null ||
+    final shown = data?.activities;
+    if (shown == null ||
         !authViewModel.session.isAuthenticated ||
         !_deletingIds.add(item.id)) {
       return;
     }
     data = data!.copyWith(
-      activities: previous.where((a) => a.id != item.id).toList(),
+      activities: shown.where((a) => a.id != item.id).toList(),
     );
     notifyListeners();
 
     try {
       await userRepository.deleteActivity(item.id);
     } catch (_) {
-      data = data?.copyWith(activities: previous);
+      data = data?.copyWith(
+        activities: [
+          for (final a in data!.activities)
+            if (a.id != item.id) a,
+          item,
+        ]..sort(FeedActivityItem.newestFirst),
+      );
       rethrow;
     } finally {
       _deletingIds.remove(item.id);

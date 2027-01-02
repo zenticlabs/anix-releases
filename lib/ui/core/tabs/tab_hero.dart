@@ -1,4 +1,3 @@
-import 'package:anix/ui/core/tabs/tab_part.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -41,7 +40,7 @@ class TabHero extends StatelessWidget {
           left: 0,
           right: 0,
           bottom: _belowPicture,
-          child: TabPart(TabPartKind.picture, child: picture!),
+          child: picture!,
         ),
       Positioned(
         left: 16,
@@ -50,30 +49,27 @@ class TabHero extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            TabPart(TabPartKind.cover, child: leading),
+            leading,
             const SizedBox(width: 14),
             Expanded(
-              child: TabPart(
-                TabPartKind.text,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    titles ??
-                        Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 26,
-                            height: 1.14,
-                            fontWeight: FontWeight.w800,
-                            color: AppTheme.textPrimary,
-                          ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  titles ??
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 26,
+                          height: 1.14,
+                          fontWeight: FontWeight.w800,
+                          color: AppTheme.textPrimary,
                         ),
-                    const SizedBox(height: 2),
-                    line,
-                  ],
-                ),
+                      ),
+                  const SizedBox(height: 2),
+                  line,
+                ],
               ),
             ),
           ],

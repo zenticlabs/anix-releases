@@ -4,9 +4,9 @@ import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/options_sheet.dart';
 import 'package:anix/ui/core/widgets/sheet_drag_handle.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.dart';
-import 'package:anix/ui/features/anix_forum/views/widgets/anix_options_sheet.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_type_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -51,7 +51,7 @@ class _AniXWriteSheetState extends State<AniXWriteSheet> {
 
   Future<void> _pickAudience() async {
     final l10n = context.l10n;
-    final isPrivate = await showAniXOptions<bool>(
+    final isPrivate = await showOptionsSheet<bool>(
       context,
       title: l10n.aniXWhoSees,
       selected: _draft.isPrivate,

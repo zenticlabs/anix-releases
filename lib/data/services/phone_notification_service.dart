@@ -21,7 +21,14 @@ class ScheduledEpisodeAlert {
   final String body;
 }
 
-typedef ForumAlertPosition = ({int checkedAt, int changedAt});
+/// When AniX's forum was asked for news, and the newest of what it told: the
+/// change of a thread, in seconds, and the number of an announcement (null
+/// before the first answer).
+typedef ForumAlertPosition = ({
+  int checkedAt,
+  int changedAt,
+  int? announcement,
+});
 
 /// Raw I/O for the notifications shown on the phone: the local-notification
 /// plugin (episodes scheduled at airing time, AniList inbox items shown at
@@ -43,9 +50,12 @@ class PhoneNotificationService {
   static const _scheduledKey = 'anix_episode_alerts_scheduled';
   static const _airingKey = 'anix_episode_alerts_airing';
   static const _permissionAskedKey = 'anix_phone_notifications_asked';
+  static const _turnedDownKey = 'anix_phone_notifications_turned_down';
   static const _lastInboxIdKey = 'anix_phone_notifications_last_inbox_id';
   static const _forumCheckedKey = 'anix_forum_alerts_checked_at';
   static const _forumChangedKey = 'anix_forum_alerts_changed_at';
+  static const _forumAnnouncementKey = 'anix_forum_alerts_announcement';
+  static const _announcementsKey = 'anix_announcement_alerts';
 
   /// Unique name of the periodic background check.
   static const backgroundTask = 'anix_episode_alerts_refresh';
@@ -53,6 +63,7 @@ class PhoneNotificationService {
   static const _channelId = 'new_episodes';
   static const _inboxChannelId = 'anilist_activity';
   static const forumChannelId = 'anix_forum';
+  static const announcementsChannelId = 'anix_announcements';
 
   bool _initialized = false;
 
@@ -134,6 +145,14 @@ class PhoneNotificationService {
   Future<void> markPermissionAsked() async =>
       (await _prefs).setBool(_permissionAskedKey, true);
 
+  /// Whether the user said no to them in the app, which Android may allow all
+  /// the same (up to Android 12 it does without asking).
+  Future<bool> wereTurnedDown() async =>
+      (await _prefs).getBool(_turnedDownKey) ?? false;
+
+  Future<void> saveTurnedDown(bool value) async =>
+      (await _prefs).setBool(_turnedDownKey, value);
+
   /// Id of the newest AniList notification already shown or seen.
   Future<int?> getLastInboxId() async => (await _prefs).getInt(_lastInboxIdKey);
 
@@ -146,12 +165,12 @@ class PhoneNotificationService {
     }
   }
 
-  /// When AniX's forum was asked for news and the newest one told, in seconds.
   Future<ForumAlertPosition> getForumPosition() async {
     final prefs = await _prefs;
     return (
       checkedAt: prefs.getInt(_forumCheckedKey) ?? 0,
       changedAt: prefs.getInt(_forumChangedKey) ?? 0,
+      announcement: prefs.getInt(_forumAnnouncementKey),
     );
   }
 
@@ -160,11 +179,22 @@ class PhoneNotificationService {
     if (position == null) {
       await prefs.remove(_forumCheckedKey);
       await prefs.remove(_forumChangedKey);
+      await prefs.remove(_forumAnnouncementKey);
     } else {
       await prefs.setInt(_forumCheckedKey, position.checkedAt);
       await prefs.setInt(_forumChangedKey, position.changedAt);
+      if (position.announcement case final id?) {
+        await prefs.setInt(_forumAnnouncementKey, id);
+      }
     }
   }
+
+  /// Whether AniX's announcements show on the phone (on by default).
+  Future<bool> areAnnouncementsEnabled() async =>
+      (await _prefs).getBool(_announcementsKey) ?? true;
+
+  Future<void> setAnnouncementsEnabled(bool value) async =>
+      (await _prefs).setBool(_announcementsKey, value);
 
   AndroidFlutterLocalNotificationsPlugin? get _android => _plugin
       .resolvePlatformSpecificImplementation<

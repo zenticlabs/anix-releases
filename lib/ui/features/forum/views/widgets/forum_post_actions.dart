@@ -4,8 +4,7 @@ import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_like_button.dart';
 import 'package:flutter/material.dart';
 
-/// What the viewer can do with a comment: like it, answer it and, at the far
-/// end, report it or delete their own.
+/// What the viewer does most with a comment: like it and answer it.
 class ForumPostActions extends StatelessWidget {
   const ForumPostActions({
     super.key,
@@ -13,8 +12,6 @@ class ForumPostActions extends StatelessWidget {
     required this.likeCount,
     this.onLike,
     this.onReply,
-    this.onReport,
-    this.onDelete,
   });
 
   final bool isLiked;
@@ -25,12 +22,6 @@ class ForumPostActions extends StatelessWidget {
 
   /// Null when the thread is locked.
   final VoidCallback? onReply;
-
-  /// Null for the viewer's own.
-  final VoidCallback? onReport;
-
-  /// Only for the viewer's own; null while it is being deleted too.
-  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) => Row(
@@ -68,53 +59,29 @@ class ForumPostActions extends StatelessWidget {
                 ),
               ),
       ),
-      if (onReport case final onReport?) ForumReportButton(onPressed: onReport),
-      if (onDelete case final onDelete?)
-        ForumPostIconButton(
-          icon: AppIcons.delete,
-          tooltip: context.l10n.deleteComment,
-          onPressed: onDelete,
-        ),
     ],
   );
 }
 
-/// Reports a post on AniList's site.
-class ForumReportButton extends StatelessWidget {
-  const ForumReportButton({super.key, required this.onPressed});
+/// Opens what else can be done with a post, beside its author's name: Google
+/// Play wants reporting easy to find.
+class ForumMoreButton extends StatelessWidget {
+  const ForumMoreButton({super.key, required this.onPressed});
 
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) => ForumPostIconButton(
-    icon: AppIcons.report,
-    tooltip: context.l10n.report,
-    onPressed: onPressed,
-  );
-}
-
-/// A quiet icon among what can be done with a post.
-class ForumPostIconButton extends StatelessWidget {
-  const ForumPostIconButton({
-    super.key,
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) => IconButton(
     onPressed: onPressed,
-    icon: Icon(icon, size: 17),
+    icon: const Icon(AppIcons.more, size: 18),
     color: AppTheme.textMuted,
+    // The dots end where the text under them does.
+    alignment: Alignment.centerRight,
+    padding: EdgeInsets.zero,
     style: IconButton.styleFrom(
       minimumSize: const Size.square(44),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
     ),
-    tooltip: tooltip,
+    tooltip: context.l10n.moreOptions,
   );
 }

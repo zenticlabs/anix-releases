@@ -12,7 +12,6 @@ void main() {
 
   Widget block({VoidCallback? onTapAvatar}) => wrapCardForTest(
     child: ProfileIdentityBlock(
-      centered: true,
       data: data,
       isOwnProfile: true,
       aboutExpanded: false,

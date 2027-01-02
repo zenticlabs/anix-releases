@@ -102,8 +102,7 @@ void main() {
     );
     expect(repo.discoverCalls, 1);
     expect(repo.lastSeason, MediaSeason.summer);
-    expect(repo.lastSeasonYear, 2026);
-    expect(repo.lastYears, isNull);
+    expect(repo.lastYears, const YearRange.single(2026));
     expect(repo.lastSort, ['POPULARITY_DESC']);
     expect(vm.isLoading, isFalse);
     vm.dispose();
@@ -175,7 +174,6 @@ void main() {
 class _RecordingMediaRepository extends FakeMediaRepository {
   List<String>? lastSort;
   MediaSeason? lastSeason;
-  int? lastSeasonYear;
   YearRange? lastYears;
   String? lastSearch;
   bool? lastOptional;
@@ -186,7 +184,7 @@ class _RecordingMediaRepository extends FakeMediaRepository {
   Future<MediaPageResult> discoverMedia({
     int page = 1,
     int perPage = 20,
-    MediaType type = MediaType.anime,
+    MediaType? type,
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
@@ -194,7 +192,6 @@ class _RecordingMediaRepository extends FakeMediaRepository {
     List<String>? formats,
     String? status,
     MediaSeason? season,
-    int? seasonYear,
     YearRange? years,
     List<String> sort = const ['TRENDING_DESC', 'POPULARITY_DESC'],
     bool forceRefresh = false,
@@ -202,7 +199,6 @@ class _RecordingMediaRepository extends FakeMediaRepository {
   }) async {
     lastSort = sort;
     lastSeason = season;
-    lastSeasonYear = seasonYear;
     lastYears = years;
     lastSearch = search;
     lastOptional = optional;

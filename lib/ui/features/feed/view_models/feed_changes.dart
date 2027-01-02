@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/data/repositories/user_repository.dart';
+import 'package:anix/domain/models/feed_audience.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/social_change.dart';
 import 'package:anix/ui/features/feed/view_models/feed_selection.dart';
@@ -27,6 +28,32 @@ mixin FeedChanges on FeedSelection, WatchingNowTurns {
   /// Who the viewer follows changed: the whole feed is read again.
   @protected
   bool followsStale = false;
+
+  /// What the viewer did since what is on its way was asked for.
+  final List<SocialChange> _sinceLoad = [];
+
+  /// Call as AniList is asked: [withChangesSinceLoad] counts from here.
+  @protected
+  void forgetChanges() => _sinceLoad.clear();
+
+  /// [items], which AniList may have answered before the viewer's last
+  /// changes, with them made.
+  @protected
+  List<FeedActivityItem> withChangesSinceLoad(
+    List<FeedActivityItem> items, {
+    required FeedAudience audience,
+  }) => _sinceLoad.fold(
+    items,
+    (items, change) => switch (change) {
+      ActivityChanged() => change.applyTo(items),
+      ActivityDeleted(:final activityId) => items.without(activityId),
+      ActivityPosted(:final activity) when audience.includesViewer => [
+        activity,
+        ...items.without(activity.id),
+      ],
+      _ => items,
+    },
+  );
 
   Future<void> loadFeed({bool force = false});
 
@@ -60,6 +87,7 @@ mixin FeedChanges on FeedSelection, WatchingNowTurns {
   }
 
   void _onSocialChange(SocialChange change) {
+    _sinceLoad.add(change);
     switch (change) {
       case ActivityChanged():
         updateLists(change.applyTo);

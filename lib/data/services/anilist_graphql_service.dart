@@ -279,7 +279,8 @@ class AniListGraphqlService {
     }
 
     final cost = AniListRateLimiter.costOf(document);
-    if (!await _rateLimiter.acquire(maxWait: maxWait, cost: cost)) {
+    final sentIn = await _rateLimiter.acquire(maxWait: maxWait, cost: cost);
+    if (sentIn == null) {
       throw AniListException(
         AniListErrorCode.rateLimited,
         statusCode: 429,
@@ -297,6 +298,7 @@ class AniListGraphqlService {
     }
 
     _rateLimiter.recordResponse(
+      sentIn: sentIn,
       limit: int.tryParse(response.headers['x-ratelimit-limit'] ?? ''),
       remaining: int.tryParse(response.headers['x-ratelimit-remaining'] ?? ''),
     );

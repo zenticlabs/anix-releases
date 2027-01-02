@@ -12,7 +12,7 @@ Media _media(int id, String title) => Media.fromJson({
 });
 
 void main() {
-  testWidgets('titles take turns, with the score always in one place', (
+  testWidgets('a swipe changes the title, and nothing else does', (
     tester,
   ) async {
     final opened = <int>[];
@@ -37,7 +37,11 @@ void main() {
     );
     final place = tester.getTopRight(find.byType(StarScore));
 
-    await tester.pump(const Duration(seconds: 6));
+    await tester.pump(const Duration(seconds: 30));
+    expect(find.textContaining('#1 A title'), findsOneWidget);
+
+    await tester.drag(find.byType(ExploreHero), const Offset(-120, 0));
+    await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('#2 Short'), findsOneWidget);
     expect(tester.getTopRight(find.byType(StarScore)), place);

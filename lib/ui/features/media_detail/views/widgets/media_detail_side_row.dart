@@ -10,16 +10,12 @@ class MediaDetailSideRow extends StatelessWidget {
     required this.height,
     required this.itemCount,
     required this.itemBuilder,
-    this.topGap = 24,
-    this.spacing = 12,
   });
 
   final String title;
   final double height;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
-  final double topGap;
-  final double spacing;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +23,7 @@ class MediaDetailSideRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: topGap),
+        const SizedBox(height: 24),
         Padding(padding: inset, child: MediaDetailSectionTitle(title)),
         const SizedBox(height: 12),
         SizedBox(
@@ -36,7 +32,7 @@ class MediaDetailSideRow extends StatelessWidget {
             padding: inset,
             scrollDirection: Axis.horizontal,
             itemCount: itemCount,
-            separatorBuilder: (_, _) => SizedBox(width: spacing),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: itemBuilder,
           ),
         ),

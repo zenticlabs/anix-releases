@@ -147,26 +147,6 @@ void main() {
             FormatStat(format: 'TV', count: 107),
             FormatStat(format: 'MOVIE', count: 14),
           ],
-          lengths: [
-            LengthStat(
-              length: '1',
-              count: 16,
-              meanScore: 68.0,
-              minutesWatched: 1591,
-            ),
-            LengthStat(
-              length: '7-16',
-              count: 76,
-              meanScore: 67.4,
-              minutesWatched: 23590,
-            ),
-            LengthStat(
-              length: '17-28',
-              count: 27,
-              meanScore: 74.8,
-              minutesWatched: 15398,
-            ),
-          ],
           releaseYears: [
             ReleaseYearStat(
               releaseYear: 1995,
@@ -200,38 +180,13 @@ void main() {
             ),
           ],
           studios: [
-            StudioStat(studioId: 1, name: 'MAPPA', count: 13, meanScore: 80.8),
-            StudioStat(
-              studioId: 2,
-              name: 'Madhouse',
-              count: 12,
-              meanScore: 81.7,
-            ),
-            StudioStat(studioId: 3, name: 'Bones', count: 10, meanScore: 79.4),
-            StudioStat(
-              studioId: 4,
-              name: 'A-1 Pictures',
-              count: 9,
-              meanScore: 78.3,
-            ),
-            StudioStat(
-              studioId: 5,
-              name: 'Kyoto Animation',
-              count: 8,
-              meanScore: 85.1,
-            ),
-            StudioStat(
-              studioId: 6,
-              name: 'Ufotable',
-              count: 7,
-              meanScore: 84.0,
-            ),
-            StudioStat(
-              studioId: 7,
-              name: 'Wit Studio',
-              count: 6,
-              meanScore: 82.4,
-            ),
+            StudioStat(name: 'MAPPA', count: 13, meanScore: 80.8),
+            StudioStat(name: 'Madhouse', count: 12, meanScore: 81.7),
+            StudioStat(name: 'Bones', count: 10, meanScore: 79.4),
+            StudioStat(name: 'A-1 Pictures', count: 9, meanScore: 78.3),
+            StudioStat(name: 'Kyoto Animation', count: 8, meanScore: 85.1),
+            StudioStat(name: 'Ufotable', count: 7, meanScore: 84.0),
+            StudioStat(name: 'Wit Studio', count: 6, meanScore: 82.4),
           ],
         ),
       );

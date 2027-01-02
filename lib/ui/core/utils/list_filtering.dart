@@ -7,7 +7,8 @@ export 'package:anix/domain/utils/media_list_query.dart';
 
 /// Narrowing a list by status, filters and search, and ordering it: what My
 /// List and the lists of other people's profiles have in common. What it
-/// derives is kept until the next [notifyListeners].
+/// derives from the titles is kept while they and the list on screen are the
+/// same ([listKey]); what the filters leave, until the next [notifyListeners].
 mixin ListFiltering on ChangeNotifier {
   /// Every entry of the type on screen (anime or manga).
   List<MediaListEntry> get allEntries;
@@ -74,28 +75,45 @@ mixin ListFiltering on ChangeNotifier {
   set viewMode(ListViewMode value) => _viewMode = value;
 
   List<MediaListEntry>? _statusEntries;
+  List<MediaListEntry>? _matchingEntries;
   List<MediaListEntry>? _filteredEntries;
   List<String>? _availableFormats;
   final Map<MediaListStatus?, int> _statusCounts = {};
 
-  @override
-  void notifyListeners() {
+  /// Tells one list on screen from another. The titles go by identity: an edit
+  /// makes a new list, typing a search doesn't.
+  @protected
+  Object get listKey => (allEntries, _selectedStatus);
+
+  Object? _derivedFrom;
+
+  void _dropOutdated() {
+    final key = listKey;
+    if (key == _derivedFrom) return;
+    _derivedFrom = key;
     _statusEntries = null;
-    _filteredEntries = null;
     _availableFormats = null;
     _statusCounts.clear();
+  }
+
+  @override
+  void notifyListeners() {
+    _matchingEntries = null;
+    _filteredEntries = null;
     super.notifyListeners();
   }
 
   /// The entries of the list on screen, before the filters.
-  List<MediaListEntry> get statusEntries =>
-      _statusEntries ??= selectStatusEntries();
+  List<MediaListEntry> get statusEntries {
+    _dropOutdated();
+    return _statusEntries ??= selectStatusEntries();
+  }
 
   @protected
   List<MediaListEntry> selectStatusEntries() =>
       MediaListQuery.entriesForStatus(allEntries, _selectedStatus);
 
-  /// Which entries go last, see [MediaListQuery.filterAndSort].
+  /// Which entries go last, see [MediaListQuery.sort].
   @protected
   bool Function(MediaListEntry entry)? get sinks =>
       _selectedStatus == null ? null : (entry) => entry.isWaiting;
@@ -104,16 +122,26 @@ mixin ListFiltering on ChangeNotifier {
   @protected
   Map<int, int> get recommendedRank => const {};
 
-  List<MediaListEntry> get filteredEntries =>
-      _filteredEntries ??= MediaListQuery.filterAndSort(
-        _withTags(_tagFilter),
+  /// What the filters leave, in no order: enough to count them, and the order
+  /// costs more than all the rest.
+  List<MediaListEntry> get matchingEntries => _matchingEntries ??= [
+    for (final entry in _withTags(_tagFilter))
+      if (MediaListQuery.matchesFilters(
+        entry,
         quickFilter: _quickFilter,
         formatFilter: _formatFilter,
         genreFilters: _genreFilters,
         excludedGenres: _excludedGenres,
         searchQuery: _filterQuery,
-        sortOption: _sortOption,
-        sortAscending: _sortAscending,
+      ))
+        entry,
+  ];
+
+  List<MediaListEntry> get filteredEntries =>
+      _filteredEntries ??= MediaListQuery.sort(
+        matchingEntries,
+        by: _sortOption,
+        ascending: _sortAscending,
         sinks: sinks,
         recommendedRank: _sortOption == ListSortOption.recommended
             ? recommendedRank
@@ -127,24 +155,32 @@ mixin ListFiltering on ChangeNotifier {
       _excludedGenres.isNotEmpty ||
       _tagFilter.isActive;
 
-  int get activeFilterCount =>
-      (_quickFilter == ListQuickFilter.all ? 0 : 1) +
-      (_formatFilter == null ? 0 : 1) +
-      _genreFilters.length +
-      _excludedGenres.length +
-      _tagFilter.count;
+  /// Tells the filters in use from any others.
+  Object get filterKey {
+    String all(Set<String> picks) => (picks.toList()..sort()).join('\n');
+    return (
+      _quickFilter,
+      _formatFilter,
+      (all(_genreFilters), all(_excludedGenres)),
+      (all(_tagFilter.included), all(_tagFilter.excluded)),
+    );
+  }
 
-  List<String> get availableFormats =>
-      _availableFormats ??= MediaListQuery.availableFormats(allEntries);
+  List<String> get availableFormats {
+    _dropOutdated();
+    return _availableFormats ??= MediaListQuery.availableFormats(allEntries);
+  }
 
   /// Genres of the list being shown, with how many of its titles have each.
   Map<String, int> get genreCounts => MediaListQuery.genreCounts(statusEntries);
 
-  int get newEpisodesCountInStatus =>
-      statusEntries.where(MediaListQuery.hasNewEpisode).length;
-
-  int countForStatus(MediaListStatus? status) => _statusCounts[status] ??=
-      MediaListQuery.countForStatus(allEntries, status);
+  int countForStatus(MediaListStatus? status) {
+    _dropOutdated();
+    return _statusCounts[status] ??= MediaListQuery.countForStatus(
+      allEntries,
+      status,
+    );
+  }
 
   /// How many titles these filters would leave.
   int previewFilterCount({
@@ -201,16 +237,12 @@ mixin ListFiltering on ChangeNotifier {
     Set<String> genreFilters = const {},
     Set<String> excludedGenres = const {},
     TagFilter tags = TagFilter.none,
-    ListSortOption? sortOption,
-    bool? sortAscending,
   }) {
     _quickFilter = quickFilter;
     _formatFilter = formatFilter;
     _genreFilters = Set.unmodifiable(genreFilters);
     _excludedGenres = Set.unmodifiable(excludedGenres);
     _tagFilter = tags;
-    _sortOption = sortOption ?? _sortOption;
-    _sortAscending = sortAscending ?? _sortAscending;
     notifyListeners();
   }
 

@@ -42,6 +42,7 @@ class _NotificationSettingsViewState extends State<NotificationSettingsView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       widget.viewModel.loadPreferences();
       widget.phoneNotificationsViewModel?.refreshAllowed();
+      widget.phoneNotificationsViewModel?.loadAnnouncements();
     });
   }
 
@@ -101,7 +102,7 @@ class _NotificationSettingsViewState extends State<NotificationSettingsView> {
           final prefs = vm.preferences;
 
           if (vm.isLoadingPreferences && prefs == null) {
-            return const MyListSkeleton(itemCount: 5);
+            return const CoverCardListSkeleton(itemCount: 5);
           }
 
           if (vm.preferencesError != null && prefs == null) {
@@ -193,6 +194,8 @@ class _NotificationSettingsViewState extends State<NotificationSettingsView> {
                     ),
                   ],
                 ),
+                if (widget.phoneNotificationsViewModel case final phone?)
+                  _AniXSection(viewModel: phone),
               ],
             ),
           );
@@ -200,6 +203,41 @@ class _NotificationSettingsViewState extends State<NotificationSettingsView> {
       ),
     );
   }
+}
+
+/// What comes from AniX itself, kept on this phone.
+class _AniXSection extends StatelessWidget {
+  const _AniXSection({required this.viewModel});
+
+  final PhoneNotificationsViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: viewModel,
+    builder: (context, _) {
+      final announcements = viewModel.announcements;
+      if (announcements == null) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.only(top: 20),
+        child: SettingsSection(
+          title: 'AniX',
+          dividerIndent: 16,
+          children: [
+            _PreferenceSwitchTile(
+              title: context.l10n.notifAnnouncements,
+              subtitle: context.l10n.notifAnnouncementsSubtitle,
+              value: announcements,
+              enabled: true,
+              onChanged: (value) {
+                unawaited(HapticFeedback.selectionClick());
+                unawaited(viewModel.setAnnouncements(value));
+              },
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 class _PreferenceSwitchTile extends StatelessWidget {

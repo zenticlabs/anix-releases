@@ -1,12 +1,12 @@
 import 'package:anix/domain/models/feed_activity_deck_group.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/tabs/tab_card.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
 import 'package:anix/ui/features/feed/views/activity_replies_sheet.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_action.dart';
-import 'package:anix/ui/features/feed/views/widgets/feed_activity_card.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_activity_user_header.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_deck_mosaic.dart';
 import 'package:flutter/material.dart';
@@ -103,7 +103,20 @@ class FeedDeckHeader extends StatelessWidget {
       ),
     );
 
-    final trailing = (selectionMode && canSelect) || hasSelection
+    final isPicking = (selectionMode && canSelect) || hasSelection;
+    final time = Text(
+      isPicking
+          ? _timeRange(l10n)
+          : formatActivityRelativeTime(l10n, group.latest.createdDate, now),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: const TextStyle(
+        fontSize: 12,
+        color: AppTheme.textMuted,
+        fontFeatures: AppTheme.tabularFigures,
+      ),
+    );
+    final trailing = isPicking
         ? Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -120,7 +133,7 @@ class FeedDeckHeader extends StatelessWidget {
               ),
             ],
           )
-        : expandToggle;
+        : time;
 
     final socialColor = group.totalReplies > 0
         ? scheme.primary
@@ -131,43 +144,42 @@ class FeedDeckHeader extends StatelessWidget {
 
     final hasReactions = group.totalReplies > 0 || group.totalLikes > 0;
 
+    final picture = Stack(
+      fit: StackFit.expand,
+      children: [
+        if (isMultiTitle)
+          // Positioned: the covers never set the card's height.
+          Positioned.fill(
+            child: FeedDeckMosaic(
+              media: [for (final title in titles) ?title.media],
+            ),
+          )
+        else
+          MediaCover(
+            imageUrl: media.bestCover,
+            coverColorHex: media.coverColorHex,
+            borderRadius: 0,
+          ),
+        if (!selectionMode && !isMultiTitle)
+          Positioned.fill(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(onTap: () => onTapMedia(media)),
+            ),
+          ),
+      ],
+    );
+
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 138),
+        constraints: const BoxConstraints(minHeight: 136),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(
-                width: 96,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (isMultiTitle)
-                      // Positioned: the covers never set the card's height.
-                      Positioned.fill(
-                        child: FeedDeckMosaic(
-                          media: [for (final title in titles) ?title.media],
-                        ),
-                      )
-                    else
-                      MediaCover(
-                        imageUrl: media.bestCover,
-                        coverColorHex: media.coverColorHex,
-                        borderRadius: 0,
-                      ),
-                    if (!selectionMode && !isMultiTitle)
-                      Positioned.fill(
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(onTap: () => onTapMedia(media)),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+              TabCardCover(child: picture),
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 12, 4, 2),
@@ -183,8 +195,6 @@ class FeedDeckHeader extends StatelessWidget {
                           children: [
                             FeedActivityUserHeader(
                               user: group.user,
-                              avatarSize: FeedActivityCard.cardAvatarSize,
-                              avatarRadius: FeedActivityCard.cardAvatarRadius,
                               onTap: selectionMode ? null : onTapUser,
                               trailing: trailing,
                             ),
@@ -213,16 +223,12 @@ class FeedDeckHeader extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
-                              _timeRange(l10n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppTheme.textMuted,
-                                fontFeatures: AppTheme.tabularFigures,
-                              ),
-                            ),
+                            child: isPicking
+                                ? time
+                                : Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: expandToggle,
+                                  ),
                           ),
                           if (!isMultiTitle || hasReactions)
                             FadeTransition(

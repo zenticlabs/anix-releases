@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/l10n/app_localizations.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/onboarding_view_model.dart';
 import 'package:anix/ui/features/auth/views/onboarding_view.dart';
@@ -36,7 +35,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         home: OnboardingView(
           viewModel: OnboardingViewModel(
             mediaRepository: FakeMediaRepository(),
@@ -66,7 +65,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         home: OnboardingView(
           viewModel: OnboardingViewModel(
             mediaRepository: FakeMediaRepository(),
@@ -111,7 +110,7 @@ void main() {
     await vm.loadTitles();
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -186,6 +185,37 @@ void main() {
     await pumpSlides(tester, reducedMotion: true);
     await tester.pump(const Duration(seconds: 20));
     expect(card(tester).topic, OnboardingTopic.track);
+  });
+
+  testWidgets('no picture is fetched while the app is out of sight', (
+    tester,
+  ) async {
+    final binding = tester.binding;
+    // Without what other tests asked for.
+    binding.imageCache
+      ..clear()
+      ..clearLiveImages();
+    await pumpSlides(tester);
+    addTearDown(
+      () => binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed),
+    );
+    // None ever arrives in a test: each one asked for stays pending.
+    int asked() => binding.imageCache.pendingImageCount;
+    final before = asked();
+
+    binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump(const Duration(seconds: 20));
+    expect(asked(), before);
+
+    binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.hidden)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 5));
+    expect(asked(), greaterThan(before), reason: 'the next slide is coming');
   });
 
   testWidgets('creating an account opens AniList', (tester) async {

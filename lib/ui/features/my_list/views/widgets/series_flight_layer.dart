@@ -39,8 +39,6 @@ class SeriesFlightLayer extends StatefulWidget {
 }
 
 class _SeriesFlightLayerState extends State<SeriesFlightLayer> {
-  static const _cardRadius = 20.0;
-
   final _childKey = GlobalKey();
   List<_Flight> _flights = const [];
 
@@ -48,6 +46,8 @@ class _SeriesFlightLayerState extends State<SeriesFlightLayer> {
   Rect? _card;
   Rect? _viewport;
   double _last = 0;
+
+  double get _cardRadius => widget.from?.cardRadius ?? 0;
 
   @override
   void initState() {
@@ -106,10 +106,8 @@ class _SeriesFlightLayerState extends State<SeriesFlightLayer> {
           media: media,
           from: start,
           to: to,
-          fromRadius: (start.left - bounds.left).abs() < 2
-              ? const BorderRadius.horizontal(
-                  left: Radius.circular(_cardRadius),
-                )
+          fromRadius: own != null && media.id == first.id
+              ? BorderRadius.horizontal(left: Radius.circular(_cardRadius))
               : BorderRadius.zero,
           toRadius: BorderRadius.circular(page.radiusOf(id)),
           onCard: own != null,
@@ -219,8 +217,8 @@ class _Flight {
     required this.id,
     required this.order,
     required this.media,
-    required this.from,
-    required this.to,
+    required Rect from,
+    required Rect to,
     required this.fromRadius,
     required this.toRadius,
     required this.onCard,
@@ -230,8 +228,6 @@ class _Flight {
   final Object id;
   final int order;
   final Media media;
-  final Rect from;
-  final Rect to;
   final BorderRadius fromRadius;
   final BorderRadius toRadius;
 

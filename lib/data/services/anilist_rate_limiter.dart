@@ -53,8 +53,6 @@ class AniListRateLimiter {
   /// When the requests waiting for quota go out; null when none waits.
   ValueListenable<DateTime?> get waitingUntil => _waitingUntil;
 
-  int get limit => _limit;
-
   /// Points [document] costs: its number of top-level fields.
   static int costOf(String document) {
     var braces = 0;
@@ -127,19 +125,20 @@ class AniListRateLimiter {
   }
 
   /// Waits until fewer than [maxConcurrent] requests are on the wire and
-  /// [cost] points fit, and records them: pair it with [exit]. Returns false,
-  /// taking nothing, when the wait for points would exceed [maxWait].
+  /// [cost] points fit, and records them: pair it with [exit]. Returns the
+  /// window they count in, for [recordResponse]; null, taking nothing, when
+  /// the wait for points would exceed [maxWait].
   ///
   /// The place comes first, so each request sees what the answers before it
   /// told about the quota; one that has to wait for points gives it back, so
   /// it doesn't hold up those that would rather give up.
-  Future<bool> acquire({required Duration maxWait, int cost = 1}) async {
+  Future<DateTime?> acquire({required Duration maxWait, int cost = 1}) async {
     while (true) {
       await _enter();
       final delay = delayForNextRequest(cost);
       if (delay == Duration.zero) break;
       exit();
-      if (delay > maxWait) return false;
+      if (delay > maxWait) return null;
       _sleeping++;
       _waitingUntil.value = _now().add(delay);
       try {
@@ -148,9 +147,8 @@ class AniListRateLimiter {
         if (--_sleeping == 0) _waitingUntil.value = null;
       }
     }
-    _windowStart ??= _now();
     _used += cost;
-    return true;
+    return _windowStart ??= _now();
   }
 
   /// Gives back the points of a request that never reached AniList (no
@@ -158,15 +156,16 @@ class AniListRateLimiter {
   /// surface as rate-limit errors.
   void release([int cost = 1]) => _used = math.max(0, _used - cost);
 
-  /// Syncs with the server's view of the current window. Only ever raises
-  /// the count: a lower one may just be an older response arriving late.
-  void recordResponse({int? limit, int? remaining}) {
+  /// Syncs with the server's view of the current window; what was left in an
+  /// earlier one ([sentIn]) says nothing of it. Only ever raises the count: a
+  /// lower one may just be an older response arriving late.
+  void recordResponse({required DateTime sentIn, int? limit, int? remaining}) {
     if (limit != null && limit > 0) _limit = limit;
     if (remaining == null) return;
     _roll();
+    if (sentIn != _windowStart) return;
     final serverUsed = _limit - remaining;
     if (serverUsed <= _used) return;
-    _windowStart ??= _now();
     _used = serverUsed;
   }
 }

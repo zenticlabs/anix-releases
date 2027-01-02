@@ -12,25 +12,27 @@ import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/author_line.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/inline_error_banner.dart';
+import 'package:anix/ui/core/widgets/options_sheet.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_thread_view_model.dart';
 import 'package:anix/ui/features/anix_forum/views/anix_team_answer_sheet.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_conversation.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_notice_sheet.dart';
-import 'package:anix/ui/features/anix_forum/views/widgets/anix_options_sheet.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_progress_block.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_reply_tile.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_team_options.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_want_button.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_load_more_footer.dart';
 import 'package:anix/ui/features/forum/views/forum_reply_sheet.dart';
+import 'package:anix/ui/features/forum/views/widgets/copy_post_text.dart';
+import 'package:anix/ui/features/forum/views/widgets/forum_conversation_view.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_date.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_reply_bar.dart';
 import 'package:anix/ui/features/reviews/views/widgets/review_block_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-enum _PostAction { report, block, delete }
+enum _PostAction { copy, report, block, delete }
 
 /// A thread of AniX's forum: what was asked, how it goes, AniX's answer and
 /// the replies. A private one is a conversation instead.
@@ -142,7 +144,8 @@ class _AniXThreadViewState extends State<AniXThreadView> {
 
   /// What can be done with the thread, or with one of its replies.
   Future<void> _more(AniXThread thread, [AniXPost? post]) async {
-    if (_vm.isTeam) {
+    final isTeams = post?.isTeam ?? false;
+    if (_vm.isTeam && !isTeams) {
       return moderateAniXThread(
         context,
         _vm,
@@ -152,10 +155,18 @@ class _AniXThreadViewState extends State<AniXThreadView> {
       );
     }
     final l10n = context.l10n;
-    final isMine = post?.isMine ?? thread.isMine;
-    final action = await showAniXOptions<_PostAction>(
+    final isMine = (post?.isMine ?? thread.isMine) || _vm.isTeam && isTeams;
+    final blocks = post?.blocks ?? thread.blocks;
+    final action = await showOptionsSheet<_PostAction>(
       context,
       options: [
+        if (hasPostText(blocks))
+          (
+            value: _PostAction.copy,
+            icon: AppIcons.copy,
+            label: l10n.copyText,
+            hint: '',
+          ),
         if (isMine)
           (
             value: _PostAction.delete,
@@ -163,7 +174,7 @@ class _AniXThreadViewState extends State<AniXThreadView> {
             label: l10n.delete,
             hint: l10n.aniXDeleteReplyExplanation,
           )
-        else ...[
+        else if (!isTeams) ...[
           (
             value: _PostAction.report,
             icon: AppIcons.report,
@@ -181,6 +192,8 @@ class _AniXThreadViewState extends State<AniXThreadView> {
     );
     if (!mounted) return;
     switch (action) {
+      case _PostAction.copy:
+        await copyPostText(context, blocks);
       case _PostAction.report:
         await _report(post);
       case _PostAction.block:
@@ -194,7 +207,7 @@ class _AniXThreadViewState extends State<AniXThreadView> {
   Future<void> _report(AniXPost? post) async {
     if (!_isSignedIn()) return;
     final l10n = context.l10n;
-    final reason = await showAniXOptions<AniXReportReason>(
+    final reason = await showOptionsSheet<AniXReportReason>(
       context,
       title: l10n.aniXReportTitle,
       confirmLabel: l10n.report,
@@ -447,21 +460,12 @@ class _AniXThreadViewState extends State<AniXThreadView> {
                 onOpenUrl: _openUrl,
                 onLike: () => _tapLight(() => _vm.toggleLike(post)),
                 onReply: thread.isOpen ? () => _reply(thread, post) : null,
-                onReport: post.isMine || post.isTeam || _vm.isTeam
-                    ? null
-                    : () => _more(thread, post),
-                onDelete: post.isMine || _vm.isTeam && post.isTeam
-                    ? () => _delete(post)
-                    : _vm.isTeam
-                    ? () => _more(thread, post)
-                    : null,
+                onMore: () => _more(thread, post),
               );
               if (row.depth > 0 || index == 0) return tile;
-              return Column(
-                children: [
-                  const Divider(height: 13, color: AppTheme.borderSubtle),
-                  tile,
-                ],
+              return Padding(
+                padding: const EdgeInsets.only(top: ForumConversationView.gap),
+                child: tile,
               );
             },
           ),

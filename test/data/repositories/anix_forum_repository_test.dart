@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:anix/data/repositories/anix_forum_repository.dart';
 import 'package:anix/data/services/anix_forum_service.dart';
+import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/domain/models/anix_forum_exception.dart';
 import 'package:anix/domain/models/anix_thread.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +11,7 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_anix_forum.dart';
+import '../../helpers/fake_key_store.dart';
 
 Matcher _fails(AniXForumErrorCode code) =>
     throwsA(isA<AniXForumException>().having((e) => e.code, 'code', code));
@@ -35,8 +37,8 @@ void main() {
       await repository.getMine();
       await repository.getBlocked();
       expect((await repository.getNews()).threads, isEmpty);
-      expect(server.asked, ['GET home'], reason: 'nothing of its own to ask');
-      expect(server.calls.single.key, isNull);
+      expect(server.asked, ['GET home', 'GET news']);
+      expect(server.calls.map((call) => call.key), everyElement(isNull));
       expect(storage.key, isNull);
 
       server.answers['POST threads'] = {'id': 12};
@@ -79,6 +81,37 @@ void main() {
     // What is public still opens.
     await repository.getHome();
     expect(server.calls.single.key, isNull);
+  });
+
+  test("the key outlives the failures of the phone's key store", () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({'anilist_user_id': 7});
+    final keyStore = FakeKeyStore()..main['anix_forum_key_7'] = 'mine';
+    final repository = AniXForumRepository(
+      service: server.service,
+      storage: AuthStorageService(),
+    );
+    addTearDown(repository.close);
+
+    await repository.markSeen(1);
+    keyStore.failures = 1;
+    await repository.markSeen(1);
+    expect(server.calls.map((call) => call.key), [
+      'Bearer mine',
+      'Bearer mine',
+    ]);
+
+    keyStore.isBroken = true;
+    await expectLater(
+      repository.markSeen(1),
+      _fails(AniXForumErrorCode.keyNotSaved),
+    );
+    expect(server.calls, hasLength(2));
+    expect(keyStore.main, {'anix_forum_key_7': 'mine'});
+
+    keyStore.isBroken = false;
+    await repository.markSeen(1);
+    expect(server.calls.last.key, 'Bearer mine');
   });
 
   test('erasing forgets the key only once the server did it', () async {

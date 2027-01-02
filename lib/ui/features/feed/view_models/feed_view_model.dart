@@ -8,6 +8,7 @@ import 'package:anix/domain/models/feed_activity_deck_group.dart';
 import 'package:anix/domain/models/feed_audience.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
+import 'package:anix/domain/models/social_change.dart';
 import 'package:anix/domain/utils/feed_picture.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
@@ -53,9 +54,9 @@ class FeedViewModel extends ChangeNotifier
   @override
   int? get watchingUserId => _authViewModel.session.userId;
 
-  /// Whether what is shown is from an earlier launch, waiting for the fresh
-  /// feed.
-  bool _isSaved = false;
+  /// Whether AniList answered with the feed already, even an empty one: until
+  /// then what shows, if anything, is from an earlier launch.
+  bool _hasLoaded = false;
 
   List<FeedActivityItem> _activities = const [];
   @override
@@ -92,6 +93,9 @@ class FeedViewModel extends ChangeNotifier
   int _page = 1;
   bool _hasNextPage = false;
   bool get hasNextPage => _hasNextPage;
+
+  /// Whether the feed was ever asked for: it waits for its tab to open.
+  bool get hasAsked => _feedRequestId > 0;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -187,14 +191,7 @@ class FeedViewModel extends ChangeNotifier
   Future<void> loadFeed({bool force = false}) async {
     final session = _authViewModel.session;
     if (!session.isAuthenticated) return;
-    if (!force &&
-        (_isLoading ||
-            (!followsStale &&
-                _activities.isNotEmpty &&
-                followingUsers.isNotEmpty &&
-                !_isSaved))) {
-      return;
-    }
+    if (!force && (_isLoading || _hasLoaded && !followsStale)) return;
 
     final requestId = ++_feedRequestId;
     _activityRequestId++;
@@ -205,9 +202,11 @@ class FeedViewModel extends ChangeNotifier
     notifyListeners();
     if (_activities.isEmpty && !force) unawaited(_showSavedFeed(requestId));
 
+    final wasLatestStale = latestStale;
     var reloadsForFollows = false;
     try {
       final audience = _audience;
+      forgetChanges();
       latestStale = false;
       reloadsForFollows = followsStale;
       followsStale = false;
@@ -232,20 +231,24 @@ class FeedViewModel extends ChangeNotifier
       showWatching(
         results[1] as List<FollowingMediaGroup>,
         // Taking over from the saved row must not shuffle it again.
-        keepOrder: _isSaved && !force,
+        keepOrder: !_hasLoaded && !force,
       );
-      _isSaved = false;
+      _hasLoaded = true;
       final activityPage = results[2] as FeedActivitiesPage;
       if (audience.friend == null) notePosters(activityPage.items, fresh: true);
+      final fresh = withChangesSinceLoad(
+        activityPage.items,
+        audience: audience,
+      );
       _others.clear();
       if (audience == _audience) {
-        _activities = activityPage.items;
+        _activities = fresh;
         _hasNextPage = activityPage.hasNextPage;
         _page = activityPage.currentPage;
       } else {
         // Switched meanwhile: the one shown still has to load.
         _others[audience] = (
-          items: activityPage.items,
+          items: fresh,
           page: activityPage.currentPage,
           hasNextPage: activityPage.hasNextPage,
         );
@@ -255,6 +258,7 @@ class FeedViewModel extends ChangeNotifier
       _error = e;
       // Tried again when the tab is next opened.
       if (reloadsForFollows) followsStale = true;
+      if (wasLatestStale) latestStale = true;
     } finally {
       if (requestId == _feedRequestId) {
         _isLoading = false;
@@ -267,6 +271,14 @@ class FeedViewModel extends ChangeNotifier
         }
       }
     }
+  }
+
+  /// The pinned friends and what each one is on, from an earlier launch, for
+  /// who asks before the Feed is opened. Asks AniList nothing.
+  Future<void> showSavedFriends() async {
+    if (_isLoading || _activities.isNotEmpty) return;
+    await _showSavedFeed(_feedRequestId);
+    notifyListeners();
   }
 
   /// Shows the feed of an earlier launch until the fresh one arrives.
@@ -298,7 +310,6 @@ class FeedViewModel extends ChangeNotifier
     _activities = page.items;
     _hasNextPage = page.hasNextPage;
     _page = page.currentPage;
-    _isSaved = true;
     notifyListeners();
   }
 
@@ -314,8 +325,9 @@ class FeedViewModel extends ChangeNotifier
       latestStale = false;
       return;
     }
-    if (_page == 0 || _activities.isEmpty) return;
+    if (_page == 0 || !_hasLoaded) return;
     latestStale = false;
+    forgetChanges();
     final feedId = _feedRequestId;
     try {
       final latest = await _userRepository.getFollowingActivities(
@@ -323,7 +335,13 @@ class FeedViewModel extends ChangeNotifier
         optional: true,
       );
       if (feedId != _feedRequestId || latest.items.isEmpty) return;
-      updateLists((items) => _withLatest(items, latest.items), ownOnly: true);
+      updateLists(
+        (items) => withChangesSinceLoad(
+          _withLatest(items, latest.items),
+          audience: _everyone,
+        ),
+        ownOnly: true,
+      );
       notifyListeners();
     } catch (_) {
       latestStale = true;
@@ -404,7 +422,7 @@ class FeedViewModel extends ChangeNotifier
         if (audience.friend == null) notePosters(page.items, fresh: false);
         _activities = page.after(_activities, (a) => a.id);
         // The first page may be newer than what the tab opened with.
-        if (nextPage == 1) _activities.sort(_newestFirst);
+        if (nextPage == 1) _activities.sort(FeedActivityItem.newestFirst);
         _hasNextPage = page.hasNextPage;
         _page = page.currentPage;
         if (!_hasNextPage || groupedActivities.length >= targetCards) break;
@@ -463,7 +481,9 @@ class FeedViewModel extends ChangeNotifier
       await _userRepository.deleteActivity(item.id);
     } catch (_) {
       updateLists(
-        (items) => [...items, item]..sort(_newestFirst),
+        (items) =>
+            [...items.without(item.id), item]
+              ..sort(FeedActivityItem.newestFirst),
         ownOnly: true,
       );
       rethrow;
@@ -474,12 +494,8 @@ class FeedViewModel extends ChangeNotifier
   }
 
   @override
-  void updateActivity(FeedActivityItem updated) {
-    updateLists(
-      (items) => items.any((a) => a.id == updated.id)
-          ? [for (final a in items) a.id == updated.id ? updated : a]
-          : items,
-    );
+  void changeActivity(ActivityChanged change) {
+    updateLists(change.applyTo);
     notifyListeners();
   }
 
@@ -508,10 +524,5 @@ class FeedViewModel extends ChangeNotifier
     forgetFriend(userId);
     updateLists((items) => items.where((a) => a.user.id != userId).toList());
     if (_audience.friend?.id == userId) unawaited(showAudience(_everyone));
-  }
-
-  static int _newestFirst(FeedActivityItem a, FeedActivityItem b) {
-    final byTime = b.createdAt.compareTo(a.createdAt);
-    return byTime != 0 ? byTime : b.id.compareTo(a.id);
   }
 }

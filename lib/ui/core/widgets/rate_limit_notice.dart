@@ -107,13 +107,13 @@ class _RateLimitNoticeState extends State<RateLimitNotice> {
   Widget _buildStrip(BuildContext context, int seconds) {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final systemBar = MediaQuery.paddingOf(context).bottom;
-    // The bar's height plus the shell's 1 px top border.
-    final barHeight = (NavigationBarTheme.of(context).height ?? 80) + 1;
     final overBar = keyboard == 0 && widget.isOverNavigationBar();
     return Positioned(
       left: 0,
       right: 0,
-      bottom: overBar ? barHeight + systemBar : keyboard,
+      bottom: overBar
+          ? AppTheme.navBarHeight + math.max(systemBar, 12)
+          : keyboard,
       child: IgnorePointer(
         child: Semantics(
           liveRegion: true,

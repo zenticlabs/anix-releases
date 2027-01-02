@@ -40,6 +40,7 @@ DuoComparison duoComparison(
   int percent = 87,
   String me = 'bia',
   String friend = 'rafa',
+  List<DuoGenreShare> genreShares = const [],
 }) => DuoComparison(
   me: UserProfile(id: 1, name: me),
   friend: UserProfile(id: 2, name: friend),
@@ -47,4 +48,18 @@ DuoComparison duoComparison(
   onlyMe: const [],
   onlyFriend: const [],
   compatibilityPercent: percent,
+  affinityBreakdown: const DuoAffinityBreakdown(
+    tastePercent: 0,
+    relativeAlignmentPercent: 0,
+    directAgreementPercent: 0,
+    genreSimilarityPercent: 0,
+    hasGenreSignal: false,
+    catalogOverlapPercent: 0,
+    engagementPercent: 0,
+    sharedFavCount: 0,
+    statusClashCount: 0,
+    scoredCount: 0,
+    sharedActiveCount: 0,
+  ),
+  genreShares: genreShares,
 );

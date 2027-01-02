@@ -54,8 +54,13 @@ class MediaDetailViewModel extends ChangeNotifier with SafeChangeNotifier {
   List<FollowingMediaEntry> _followingEntries = const [];
   List<FollowingMediaEntry> get followingEntries => _followingEntries;
 
-  bool _isLoading = false;
-  bool get isLoading => _isLoading;
+  /// How long the details wait for friends, to come in one go.
+  static const Duration _followingWait = Duration(milliseconds: 400);
+
+  /// Whether friends came after the details were on screen: they go below
+  /// them then, for nothing to move.
+  bool _isFollowingLate = false;
+  bool get isFollowingLate => _isFollowingLate;
 
   /// Whether the full details arrived: until then [media] is the summary the
   /// screen was opened with, so what it lacks isn't known to be missing.
@@ -81,7 +86,6 @@ class MediaDetailViewModel extends ChangeNotifier with SafeChangeNotifier {
   Future<void> loadDetails({bool forceRefresh = false}) async {
     final requestId = ++_requestId;
     final favouriteEdits = _favouriteEdits;
-    _isLoading = true;
     _error = null;
     notifyListeners();
     try {
@@ -101,16 +105,23 @@ class MediaDetailViewModel extends ChangeNotifier with SafeChangeNotifier {
                 .catchError((_) => const <FollowingMediaEntry>[])
           : Future.value(const <FollowingMediaEntry>[]);
 
-      // Details show as soon as they arrive, without waiting for friends.
       final details = await detailsFuture;
+      final inTime = _hasDetails
+          ? null
+          : await followingFuture
+                .then<List<FollowingMediaEntry>?>((entries) => entries)
+                .timeout(_followingWait, onTimeout: () => null);
       if (requestId != _requestId) return;
+      if (!_hasDetails) {
+        _followingEntries = inTime ?? const [];
+        _isFollowingLate = inTime == null;
+      }
       _media = details;
       _reviews = details.reviews;
       _hasDetails = true;
       if (favouriteEdits == _favouriteEdits) {
         _isFavourite = details.isFavourite ?? false;
       }
-      _isLoading = false;
       notifyListeners();
       final following = await followingFuture;
       if (requestId != _requestId) return;
@@ -118,12 +129,8 @@ class MediaDetailViewModel extends ChangeNotifier with SafeChangeNotifier {
     } catch (e) {
       if (requestId != _requestId) return;
       _error = e;
-    } finally {
-      if (requestId == _requestId) {
-        _isLoading = false;
-        notifyListeners();
-      }
     }
+    notifyListeners();
   }
 
   /// The languages the characters are voiced in; none for a manga.

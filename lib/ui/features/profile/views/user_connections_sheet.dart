@@ -194,13 +194,9 @@ class _UserConnectionsSheetState extends State<UserConnectionsSheet> {
                           ),
                           child: Row(
                             children: [
-                              ClipOval(
-                                child: MediaCover(
-                                  imageUrl: user.avatarUrl,
-                                  width: 40,
-                                  height: 40,
-                                  borderRadius: 20,
-                                ),
+                              MediaCover.avatar(
+                                imageUrl: user.avatarUrl,
+                                size: 40,
                               ),
                               const SizedBox(width: 12),
                               Expanded(

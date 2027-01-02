@@ -78,7 +78,6 @@ class OwnProfileHeader extends StatelessWidget {
               ),
             ),
           ProfileIdentityBlock(
-            centered: true,
             data: data,
             isOwnProfile: true,
             onTapAvatar: onTapAvatar,

@@ -8,9 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 class ProfileActivityHeatmap extends StatefulWidget {
-  const ProfileActivityHeatmap({super.key, required this.history});
+  const ProfileActivityHeatmap({super.key, required this.history, this.now});
 
   final List<ActivityHistoryEntry> history;
+
+  /// Today, for tests.
+  final DateTime? now;
 
   @override
   State<ProfileActivityHeatmap> createState() => _ProfileActivityHeatmapState();
@@ -62,15 +65,15 @@ class _ProfileActivityHeatmapState extends State<ProfileActivityHeatmap> {
     super.dispose();
   }
 
-  String _dayKey(DateTime dt) =>
-      '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+  /// The day [days] after [date]: by the calendar, since one with a clock
+  /// change isn't 24 hours long.
+  static DateTime _day(DateTime date, [int days = 0]) =>
+      DateTime(date.year, date.month, date.day + days);
 
   String _formatSelectedLabel(DateTime dt, DateTime today) {
-    final dayOnly = DateTime(dt.year, dt.month, dt.day);
-    final yesterday = today.subtract(const Duration(days: 1));
-    final prefix = dayOnly == today
+    final prefix = dt == today
         ? context.l10n.today
-        : dayOnly == yesterday
+        : dt == _day(today, -1)
         ? context.l10n.yesterday
         : '${_weekdayShort[(dt.weekday - 1).clamp(0, 6)]}, ${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')}';
     final countText = _selectedAmount == 0
@@ -84,24 +87,17 @@ class _ProfileActivityHeatmapState extends State<ProfileActivityHeatmap> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final byDay = <String, ActivityHistoryEntry>{};
-    for (final entry in widget.history) {
-      final dt = entry.dateTime;
-      byDay[_dayKey(dt)] = entry;
-    }
+    final byDay = {
+      for (final entry in widget.history) _day(entry.dateTime): entry,
+    };
 
-    // Build 22 weeks (154 days) ending at the Sunday of current week.
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final daysUntilSunday = DateTime.sunday - today.weekday;
-    final endSunday = today.add(Duration(days: daysUntilSunday));
+    // 22 weeks (154 days) ending at the Sunday of current week.
+    final today = _day(widget.now ?? DateTime.now());
     const totalWeeks = 22;
     const cellSize = 14.0;
     const cellPad = 2.0;
     const colWidth = cellSize + cellPad * 2;
-    final startMonday = endSunday.subtract(
-      const Duration(days: totalWeeks * 7 - 1),
-    );
+    final startMonday = _day(today, 8 - today.weekday - totalWeeks * 7);
 
     Color cellColor(int level, bool isFuture) {
       if (isFuture) return Colors.transparent;
@@ -139,7 +135,7 @@ class _ProfileActivityHeatmapState extends State<ProfileActivityHeatmap> {
                 duration: const Duration(milliseconds: 160),
                 child: _selectedDate != null
                     ? GestureDetector(
-                        key: ValueKey(_dayKey(_selectedDate!)),
+                        key: ValueKey(_selectedDate),
                         onTap: () => setState(() => _selectedDate = null),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -208,9 +204,6 @@ class _ProfileActivityHeatmapState extends State<ProfileActivityHeatmap> {
         children: [
           EdgeFadeOverlay(
             fadeColor: AppTheme.surfaceElevated,
-            fadeLeft: true,
-            fadeRight: false,
-            fadeWidth: 16,
             child: RepaintBoundary(
               child: SingleChildScrollView(
                 controller: _scrollController,
@@ -221,17 +214,10 @@ class _ProfileActivityHeatmapState extends State<ProfileActivityHeatmap> {
                   children: [
                     Row(
                       children: List.generate(totalWeeks, (weekIdx) {
-                        final weekMonday = startMonday.add(
-                          Duration(days: weekIdx * 7),
-                        );
-                        final prevMonday = weekIdx == 0
-                            ? null
-                            : startMonday.add(
-                                Duration(days: (weekIdx - 1) * 7),
-                              );
+                        final weekMonday = _day(startMonday, weekIdx * 7);
                         final showMonth =
-                            prevMonday == null ||
-                            weekMonday.month != prevMonday.month;
+                            weekIdx == 0 ||
+                            weekMonday.month != _day(weekMonday, -7).month;
                         return SizedBox(
                           width: colWidth,
                           child: showMonth
@@ -255,16 +241,15 @@ class _ProfileActivityHeatmapState extends State<ProfileActivityHeatmap> {
                       children: List.generate(totalWeeks, (weekIdx) {
                         return Column(
                           children: List.generate(7, (dayIdx) {
-                            final cellDate = startMonday.add(
-                              Duration(days: weekIdx * 7 + dayIdx),
+                            final cellDate = _day(
+                              startMonday,
+                              weekIdx * 7 + dayIdx,
                             );
                             final isFuture = cellDate.isAfter(today);
-                            final entry = byDay[_dayKey(cellDate)];
+                            final entry = byDay[cellDate];
                             final level = entry?.level ?? 0;
                             final amount = entry?.amount ?? 0;
-                            final isSelected =
-                                _selectedDate != null &&
-                                _dayKey(_selectedDate!) == _dayKey(cellDate);
+                            final isSelected = _selectedDate == cellDate;
 
                             return GestureDetector(
                               behavior: HitTestBehavior.opaque,

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-export 'package:anix/core/theme/app_accent_preset.dart';
-
 /// Parses AniList's cover colors and adapts them to dark surfaces.
 class DynamicColorUtils {
   DynamicColorUtils._();
@@ -33,14 +31,6 @@ class DynamicColorUtils {
         .withLightness(adjustedLightness)
         .withSaturation(adjustedSaturation)
         .toColor();
-  }
-
-  /// The dark card surface with a 6% tint of [accent].
-  static Color tintedSurface(Color accent) {
-    return Color.alphaBlend(
-      accent.withValues(alpha: 0.06),
-      const Color(0xFF101012),
-    );
   }
 
   /// Picks high-contrast foreground (black or white) on top of [background].

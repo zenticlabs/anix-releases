@@ -2,6 +2,7 @@ import 'package:anix/data/repositories/phone_notification_texts.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/phone_notification_service.dart';
 import 'package:anix/data/services/queries/notification_queries.dart';
+import 'package:anix/domain/models/anix_announcement.dart';
 import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/domain/models/episode_alert.dart';
 import 'package:anix/domain/models/notification_models.dart';
@@ -20,6 +21,7 @@ class FakePhoneNotificationService extends PhoneNotificationService {
   int batteryRequests = 0;
   bool permissionAsked = false;
   int permissionRequests = 0;
+  bool turnedDown = false;
   int? lastInboxId;
   ForumAlertPosition? forumPosition;
   final shown = <({int id, String title, String body})>[];
@@ -33,15 +35,25 @@ class FakePhoneNotificationService extends PhoneNotificationService {
   @override
   Future<void> markPermissionAsked() async => permissionAsked = true;
   @override
+  Future<bool> wereTurnedDown() async => turnedDown;
+  @override
+  Future<void> saveTurnedDown(bool value) async => turnedDown = value;
+  @override
   Future<int?> getLastInboxId() async => lastInboxId;
   @override
   Future<void> saveLastInboxId(int? id) async => lastInboxId = id;
   @override
   Future<ForumAlertPosition> getForumPosition() async =>
-      forumPosition ?? (checkedAt: 0, changedAt: 0);
+      forumPosition ?? (checkedAt: 0, changedAt: 0, announcement: null);
   @override
   Future<void> saveForumPosition(ForumAlertPosition? position) async =>
       forumPosition = position;
+  bool announcements = true;
+  @override
+  Future<bool> areAnnouncementsEnabled() async => announcements;
+  @override
+  Future<void> setAnnouncementsEnabled(bool value) async =>
+      announcements = value;
   @override
   Future<bool> areNotificationsAllowed() async => grantPermission;
   @override
@@ -101,6 +113,9 @@ class UpcomingEpisodesGraphql extends AniListGraphqlService {
   int calls = 0;
   int inboxCalls = 0;
 
+  /// What happens while a request is on its way; it may fail it.
+  Future<void> Function()? meanwhile;
+
   /// Raw AniList notifications the inbox query returns, newest first.
   List<Map<String, dynamic>> inbox = [];
 
@@ -116,6 +131,7 @@ class UpcomingEpisodesGraphql extends AniListGraphqlService {
     Duration maxWait = AniListGraphqlService.maxRateLimitWait,
   }) async {
     calls++;
+    await meanwhile?.call();
     if (document == NotificationQueries.notificationsQuery) {
       inboxCalls++;
       return {
@@ -170,4 +186,14 @@ class PlainPhoneNotificationTexts implements PhoneNotificationTexts {
   String forumTitle(AniXThread thread) => 'News';
   @override
   String forumBody(AniXThread thread) => thread.title;
+  @override
+  String announcementsChannelName() => 'AniX announcements';
+  @override
+  String announcementsChannelDescription() => 'desc';
+  @override
+  String announcementTitle(AniXAnnouncement announcement) =>
+      announcement.textIn('en').title;
+  @override
+  String announcementBody(AniXAnnouncement announcement) =>
+      announcement.textIn('en').text;
 }

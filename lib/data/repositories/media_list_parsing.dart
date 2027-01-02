@@ -83,16 +83,17 @@ List<MediaListEntry> parseUserList(Map<String, dynamic> data) {
 
 /// The tags of each title by media id, without those that spoil it or barely
 /// fit it.
-Map<int, Set<String>> parseListTags(Map<String, dynamic> data) {
-  return {
-    for (final list in data.object('MediaListCollection').objects('lists'))
-      for (final entry in list.objects('entries'))
-        entry.integer('mediaId'): {
-          for (final tag in MediaTag.listFromJson(
-            entry.object('media').objects('tags'),
-          ))
-            if (!tag.isSpoiler && tag.rank >= MediaTag.minRankToFilter)
-              tag.name,
-        },
-  };
-}
+Map<int, Set<String>> parseListTags(
+  Map<String, dynamic> data, {
+  required bool showsAdult,
+}) => {
+  for (final list in data.object('MediaListCollection').objects('lists'))
+    for (final entry in list.objects('entries'))
+      entry.integer('mediaId'): {
+        for (final tag in MediaTag.listFromJson([
+          for (final tag in entry.object('media').objects('tags'))
+            if (showsAdult || !tag.flag('isAdult')) tag,
+        ]))
+          if (!tag.isSpoiler && tag.rank >= MediaTag.minRankToFilter) tag.name,
+      },
+};

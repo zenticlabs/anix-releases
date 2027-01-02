@@ -6,6 +6,7 @@ import 'package:anix/domain/models/mal_import_exception.dart';
 import 'package:anix/domain/models/mal_import_models.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
+import 'package:anix/domain/utils/anilist_text_cleaner.dart';
 import 'package:xml/xml.dart';
 
 /// Pure parsing for MyAnimeList imports (no I/O): usernames and URLs, the
@@ -413,7 +414,7 @@ abstract final class MalParsing {
         final rawName = titleSpanMatch != null
             ? stripTags(titleSpanMatch.group(1) ?? '')
             : (liTitleAttrMatch?.group(1) ?? '');
-        final name = unescapeHtml(rawName).trim();
+        final name = decodeHtmlEntities(rawName).trim();
         if (name.isEmpty) continue;
 
         final key = '${spec.category.name}:$malId';
@@ -424,7 +425,9 @@ abstract final class MalParsing {
           caseSensitive: false,
         ).firstMatch(liBody);
         final subtitle = usersSpanMatch != null
-            ? unescapeHtml(stripTags(usersSpanMatch.group(1) ?? '')).trim()
+            ? decodeHtmlEntities(
+                stripTags(usersSpanMatch.group(1) ?? ''),
+              ).trim()
             : null;
 
         String? imageUrl;
@@ -469,24 +472,4 @@ abstract final class MalParsing {
 
   static String stripTags(String raw) =>
       raw.replaceAll(RegExp(r'<[^>]*>'), ' ').replaceAll(RegExp(r'\s+'), ' ');
-
-  static String unescapeHtml(String input) {
-    return input
-        .replaceAll('&amp;', '&')
-        .replaceAll('&lt;', '<')
-        .replaceAll('&gt;', '>')
-        .replaceAll('&quot;', '"')
-        .replaceAll('&#039;', "'")
-        .replaceAll('&#39;', "'")
-        .replaceAll('&apos;', "'")
-        .replaceAll('&nbsp;', ' ')
-        .replaceAllMapped(RegExp(r'&#x([0-9a-fA-F]+);'), (m) {
-          final code = int.tryParse(m.group(1) ?? '', radix: 16);
-          return code != null ? String.fromCharCode(code) : m.group(0)!;
-        })
-        .replaceAllMapped(RegExp(r'&#(\d+);'), (m) {
-          final code = int.tryParse(m.group(1) ?? '');
-          return code != null ? String.fromCharCode(code) : m.group(0)!;
-        });
-  }
 }

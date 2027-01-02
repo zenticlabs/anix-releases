@@ -1,6 +1,7 @@
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/tabs/tab_card.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/collapsible_box.dart';
@@ -20,15 +21,11 @@ class FeedActivityCard extends StatelessWidget {
     required this.onToggleLike,
     this.onToggleSubscribe,
     this.onTapCard,
-    this.onTapComment,
     this.onLongPress,
     this.isSelected = false,
     this.selectionMode = false,
     this.canSelect = false,
   });
-
-  static const double cardAvatarSize = 36;
-  static const double cardAvatarRadius = 10;
 
   final FeedActivityItem item;
   final String relativeTime;
@@ -37,7 +34,6 @@ class FeedActivityCard extends StatelessWidget {
   final VoidCallback onToggleLike;
   final VoidCallback? onToggleSubscribe;
   final VoidCallback? onTapCard;
-  final VoidCallback? onTapComment;
   final VoidCallback? onLongPress;
   final bool isSelected;
   final bool selectionMode;
@@ -50,21 +46,15 @@ class FeedActivityCard extends StatelessWidget {
     final openReplies = selectionMode
         ? (canSelect ? onLongPress : null)
         : onTapCard;
-    final openComposer = selectionMode
-        ? (canSelect ? onLongPress : null)
-        : (onTapComment ?? onTapCard);
     final cardColor = isSelected
-        ? Color.alphaBlend(
-            scheme.primary.withValues(alpha: 0.10),
-            AppTheme.surfaceBase,
-          )
-        : AppTheme.surfaceBase;
-    final borderSide = BorderSide(
-      color: isSelected ? scheme.primary : AppTheme.borderSubtle,
-      width: isSelected ? 1.5 : 1,
-    );
+        ? Color.alphaBlend(scheme.primary.withValues(alpha: 0.10), TabCard.fill)
+        : TabCard.fill;
+    final borderSide = isSelected
+        ? BorderSide(color: scheme.primary, width: 1.5)
+        : BorderSide.none;
 
-    final Widget? trailingAction = (selectionMode && canSelect) || isSelected
+    final isPicking = (selectionMode && canSelect) || isSelected;
+    final Widget? trailingAction = isPicking
         ? Icon(
             isSelected ? AppIcons.checkCircle : AppIcons.radioOff,
             size: 18,
@@ -92,6 +82,24 @@ class FeedActivityCard extends StatelessWidget {
           )
         : null;
 
+    // The time beside the name and the bell in the foot; picking takes the
+    // time's place.
+    final headTrailing = isPicking
+        ? trailingAction
+        : Padding(
+            padding: const EdgeInsets.only(right: 2),
+            child: Text(
+              relativeTime,
+              maxLines: 1,
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppTheme.textMuted,
+                fontFeatures: AppTheme.tabularFigures,
+              ),
+            ),
+          );
+    final footLeading = isPicking ? null : trailingAction;
+
     if (item.kind == FeedActivityKind.list && media != null) {
       final summaryRichText = Text.rich(
         TextSpan(
@@ -115,12 +123,30 @@ class FeedActivityCard extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       );
 
+      final picture = Stack(
+        fit: StackFit.expand,
+        children: [
+          MediaCover(
+            imageUrl: media.bestCover,
+            coverColorHex: media.coverColorHex,
+            borderRadius: 0,
+          ),
+          if (!selectionMode)
+            Positioned.fill(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(onTap: () => onTapMedia(media)),
+              ),
+            ),
+        ],
+      );
+
       return Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Material(
           color: cardColor,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(TabCard.radius),
             side: borderSide,
           ),
           clipBehavior: Clip.antiAlias,
@@ -128,31 +154,12 @@ class FeedActivityCard extends StatelessWidget {
             onTap: openReplies,
             onLongPress: canSelect ? onLongPress : null,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 138),
+              constraints: const BoxConstraints(minHeight: 136),
               child: IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(
-                      width: 96,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          MediaCover(
-                            imageUrl: media.bestCover,
-                            coverColorHex: media.coverColorHex,
-                            borderRadius: 0,
-                          ),
-                          if (!selectionMode)
-                            Positioned.fill(
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(onTap: () => onTapMedia(media)),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+                    TabCardCover(child: picture),
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsets.fromLTRB(14, 12, 4, 2),
@@ -168,10 +175,8 @@ class FeedActivityCard extends StatelessWidget {
                                 children: [
                                   FeedActivityUserHeader(
                                     user: item.user,
-                                    avatarSize: cardAvatarSize,
-                                    avatarRadius: cardAvatarRadius,
                                     onTap: selectionMode ? null : onTapUser,
-                                    trailing: trailingAction,
+                                    trailing: headTrailing,
                                   ),
                                   const SizedBox(height: 8),
                                   summaryRichText,
@@ -180,8 +185,8 @@ class FeedActivityCard extends StatelessWidget {
                             ),
                             _ActivityFooterRow(
                               item: item,
-                              relativeTime: relativeTime,
-                              onTapComment: openComposer,
+                              leading: footLeading,
+                              onTapComment: openReplies,
                               onToggleLike: selectionMode
                                   ? (canSelect ? (onLongPress ?? () {}) : () {})
                                   : onToggleLike,
@@ -204,7 +209,7 @@ class FeedActivityCard extends StatelessWidget {
       child: Material(
         color: cardColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(TabCard.radius),
           side: borderSide,
         ),
         clipBehavior: Clip.antiAlias,
@@ -223,10 +228,8 @@ class FeedActivityCard extends StatelessWidget {
                     children: [
                       FeedActivityUserHeader(
                         user: item.user,
-                        avatarSize: cardAvatarSize,
-                        avatarRadius: cardAvatarRadius,
                         onTap: selectionMode ? null : onTapUser,
-                        trailing: trailingAction,
+                        trailing: headTrailing,
                       ),
                       const SizedBox(height: 2),
                       IgnorePointer(
@@ -241,8 +244,8 @@ class FeedActivityCard extends StatelessWidget {
                 ),
                 _ActivityFooterRow(
                   item: item,
-                  relativeTime: relativeTime,
-                  onTapComment: openComposer,
+                  leading: footLeading,
+                  onTapComment: openReplies,
                   onToggleLike: selectionMode
                       ? (canSelect ? (onLongPress ?? () {}) : () {})
                       : onToggleLike,
@@ -259,13 +262,13 @@ class FeedActivityCard extends StatelessWidget {
 class _ActivityFooterRow extends StatelessWidget {
   const _ActivityFooterRow({
     required this.item,
-    required this.relativeTime,
+    this.leading,
     required this.onTapComment,
     required this.onToggleLike,
   });
 
   final FeedActivityItem item;
-  final String relativeTime;
+  final Widget? leading;
   final VoidCallback? onTapComment;
   final VoidCallback onToggleLike;
 
@@ -275,16 +278,7 @@ class _ActivityFooterRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(
-            relativeTime,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppTheme.textMuted,
-              fontFeatures: AppTheme.tabularFigures,
-            ),
-          ),
+          child: Align(alignment: Alignment.centerLeft, child: leading),
         ),
         FeedAction(
           icon: AppIcons.comment,

@@ -1,3 +1,4 @@
+import 'package:anix/domain/models/anix_announcement.dart';
 import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/models/social_user.dart';
 import 'package:anix/domain/utils/forum_comment_rows.dart';
@@ -284,12 +285,16 @@ AniXRefusal? _refusal(Map<String, dynamic> json) {
 /// The first page of AniX's forum.
 class AniXForumHome {
   const AniXForumHome({
+    this.announcement,
     this.counts = const {},
     this.latest = const [],
     this.mineCount = 0,
     this.unreadCount = 0,
     this.waitingCount = 0,
   });
+
+  /// The newest one.
+  final AniXAnnouncement? announcement;
 
   /// How many public threads each type has.
   final Map<AniXThreadType, int> counts;
@@ -303,9 +308,12 @@ class AniXForumHome {
   final int waitingCount;
 
   bool get isEmpty =>
-      latest.isEmpty && counts.values.every((count) => count == 0);
+      announcement == null &&
+      latest.isEmpty &&
+      counts.values.every((count) => count == 0);
 
   factory AniXForumHome.fromJson(Map<String, dynamic> json) => AniXForumHome(
+    announcement: AniXAnnouncement.tryParse(json.object('announcement')),
     counts: {
       for (final type in AniXThreadType.values)
         type: json.object('counts').integer(type.name),
@@ -355,5 +363,10 @@ typedef AniXBlock = ({int id, String name, String? avatarUrl});
 typedef AniXThreadPosts = ({AniXThread thread, AniListPage<AniXPost> posts});
 typedef AniXThreadPage = AniListPage<AniXThread>;
 
-/// The viewer's threads with something new and, to moderate, how much waits.
-typedef AniXForumNews = ({List<AniXThread> threads, int waiting});
+/// The viewer's threads with something new, AniX's announcements the phone
+/// doesn't know yet and, to moderate, how much waits.
+typedef AniXForumNews = ({
+  List<AniXThread> threads,
+  List<AniXAnnouncement> announcements,
+  int waiting,
+});

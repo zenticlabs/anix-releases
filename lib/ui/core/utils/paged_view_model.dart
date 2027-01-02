@@ -38,6 +38,11 @@ abstract class PagedViewModel<T extends Object> extends ChangeNotifier
   @protected
   int idOf(T item);
 
+  /// The items to show once the first page came with [fresh] ones; [isAsked]
+  /// when the person asked for them by pulling.
+  @protected
+  List<T> firstPage(List<T> fresh, {required bool isAsked}) => fresh;
+
   /// Changes items already shown.
   @protected
   void updateItems(List<T> Function(List<T> items) update) {
@@ -116,7 +121,9 @@ abstract class PagedViewModel<T extends Object> extends ChangeNotifier
       );
       if (requestId != _requestId) return;
       _page = page;
-      _items = page == 1 ? result.items : result.after(_items, idOf);
+      _items = page == 1
+          ? firstPage(result.items, isAsked: forceRefresh)
+          : result.after(_items, idOf);
       _hasNextPage = result.hasNextPage;
       _autoPausedAt = null;
     } catch (e) {

@@ -50,13 +50,7 @@ class PersonRow extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                 ],
-                MediaCover(
-                  imageUrl: user.avatarUrl,
-                  width: 44,
-                  height: 44,
-                  borderRadius: 22,
-                  hero: false,
-                ),
+                MediaCover.avatar(imageUrl: user.avatarUrl, size: 44),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

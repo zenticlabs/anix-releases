@@ -22,6 +22,20 @@ class MediaCover extends StatelessWidget {
     this.heroUrl,
   });
 
+  /// Somebody's picture: a circle, which has no page to fly to.
+  const MediaCover.avatar({
+    super.key,
+    required this.imageUrl,
+    required double size,
+  }) : coverColorHex = null,
+       width = size,
+       height = size,
+       borderRadius = size / 2,
+       decodeWidth = null,
+       alignment = Alignment.center,
+       hero = false,
+       heroUrl = null;
+
   final String? imageUrl;
   final String? coverColorHex;
   final double? width;

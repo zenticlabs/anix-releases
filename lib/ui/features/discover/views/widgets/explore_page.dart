@@ -17,7 +17,6 @@ class ExplorePage extends StatefulWidget {
     required this.viewModel,
     required this.isSeason,
     required this.actions,
-    required this.tools,
     required this.banners,
     required this.rows,
     required this.onOpenDetails,
@@ -29,7 +28,6 @@ class ExplorePage extends StatefulWidget {
   /// Whether the season's titles are in front, else what is trending.
   final bool isSeason;
   final Widget actions;
-  final Widget tools;
   final List<Widget> banners;
 
   /// The rows of covers under "All".
@@ -75,7 +73,7 @@ class _ExplorePageState extends State<ExplorePage> {
     return TabPage(
       actions: widget.actions,
       hero: ExploreHero(
-        group: (vm.filter.type, front.kind),
+        group: front.kind,
         title: front.title,
         items: front.items.take(ExploreHero.count).toList(),
         onTapMedia: widget.onOpenDetails,
@@ -86,11 +84,10 @@ class _ExplorePageState extends State<ExplorePage> {
         onSelect: (index) =>
             setState(() => _kind = index == 0 ? null : groups[index - 1].kind),
       ),
-      resetKey: vm.filter.type,
-      section: (vm.filter.type, selected < 0 ? null : front.kind),
+      section: selected < 0 ? null : front.kind,
       onRefresh: () => vm.loadShowcase(force: true),
-      tools: widget.tools,
       slivers: [
+        const SliverToBoxAdapter(child: SizedBox(height: 10)),
         for (final banner in widget.banners) SliverToBoxAdapter(child: banner),
         if (selected < 0) ...[
           SliverList.list(

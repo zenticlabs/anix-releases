@@ -9,6 +9,29 @@ import 'package:anix/data/services/queries/fragments.dart';
 import 'package:anix/data/services/queries/review_queries.dart';
 
 abstract final class MediaQueries {
+  /// What a saved list entry answers with.
+  static const String _savedEntryFields =
+      '''
+    id
+    mediaId
+    status
+    score
+    progress
+    progressVolumes
+    repeat
+    notes
+    private
+    advancedScores
+    startedAt { year month day }
+    completedAt { year month day }
+    updatedAt
+    createdAt
+    media {
+      ${AniListFragments.mediaSummaryFields}
+      popularity
+    }
+  ''';
+
   static const String mediaListCollectionQuery =
       '''
     query (\$userName: String, \$type: MediaType) {
@@ -30,14 +53,23 @@ abstract final class MediaQueries {
             startedAt { year month day }
             completedAt { year month day }
             updatedAt
+            createdAt
             media {
               ${AniListFragments.mediaSummaryFields}
+              popularity
             }
           }
         }
       }
     }
   ''';
+
+  /// [mediaListCollectionQuery] for another person's list, which also needs
+  /// the system they score in; it costs nothing more.
+  static final String personListQuery = mediaListCollectionQuery.replaceFirst(
+    'lists {',
+    'user { mediaListOptions { scoreFormat } }\n        lists {',
+  );
 
   /// What each title of a list follows or is followed by, kept apart from
   /// the list itself: only the grouping by series needs it. One point.
@@ -135,22 +167,25 @@ abstract final class MediaQueries {
         startedAt: \$startedAt,
         completedAt: \$completedAt
       ) {
-        id
-        mediaId
-        status
-        score
-        progress
-        progressVolumes
-        repeat
-        notes
-        private
-        advancedScores
-        startedAt { year month day }
-        completedAt { year month day }
-        updatedAt
-        media {
-          ${AniListFragments.mediaSummaryFields}
-        }
+        $_savedEntryFields
+      }
+    }
+  ''';
+
+  /// Several entries at once, all to the same values, for 1 point.
+  static const String updateMediaListEntriesMutation =
+      '''
+    mutation (
+      \$ids: [Int],
+      \$status: MediaListStatus,
+      \$completedAt: FuzzyDateInput
+    ) {
+      UpdateMediaListEntries(
+        ids: \$ids,
+        status: \$status,
+        completedAt: \$completedAt
+      ) {
+        $_savedEntryFields
       }
     }
   ''';
@@ -187,7 +222,6 @@ abstract final class MediaQueries {
         pageInfo {
           currentPage
           hasNextPage
-          lastPage
         }
         media(
           type: \$type,

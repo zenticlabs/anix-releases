@@ -1,6 +1,5 @@
 import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/models/media.dart';
-import 'package:anix/domain/models/social_user.dart';
 import 'package:anix/domain/models/user_profile_data.dart';
 import 'package:anix/domain/utils/anilist_link.dart';
 import 'package:anix/routing/app_routes.dart';
@@ -47,11 +46,7 @@ abstract final class LinkRoutes {
       case AniListLinkKind.thread:
         return AppRoutes.forumThread(
           context,
-          ForumThread(
-            id: link!.id,
-            title: '',
-            user: const SocialUserSummary(id: 0, name: ''),
-          ),
+          ForumThread.linked(link!.id),
           commentId: link.commentId,
         );
       case null:

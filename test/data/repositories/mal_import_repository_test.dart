@@ -530,4 +530,119 @@ void main() {
     expect(summary.cancelled, isTrue);
     expect(summary.importedListEntries, 10);
   });
+
+  test(
+    'cancelled while asking what got through, every favourite sent counts as '
+    'sent',
+    () async {
+      var cancel = false;
+      final client = MockClient((req) async {
+        final query = (jsonDecode(req.body) as Map<String, dynamic>)['query'];
+        // The answer to the favourites gets lost.
+        if ((query as String).contains('ToggleFavourite')) {
+          return http.Response('', 500);
+        }
+        cancel = true;
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'Viewer': {
+                'favourites': {
+                  'anime': {
+                    'nodes': [
+                      {'id': 201},
+                    ],
+                    'pageInfo': {'hasNextPage': true},
+                  },
+                },
+              },
+            },
+          }),
+          200,
+        );
+      });
+      const favorites = [
+        MalFavoriteItem(
+          category: MalFavoriteCategory.anime,
+          malId: 1,
+          name: 'Bebop',
+          aniListId: 201,
+          selected: true,
+        ),
+        MalFavoriteItem(
+          category: MalFavoriteCategory.anime,
+          malId: 2,
+          name: 'FMAB',
+          aniListId: 202,
+          selected: true,
+        ),
+      ];
+      final summary =
+          await MalImportRepository(
+            graphqlService: AniListGraphqlService(client: client),
+            batchDelay: Duration.zero,
+          ).importToAniList(
+            username: 'TestUser',
+            favoritesToImport: favorites,
+            onProgress: (_) {},
+            isCancelled: () => cancel,
+          );
+      expect(summary.cancelled, isTrue);
+      expect(summary.sentFavorites, favorites.toSet());
+    },
+  );
+
+  test('favourites AniList had no quota for were not sent', () async {
+    var cancel = false;
+    final client = MockClient(
+      (_) async => http.Response('', 429, headers: {'retry-after': '60'}),
+    );
+    final summary =
+        await MalImportRepository(
+          graphqlService: AniListGraphqlService(client: client),
+          batchDelay: Duration.zero,
+        ).importToAniList(
+          username: 'TestUser',
+          favoritesToImport: const [
+            MalFavoriteItem(
+              category: MalFavoriteCategory.anime,
+              malId: 1,
+              name: 'Bebop',
+              aniListId: 201,
+              selected: true,
+            ),
+          ],
+          onProgress: (progress) => cancel |=
+              progress.phase.kind == MalImportStepKind.waitingRateLimit,
+          isCancelled: () => cancel,
+        );
+    expect(summary.cancelled, isTrue);
+    expect(summary.sentFavorites, isEmpty);
+  });
+
+  test('a big list is written and read back the same', () async {
+    final repo = MalImportRepository(graphqlService: AniListGraphqlService());
+    final file = await repo.writeXml(
+      username: 'haruo',
+      type: MediaType.manga,
+      entries: [
+        for (var i = 1; i <= 500; i++)
+          MalListEntry(
+            malId: i,
+            type: MediaType.manga,
+            title: 'Manga $i',
+            status: MediaListStatus.completed,
+            progress: i,
+            score: 7,
+          ),
+      ],
+      useFallbackDates: true,
+    );
+    expect(file.fileName, 'mangalist_haruo.xml');
+    final read = await repo.readXml(file.bytes);
+    expect(read.mangaEntries, hasLength(500));
+    expect(read.mangaEntries.last.title, 'Manga 500');
+    expect(read.mangaEntries.last.type, MediaType.manga);
+    expect(read.mangaEntries.last.status, MediaListStatus.completed);
+  });
 }

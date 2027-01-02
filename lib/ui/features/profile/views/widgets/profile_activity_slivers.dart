@@ -146,28 +146,7 @@ List<Widget> buildProfileActivitySlivers({
             ),
             if (activityError != null) ...[
               const SizedBox(height: 10),
-              Builder(
-                builder: (context) {
-                  final errColor = Theme.of(context).colorScheme.error;
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      color: errColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: errColor.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: Text(
-                      activityError,
-                      style: TextStyle(fontSize: 12, color: errColor),
-                    ),
-                  );
-                },
-              ),
+              _ActivityError(activityError),
             ],
           ],
         ),
@@ -236,30 +215,11 @@ List<Widget> buildProfileActivitySlivers({
           },
         ),
       ),
-      if (activityError != null && activities.isNotEmpty)
+      if (activityError != null)
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
-            child: Builder(
-              builder: (context) {
-                final errColor = Theme.of(context).colorScheme.error;
-                return Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: errColor.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: errColor.withValues(alpha: 0.35)),
-                  ),
-                  child: Text(
-                    activityError,
-                    style: TextStyle(fontSize: 12, color: errColor),
-                  ),
-                );
-              },
-            ),
+            child: _ActivityError(activityError),
           ),
         ),
       if (hasNextPage)
@@ -280,6 +240,26 @@ List<Widget> buildProfileActivitySlivers({
         ),
     ],
   ];
+}
+
+class _ActivityError extends StatelessWidget {
+  const _ActivityError(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.error;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Text(message, style: TextStyle(fontSize: 12, color: color)),
+    );
+  }
 }
 
 /// A period heading ([period]) or a row of grouped updates ([group]).

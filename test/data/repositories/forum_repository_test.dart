@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
+import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/forum_category.dart';
 import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/utils/forum_comment_rows.dart';
@@ -232,5 +233,68 @@ void main() {
     final thread = ForumThread.tryParse({'id': 1, 'title': 'T'})!;
     await expectLater(repository.postComment(thread, 'Hi'), throwsException);
     await expectLater(repository.deleteComment(thread, 5), throwsException);
+  });
+
+  test('follows a thread, lists the followed ones, orders comments', () async {
+    final sent = <Object?>[];
+    final repository = recording({
+      'ToggleThreadSubscription': {'id': 1, 'isSubscribed': true},
+      'Page': {
+        'threads': [
+          {'id': 1, 'title': 'T', 'user': _by('a'), 'isSubscribed': true},
+        ],
+        'threadComments': <Object>[],
+      },
+    }, sent);
+    final told = repository.follows.first;
+    expect(await repository.setFollowed(1, isFollowed: true), isTrue);
+    expect(await told, (threadId: 1, isFollowed: true));
+    final page = await repository.getThreads(onlyFollowed: true);
+    expect(page.items.single.isFollowed, isTrue);
+    await repository.getComments(1, sort: ForumCommentSort.newest);
+    expect(sent, [
+      {'id': 1, 'subscribe': true},
+      {
+        'page': 1,
+        'perPage': 50,
+        'sort': ['REPLIED_AT_DESC'],
+        'subscribed': true,
+      },
+      {
+        'threadId': 1,
+        'page': 1,
+        'perPage': 25,
+        'sort': ['ID_DESC'],
+      },
+    ]);
+  });
+
+  test('a comment deleted since is no error, a thread says so', () async {
+    final repository = ForumRepository(
+      graphqlService: AniListGraphqlService(
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'errors': [
+                {'message': 'Not Found.', 'status': 404},
+              ],
+              'data': null,
+            }),
+            404,
+          ),
+        ),
+      ),
+    );
+    expect(await repository.getConversation(5), isNull);
+    await expectLater(
+      repository.getThread(5),
+      throwsA(
+        isA<AniListException>().having(
+          (e) => e.code,
+          'code',
+          AniListErrorCode.threadNotFound,
+        ),
+      ),
+    );
   });
 }

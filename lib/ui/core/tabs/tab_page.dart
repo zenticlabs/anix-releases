@@ -1,6 +1,4 @@
-import 'package:anix/ui/core/tabs/over_picture.dart';
 import 'package:anix/ui/core/tabs/tab_hero.dart';
-import 'package:anix/ui/core/tabs/tab_part.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_tab_header.dart';
 import 'package:anix/ui/core/widgets/section_blend.dart';
@@ -21,7 +19,6 @@ class TabPage extends StatefulWidget {
     required this.onRefresh,
     this.controller,
     this.overlay,
-    this.resetKey,
     this.section,
   });
 
@@ -35,9 +32,6 @@ class TabPage extends StatefulWidget {
 
   /// Takes the title row's place, pinned.
   final Widget? overlay;
-
-  /// The page goes back to its top when this changes.
-  final Object? resetKey;
 
   /// What the page shows; it dissolves into the new one when this changes.
   final Object? section;
@@ -55,20 +49,6 @@ class _TabPageState extends State<TabPage> {
     super.dispose();
   }
 
-  /// Another list starts at its own top.
-  @override
-  void didUpdateWidget(TabPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.resetKey == widget.resetKey) return;
-    final controller =
-        widget.controller ?? PrimaryScrollController.maybeOf(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && controller != null && controller.hasClients) {
-        controller.jumpTo(0);
-      }
-    });
-  }
-
   bool _follow(ScrollMetrics metrics, int depth) {
     if (depth == 0 && metrics.axis == Axis.vertical) {
       _offset.value = metrics.pixels;
@@ -80,10 +60,7 @@ class _TabPageState extends State<TabPage> {
   Widget build(BuildContext context) {
     final inset = MediaQuery.paddingOf(context).top;
     final heroHeight = TabHero.heightOf(context);
-    final header = TabPart(
-      TabPartKind.header,
-      child: AppTabHeader(title: '', trailing: widget.actions),
-    );
+    final header = AppTabHeader(title: '', trailing: widget.actions);
     final tools = widget.tools;
     final belowHero = widget.belowHero;
     final page = MediaQuery.removePadding(
@@ -101,24 +78,18 @@ class _TabPageState extends State<TabPage> {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 // Keeps the status bar readable once the picture is gone.
-                TabPart.sliver(
-                  TabPartKind.header,
-                  child: PinnedHeaderSliver(
-                    child: ValueListenableBuilder<double>(
-                      valueListenable: _offset,
-                      builder: (context, offset, _) {
-                        final gone = heroHeight - inset - 90;
-                        return ColoredBox(
-                          color: AppTheme.amoledBlack.withValues(
-                            alpha: ((offset - gone) / 60).clamp(0, 1),
-                          ),
-                          child: SizedBox(
-                            height: inset,
-                            width: double.infinity,
-                          ),
-                        );
-                      },
-                    ),
+                PinnedHeaderSliver(
+                  child: ValueListenableBuilder<double>(
+                    valueListenable: _offset,
+                    builder: (context, offset, _) {
+                      final gone = heroHeight - inset - 90;
+                      return ColoredBox(
+                        color: AppTheme.amoledBlack.withValues(
+                          alpha: ((offset - gone) / 60).clamp(0, 1),
+                        ),
+                        child: SizedBox(height: inset, width: double.infinity),
+                      );
+                    },
                   ),
                 ),
                 SliverToBoxAdapter(
@@ -135,37 +106,28 @@ class _TabPageState extends State<TabPage> {
                           height: heroHeight,
                           child: widget.hero,
                         ),
-                        Positioned(
-                          top: 0,
-                          left: 0,
-                          right: 0,
-                          child: OverPicture(child: header),
-                        ),
+                        Positioned(top: 0, left: 0, right: 0, child: header),
                       ],
                     ),
                   ),
                 ),
-                if (belowHero != null)
-                  TabPart.sliver(
-                    TabPartKind.rest,
-                    child: SliverToBoxAdapter(child: belowHero),
-                  ),
+                if (belowHero != null) SliverToBoxAdapter(child: belowHero),
                 if (tools != null)
-                  TabPart.sliver(
-                    TabPartKind.rest,
+                  PinnedHeaderSliver(
                     key: const ValueKey('tab_tools'),
-                    child: PinnedHeaderSliver(
-                      child: ColoredBox(
-                        color: AppTheme.amoledBlack,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-                          child: tools,
-                        ),
+                    child: ColoredBox(
+                      color: AppTheme.amoledBlack,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                        child: tools,
                       ),
                     ),
                   ),
-                for (final sliver in widget.slivers)
-                  TabPart.sliver(TabPartKind.rest, child: sliver),
+                ...widget.slivers,
+                // What a bar over the page covers.
+                SliverToBoxAdapter(
+                  child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
+                ),
               ],
             ),
           ),
@@ -173,24 +135,22 @@ class _TabPageState extends State<TabPage> {
       ),
     );
     final overlay = widget.overlay;
-    return TabParts(
-      child: Scaffold(
-        // The shell's page color shows, so that two tabs can blend.
-        backgroundColor: Colors.transparent,
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            SectionBlend(section: widget.section, child: page),
-            if (overlay != null)
-              Align(
-                alignment: Alignment.topCenter,
-                child: ColoredBox(
-                  color: AppTheme.amoledBlack,
-                  child: SafeArea(bottom: false, child: overlay),
-                ),
+    return Scaffold(
+      // The shell's page color shows.
+      backgroundColor: Colors.transparent,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          SectionBlend(section: widget.section, child: page),
+          if (overlay != null)
+            Align(
+              alignment: Alignment.topCenter,
+              child: ColoredBox(
+                color: AppTheme.amoledBlack,
+                child: SafeArea(bottom: false, child: overlay),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

@@ -104,7 +104,7 @@ void main() {
     );
 
     // Reports the other person's reply.
-    await tapIt(tester, find.byIcon(AppIcons.report));
+    await tapIt(tester, find.byTooltip('Mais opções').first);
     await tapIt(tester, find.text('Denunciar'));
     await tapIt(tester, find.text('Spoiler sem aviso'));
     await tapIt(tester, find.text('Denunciar').last);

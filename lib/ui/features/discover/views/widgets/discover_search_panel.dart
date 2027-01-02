@@ -5,6 +5,7 @@ import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
+import 'package:anix/ui/features/discover/view_models/discover_suggestions.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:flutter/material.dart';
 
@@ -123,7 +124,7 @@ class DiscoverSearchPanel extends StatelessWidget {
           error == null &&
           suggestions.isEmpty &&
           !viewModel.isLoadingSuggestions &&
-          query.length >= DiscoverViewModel.minSuggestionLength)
+          query.length >= minSuggestionTextLength)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
           child: Text(
@@ -298,13 +299,7 @@ class _CharacterRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         child: Row(
           children: [
-            MediaCover(
-              imageUrl: hit.character.imageUrl,
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              hero: false,
-            ),
+            MediaCover.avatar(imageUrl: hit.character.imageUrl, size: 40),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

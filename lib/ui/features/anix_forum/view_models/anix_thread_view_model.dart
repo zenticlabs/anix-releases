@@ -86,20 +86,22 @@ class AniXThreadViewModel extends PagedViewModel<AniXPost> {
     final before = _thread;
     if (before == null || !isSignedIn || _isVoting) return;
     _isVoting = true;
+    // The whole thread may arrive meanwhile: only its vote changes.
+    void show({required bool isVoted, required int votes}) {
+      _thread = _thread?.withVote(isVoted: isVoted, votes: votes);
+      notifyListeners();
+    }
+
     final isVoted = !before.isVoted;
-    _thread = before.withVote(
-      isVoted: isVoted,
-      votes: before.votes + (isVoted ? 1 : -1),
-    );
-    notifyListeners();
+    show(isVoted: isVoted, votes: before.votes + (isVoted ? 1 : -1));
     try {
-      _thread = await _repository.setVote(before, isVoted: isVoted);
+      final voted = await _repository.setVote(before, isVoted: isVoted);
+      show(isVoted: voted.isVoted, votes: voted.votes);
     } catch (_) {
-      _thread = before;
+      show(isVoted: before.isVoted, votes: before.votes);
       rethrow;
     } finally {
       _isVoting = false;
-      notifyListeners();
     }
   }
 

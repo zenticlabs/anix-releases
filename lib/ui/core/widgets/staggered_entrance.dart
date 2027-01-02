@@ -74,7 +74,7 @@ class _StaggeredEntranceState extends State<StaggeredEntrance>
       child: widget.child,
       builder: (context, child) {
         final t = progress.value;
-        if (t >= 1) return child!;
+        // The same tree once it is over: another one would build the item anew.
         return Opacity(
           opacity: t,
           child: Transform.translate(

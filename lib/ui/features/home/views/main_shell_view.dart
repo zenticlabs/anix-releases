@@ -1,15 +1,16 @@
 import 'dart:async';
 
+import 'package:anix/core/theme/app_nav_style.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/social_page.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/tabs/nav_icon_hop.dart';
-import 'package:anix/ui/core/tabs/tab_slide.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
+import 'package:anix/ui/core/tabs/tab_blend.dart';
+import 'package:anix/ui/core/theme/app_motion.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/manga_accent_scope.dart';
+import 'package:anix/ui/core/widgets/section_blend.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.dart';
 import 'package:anix/ui/features/app_update/view_models/app_update_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
@@ -18,6 +19,8 @@ import 'package:anix/ui/features/discover/views/discover_view.dart';
 import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
 import 'package:anix/ui/features/feed/views/social_view.dart';
 import 'package:anix/ui/features/forum/view_models/forum_home_view_model.dart';
+import 'package:anix/ui/features/home/views/widgets/main_nav_bar.dart';
+import 'package:anix/ui/features/home/views/widgets/nav_bar_rise.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
 import 'package:anix/ui/features/my_list/views/my_list_view.dart';
@@ -25,10 +28,12 @@ import 'package:anix/ui/features/notifications/view_models/notifications_view_mo
 import 'package:anix/ui/features/notifications/view_models/phone_notifications_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
 import 'package:anix/ui/features/profile/views/profile_view.dart';
+import 'package:anix/ui/features/welcome/view_models/welcome_view_model.dart';
+import 'package:anix/ui/features/welcome/views/welcome_layer.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-/// The signed-in/guest home: four tabs in a `TabSlide`, each loaded
+/// The signed-in/guest home: four tabs in a `TabBlend`, each loaded
 /// lazily. Its ViewModels come from `SessionScope`.
 class MainShellView extends StatefulWidget {
   const MainShellView({super.key});
@@ -40,10 +45,17 @@ class MainShellView extends StatefulWidget {
 class _MainShellViewState extends State<MainShellView> {
   int _currentIndex = 0;
 
+  /// What the tab that opened still has to load.
+  Timer? _loading;
+
   /// One per tab, to bring it back to its top.
   final _scrollControllers = List.generate(4, (_) => ScrollController());
   final _profileKey = GlobalKey<ProfileViewState>();
 
+  /// Its tab, tapped again at the top, opens its search.
+  final _myListKey = GlobalKey<MyListViewState>();
+
+  late AppNavStyle _navStyle;
   late final AuthViewModel _authViewModel;
   late final MyListViewModel _myListViewModel;
   late final SeriesGroupsViewModel _seriesGroups;
@@ -54,6 +66,7 @@ class _MainShellViewState extends State<MainShellView> {
   late final ProfileViewModel _profileViewModel;
   late final NotificationsViewModel _notificationsViewModel;
   late final PhoneNotificationsViewModel _episodeAlertsViewModel;
+  late final WelcomeViewModel _welcome;
   AppUpdateViewModel? _appUpdateViewModel;
 
   /// Coming back to the app looks for a newer version (throttled).
@@ -68,6 +81,7 @@ class _MainShellViewState extends State<MainShellView> {
   void initState() {
     super.initState();
     _authViewModel = context.read<AuthViewModel>();
+    _navStyle = _authViewModel.session.navStyle;
     _myListViewModel = context.read<MyListViewModel>();
     _seriesGroups = context.read<SeriesGroupsViewModel>();
     _discoverViewModel = context.read<DiscoverViewModel>();
@@ -78,32 +92,75 @@ class _MainShellViewState extends State<MainShellView> {
     _notificationsViewModel = context.read<NotificationsViewModel>();
     _episodeAlertsViewModel = context.read<PhoneNotificationsViewModel>();
 
-    _currentIndex = (_authViewModel.session.lastTabIndex ?? _homeIndex).clamp(
-      0,
-      3,
-    );
+    _welcome = context.read<WelcomeViewModel>();
+    _currentIndex = _welcome.isPending
+        ? _welcomeIndex
+        : (_authViewModel.session.lastTabIndex ?? _homeIndex).clamp(0, 3);
 
+    _welcome.addListener(_onWelcomeChanged);
     _authViewModel.addListener(_onAuthChanged);
     _ensureTabDataLoaded(_currentIndex);
 
+    _isShowingNews = _isOutOfSight = _authViewModel.takeNews();
     _appUpdateViewModel = context.read<AppUpdateViewModel?>();
     _appUpdateViewModel?.addListener(_onUpdateChanged);
     _lifecycle;
     _pairing = _aniXForumViewModel.pairingCodes.listen(_pairWithAniX);
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => _appUpdateViewModel?.check(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_isShowingNews) unawaited(_showNews());
+      _appUpdateViewModel?.check();
+      unawaited(_forumViewModel.showSaved());
+    });
   }
 
   /// A newer version comes up by itself once (unless put off recently).
   void _onUpdateChanged() {
     final vm = _appUpdateViewModel;
     if (vm == null || !vm.promptPending || !mounted) return;
+    // One thing at a time: it comes up after the card and the news.
+    if (_welcome.isPending || _isShowingNews) return;
     vm.markPrompted();
-    unawaited(AppRoutes.appUpdate(context));
+    unawaited(
+      vm.updatesItself ? AppRoutes.appUpdate(context) : vm.openStoreUpdate(),
+    );
+  }
+
+  bool _isShowingNews = false;
+
+  /// Until the news are over them, the tabs would flash.
+  bool _isOutOfSight = false;
+
+  Future<void> _showNews() async {
+    final news = AppRoutes.news(context);
+    setState(() => _isOutOfSight = false);
+    await news;
+    _isShowingNews = false;
+    _onUpdateChanged();
+  }
+
+  /// The tab behind the card of an account's first time here.
+  int get _welcomeIndex => _welcome.isNewAccount ? 1 : 0;
+
+  void _onWelcomeChanged() {
+    if (_welcome.isPending) {
+      if (_currentIndex != _welcomeIndex) _selectTab(_welcomeIndex);
+    } else {
+      _onUpdateChanged();
+    }
+    setState(() {});
+  }
+
+  /// From MyAnimeList, before anything else: the card starts over with them.
+  Future<void> _importList() async {
+    if (await AppRoutes.malImport(context) != true || !mounted) return;
+    unawaited(_profileViewModel.loadViewer());
+    await _myListViewModel.loadLists(both: true, forceRefresh: true);
   }
 
   void _onAuthChanged() {
+    if (_authViewModel.session.navStyle != _navStyle) {
+      setState(() => _navStyle = _authViewModel.session.navStyle);
+    }
     if (!_authViewModel.session.isAuthenticated) {
       unawaited(_episodeAlertsViewModel.signedOut());
     }
@@ -133,7 +190,8 @@ class _MainShellViewState extends State<MainShellView> {
       unawaited(_showSocial());
     }
     if (!session.isAuthenticated) return;
-    unawaited(_episodeAlertsViewModel.start());
+    // The card asks about them first.
+    if (!_welcome.isPending) unawaited(_episodeAlertsViewModel.start());
     if (!_myListViewModel.hasLoaded && !_myListViewModel.isLoading) {
       _myListViewModel.loadLists(both: true);
     }
@@ -169,13 +227,36 @@ class _MainShellViewState extends State<MainShellView> {
 
   void _selectTab(int index) {
     if (_currentIndex == index) {
-      _scrollToTop(index);
+      final isAtTop = _scrollControllers[index].positions.every(
+        (position) => !position.hasContentDimensions || position.pixels <= 0,
+      );
+      if (index == 0 && isAtTop && _authViewModel.session.isAuthenticated) {
+        _myListKey.currentState?.openSearch();
+      } else {
+        _scrollToTop(index);
+      }
       return;
     }
     if (_currentIndex == 2) _feedViewModel.feedHidden();
+    // Before it is seen, so that nothing moves once it is.
+    if (index == 2) _forumViewModel.showNews();
     setState(() => _currentIndex = index);
     _authViewModel.setLastTabIndex(index);
-    _ensureTabDataLoaded(index);
+    // Asking redraws the page that opens, and its answer may come halfway:
+    // both would take the movement's frames.
+    _loading?.cancel();
+    _loading = Timer(
+      AppMotion.of(context, AppMotion.tabAtRest),
+      () => _ensureTabDataLoaded(index),
+    );
+  }
+
+  /// From My List, with the search that found nothing there.
+  void _openExplore(String? search) {
+    if (search != null) {
+      _discoverViewModel.askSearch(search, _myListViewModel.selectedType);
+    }
+    _selectTab(1);
   }
 
   /// From another screen, such as Settings.
@@ -225,6 +306,7 @@ class _MainShellViewState extends State<MainShellView> {
   /// may be picking activities: its own `PopScope` ends that instead.
   void _onBack(bool didPop, Object? _) {
     if (didPop) return;
+    if (_welcome.step != null) return _welcome.back();
     final isSelecting = switch (_currentIndex) {
       2 => _feedViewModel.hasSelection,
       3 => _profileKey.currentState?.isSelecting ?? false,
@@ -241,12 +323,14 @@ class _MainShellViewState extends State<MainShellView> {
 
   @override
   void dispose() {
+    _loading?.cancel();
     for (final controller in _scrollControllers) {
       controller.dispose();
     }
     _appUpdateViewModel?.removeListener(_onUpdateChanged);
     _lifecycle.dispose();
     unawaited(_pairing.cancel());
+    _welcome.removeListener(_onWelcomeChanged);
     _authViewModel.removeListener(_onAuthChanged);
     super.dispose();
   }
@@ -265,11 +349,15 @@ class _MainShellViewState extends State<MainShellView> {
             child: child!,
           ),
           child: MyListView(
+            key: _myListKey,
             viewModel: _myListViewModel,
+            moves: context.read(),
+            moments: context.read(),
             authViewModel: _authViewModel,
+            onOpenExplore: _openExplore,
             seriesGroups: _seriesGroups,
             profileViewModel: _profileViewModel,
-            onOpenExplore: () => _selectTab(1),
+            arrives: () => _welcome.bringsList,
           ),
         ),
       ),
@@ -325,71 +413,54 @@ class _MainShellViewState extends State<MainShellView> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
+    if (_isOutOfSight) return const ColoredBox(color: AppTheme.amoledBlack);
     return PopScope(
-      canPop: _currentIndex == _homeIndex,
+      canPop: _welcome.step == null
+          ? _currentIndex == _homeIndex
+          : _welcome.isFirst,
       onPopInvokedWithResult: _onBack,
       child: Scaffold(
         backgroundColor: AppTheme.amoledBlack,
-        body: TabSlide(index: _currentIndex, children: _tabs),
-        bottomNavigationBar: Container(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: AppTheme.borderSubtle)),
-          ),
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            SectionBlend(
+              section: _welcome.pickedLayout,
+              child: TabBlend(index: _currentIndex, children: _tabs),
+            ),
+            WelcomeLayer(
+              viewModel: _welcome,
+              navStyle: _navStyle,
+              onImport: _importList,
+            ),
+          ],
+        ),
+        extendBody: _navStyle == AppNavStyle.floating,
+        bottomNavigationBar: NavBarRise(
+          style: _navStyle,
           child: ListenableBuilder(
             listenable: _notificationsViewModel,
             builder: (context, _) {
+              final l10n = context.l10n;
               final unread = _notificationsViewModel.unreadCount;
-              final unreadLabel = unread > 99 ? '99+' : '$unread';
-              return NavigationBar(
-                selectedIndex: _currentIndex,
-                onDestinationSelected: _selectTab,
-                // The icon's hop is the answer to the finger.
-                overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-                destinations: [
-                  NavigationDestination(
-                    icon: _hopping(0, const Icon(AppIcons.navListOutline)),
-                    selectedIcon: _hopping(0, const Icon(AppIcons.navList)),
-                    label: context.l10n.navList,
-                  ),
-                  NavigationDestination(
-                    icon: _hopping(1, const Icon(AppIcons.navExploreOutline)),
-                    selectedIcon: _hopping(1, const Icon(AppIcons.navExplore)),
-                    label: context.l10n.navExplore,
-                  ),
-                  NavigationDestination(
-                    icon: _hopping(
-                      2,
-                      Badge(
-                        isLabelVisible: unread > 0,
-                        backgroundColor: scheme.primary,
-                        textColor: scheme.onPrimary,
-                        label: Text(unreadLabel),
-                        child: const Icon(AppIcons.navFeedOutline),
-                      ),
-                    ),
-                    selectedIcon: _hopping(
-                      2,
-                      Badge(
-                        isLabelVisible: unread > 0,
-                        backgroundColor: scheme.primary,
-                        textColor: scheme.onPrimary,
-                        label: Text(unreadLabel),
-                        child: const Icon(AppIcons.navFeed),
-                      ),
-                    ),
-                    label: context.l10n.navFeed,
-                  ),
-                  NavigationDestination(
-                    icon: _hopping(3, const Icon(AppIcons.person)),
-                    selectedIcon: _hopping(
-                      3,
-                      const Icon(AppIcons.personFilled),
-                    ),
-                    label: context.l10n.navProfile,
-                  ),
-                ],
+              return AbsorbPointer(
+                absorbing: _welcome.step != null,
+                child: MainNavBar(
+                  style: _navStyle,
+                  index: _currentIndex,
+                  onSelected: _selectTab,
+                  names: [
+                    l10n.navList,
+                    l10n.navExplore,
+                    l10n.navFeed,
+                    l10n.navProfile,
+                  ],
+                  unread: switch (unread) {
+                    0 => null,
+                    > 99 => '99+',
+                    _ => '$unread',
+                  },
+                ),
               );
             },
           ),
@@ -397,7 +468,4 @@ class _MainShellViewState extends State<MainShellView> {
       ),
     );
   }
-
-  Widget _hopping(int index, Widget icon) =>
-      NavIconHop(isSelected: _currentIndex == index, child: icon);
 }

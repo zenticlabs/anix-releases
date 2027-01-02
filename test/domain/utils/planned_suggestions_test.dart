@@ -81,4 +81,27 @@ void main() {
     ];
     expect(ids(PlannedSuggestions.rank(list, now: now)), [10]);
   });
+
+  test('ranks what can be continued too, less left counting as shorter', () {
+    MediaListEntry watching(int id, {required int progress}) => sampleEntry(
+      id: id,
+      score: 0,
+      progress: progress,
+      episodes: 60,
+      averageScore: 75,
+      genres: const ['Drama'],
+    );
+    final ranked = ids(
+      PlannedSuggestions.rankOpen([
+        watching(1, progress: 5),
+        watching(2, progress: 55),
+        // Nothing left to watch, or finished.
+        watching(3, progress: 60),
+        sampleEntry(id: 4, status: MediaListStatus.completed, progress: 13),
+        planned(5, episodes: 100),
+      ], now: now),
+    );
+    expect(ranked, unorderedEquals([1, 2, 5]));
+    expect(ranked.indexOf(2), lessThan(ranked.indexOf(1)));
+  });
 }

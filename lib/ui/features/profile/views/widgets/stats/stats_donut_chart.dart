@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/features/profile/views/widgets/stats/stats_formatters.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// Parts of a whole: a ring with the selected share in the middle, beside the
@@ -206,6 +207,6 @@ class _DonutPainter extends CustomPainter {
   @override
   bool shouldRepaint(_DonutPainter old) =>
       old.selectedIndex != selectedIndex ||
-      old.counts != counts ||
-      old.colors != colors;
+      !listEquals(old.counts, counts) ||
+      !listEquals(old.colors, colors);
 }

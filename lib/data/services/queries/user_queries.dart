@@ -98,45 +98,6 @@ abstract final class UserQueries {
     }
   ''';
 
-  static const String userProfileWithStatsQuery =
-      '''
-    query (\$name: String) {
-      User(name: \$name) {
-        id
-        name
-        about(asHtml: false)
-        bannerImage
-        avatar {
-          large
-          medium
-        }
-        mediaListOptions {
-          scoreFormat
-        }
-        statistics {
-          ${AniListFragments.userStatisticsFields}
-        }
-        favourites {
-          anime(page: 1, perPage: 25) {
-            nodes {
-              id
-            }
-          }
-          manga(page: 1, perPage: 25) {
-            nodes {
-              id
-            }
-          }
-          characters(page: 1, perPage: 25) {
-            nodes {
-              id
-            }
-          }
-        }
-      }
-    }
-  ''';
-
   static const String userFullProfileQuery =
       '''
     query (\$name: String) {

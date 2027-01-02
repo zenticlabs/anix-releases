@@ -215,7 +215,7 @@ class ProfileStatsAnalytics {
   ///
   /// AniList works its statistics out only now and then: after an import they
   /// may miss nearly the whole list for a day or more. Then [entries] tell
-  /// more, and only what they can't (studios, lengths) stays as it was.
+  /// more, and only what they can't (studios) stays as it was.
   static MediaStatsSummary resolveStats({
     required MediaStatsSummary apiStats,
     required List<MediaListEntry> entries,
@@ -224,7 +224,7 @@ class ProfileStatsAnalytics {
   }) {
     if (entries.isEmpty) return apiStats;
 
-    // AniList leaves planned titles out of its numbers too.
+    // AniList leaves planned titles out of its numbers too, statuses aside.
     final started = [
       for (final entry in entries)
         if (entry.status != MediaListStatus.planning) entry,
@@ -232,7 +232,7 @@ class ProfileStatsAnalytics {
     if (_isBehind(apiStats, started)) {
       final own = resolveStats(
         apiStats: const MediaStatsSummary(),
-        entries: started,
+        entries: entries,
         scoreFormat: scoreFormat,
         mediaType: mediaType,
       );
@@ -250,13 +250,8 @@ class ProfileStatsAnalytics {
         genres: own.genres,
         scores: own.scores,
         formats: own.formats,
-        statuses: _deriveStatusStats(
-          entries,
-          scoreFormat,
-          mediaType == MediaType.anime,
-        ),
+        statuses: own.statuses,
         studios: apiStats.studios,
-        lengths: apiStats.lengths,
         releaseYears: own.releaseYears,
       );
     }
@@ -265,7 +260,7 @@ class ProfileStatsAnalytics {
     int entryEffortMinutes(MediaListEntry e) =>
         isAnime ? e.progress * (e.media.duration ?? 24) : 0;
 
-    final count = apiStats.count > 0 ? apiStats.count : entries.length;
+    final count = apiStats.count > 0 ? apiStats.count : started.length;
 
     var totalMinutes = 0;
     var totalUnits = 0;
@@ -273,7 +268,7 @@ class ProfileStatsAnalytics {
     var scoredSum = 0.0;
     var scoredCount = 0;
 
-    for (final e in entries) {
+    for (final e in started) {
       totalMinutes += entryEffortMinutes(e);
       totalUnits += e.progress;
       totalVolumes += e.progressVolumes;
@@ -308,19 +303,19 @@ class ProfileStatsAnalytics {
 
     final formats = apiStats.formats.isNotEmpty
         ? apiStats.formats
-        : _deriveFormatStats(entries, scoreFormat, mediaType);
+        : _deriveFormatStats(started, scoreFormat, mediaType);
 
     final genres = apiStats.genres.isNotEmpty
         ? apiStats.genres
-        : _deriveGenreStats(entries, scoreFormat, isAnime);
+        : _deriveGenreStats(started, scoreFormat, isAnime);
 
     final scores = apiStats.scores.isNotEmpty
         ? apiStats.scores
-        : _deriveScoreStats(entries, scoreFormat, isAnime);
+        : _deriveScoreStats(started, scoreFormat, isAnime);
 
     final releaseYears = apiStats.releaseYears.isNotEmpty
         ? apiStats.releaseYears
-        : _deriveReleaseYearStats(entries, scoreFormat, isAnime);
+        : _deriveReleaseYearStats(started, scoreFormat, isAnime);
 
     return MediaStatsSummary(
       count: count,
@@ -334,7 +329,6 @@ class ProfileStatsAnalytics {
       formats: formats,
       statuses: statuses,
       studios: apiStats.studios,
-      lengths: apiStats.lengths,
       releaseYears: releaseYears,
     );
   }

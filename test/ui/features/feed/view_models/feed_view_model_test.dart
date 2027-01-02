@@ -511,6 +511,37 @@ void main() {
     expect(ids(), [10, 8]);
   });
 
+  test('following nobody, the feed is read once and still gets what the '
+      'viewer does', () async {
+    final authVm = AuthViewModel(
+      authRepository: FakeAuthRepository(),
+      enableDeepLinks: false,
+    );
+    await authVm.signInWithToken(token: 'tok');
+    addTearDown(authVm.dispose);
+    final repo = _AudienceUserRepository()
+      ..following = const []
+      ..allItems = [];
+    final media = FakeMediaRepository();
+    final vm = FeedViewModel(
+      userRepository: repo,
+      mediaRepository: media,
+      authViewModel: authVm,
+    );
+    addTearDown(vm.dispose);
+    await vm.loadFeed();
+    await vm.loadFeed();
+    expect(repo.requests, hasLength(1));
+
+    repo.allItems = [repo.item(9, 'TestUser')];
+    media.tellSaved(sampleEntry());
+    await pumpEventQueue();
+    await vm.loadFeed();
+    await vm.refreshLatestIfStale();
+    expect(vm.activities.map((a) => a.id), [9]);
+    expect(repo.requests, hasLength(2));
+  });
+
   testWidgets('edits in a row with the feed open cost one read', (
     tester,
   ) async {

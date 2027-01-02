@@ -4,6 +4,7 @@ import 'package:anix/domain/models/feed_activity_deck_group.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/tabs/tab_card.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/features/feed/views/activity_replies_sheet.dart';
@@ -26,7 +27,6 @@ class FeedActivityDeckCard extends StatefulWidget {
     required this.onTapMedia,
     required this.onToggleLike,
     required this.onTapCard,
-    required this.onTapComment,
     this.onLongPressRow,
     this.onLongPressDeck,
     this.selectedIds = const <int>{},
@@ -45,7 +45,6 @@ class FeedActivityDeckCard extends StatefulWidget {
   final ValueChanged<Media> onTapMedia;
   final ValueChanged<FeedActivityItem> onToggleLike;
   final ValueChanged<FeedActivityItem> onTapCard;
-  final ValueChanged<FeedActivityItem> onTapComment;
   final ValueChanged<FeedActivityDeckGroup>? onLongPressRow;
   final VoidCallback? onLongPressDeck;
   final Set<int> selectedIds;
@@ -169,18 +168,14 @@ class _FeedActivityDeckCardState extends State<FeedActivityDeckCard>
     );
 
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(16),
-      side: BorderSide(
-        color: hasSelection ? scheme.primary : AppTheme.borderSubtle,
-        width: hasSelection ? 1.5 : 1,
-      ),
+      borderRadius: BorderRadius.circular(TabCard.radius),
+      side: hasSelection
+          ? BorderSide(color: scheme.primary, width: 1.5)
+          : BorderSide.none,
     );
     final cardColor = hasSelection
-        ? Color.alphaBlend(
-            scheme.primary.withValues(alpha: 0.10),
-            AppTheme.surfaceBase,
-          )
-        : AppTheme.surfaceBase;
+        ? Color.alphaBlend(scheme.primary.withValues(alpha: 0.10), TabCard.fill)
+        : TabCard.fill;
 
     final deck = Material(
       color: cardColor,
@@ -236,7 +231,6 @@ class _FeedActivityDeckCardState extends State<FeedActivityDeckCard>
                 final media = row.media;
                 if (media != null) widget.onTapMedia(media);
               },
-              onTapComment: () => widget.onTapComment(row.latest),
               onToggleLike: () => widget.onToggleLike(row.latest),
               onLongPress: widget.onLongPressRow != null
                   ? () => widget.onLongPressRow!(row)
@@ -287,8 +281,7 @@ class _StackedEdges extends StatelessWidget {
                 bottom: 0,
                 height: 22,
                 radius: 14,
-                color: AppTheme.amoledBlack,
-                borderAlpha: 0.45,
+                shade: 0.45,
                 opacity: closed,
               ),
             if (closed > 0)
@@ -297,8 +290,7 @@ class _StackedEdges extends StatelessWidget {
                 bottom: layers == 2 ? 5 * closed : 0,
                 height: 26,
                 radius: 15,
-                color: AppTheme.surfaceBase,
-                borderAlpha: 0.72,
+                shade: 0.72,
                 opacity: closed,
               ),
             Padding(
@@ -316,8 +308,7 @@ class _StackedEdges extends StatelessWidget {
     required double bottom,
     required double height,
     required double radius,
-    required Color color,
-    required double borderAlpha,
+    required double shade,
     required double opacity,
   }) {
     return Positioned(
@@ -329,11 +320,9 @@ class _StackedEdges extends StatelessWidget {
         opacity: opacity,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: color,
+            // Each card behind is a step darker.
+            color: Color.lerp(AppTheme.amoledBlack, TabCard.fill, shade),
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(
-              color: AppTheme.borderSubtle.withValues(alpha: borderAlpha),
-            ),
           ),
         ),
       ),

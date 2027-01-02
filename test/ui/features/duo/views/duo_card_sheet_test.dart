@@ -1,6 +1,5 @@
 import 'dart:typed_data';
 
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/data/repositories/share_card_repository.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/data/services/image_share_service.dart';
@@ -60,7 +59,7 @@ void main() {
     addTearDown(vm.dispose);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -77,6 +76,8 @@ void main() {
         ),
       ),
     );
+    // Past the longest the sheet waits for its pictures.
+    await tester.pump(const Duration(seconds: 9));
     await tester.pumpAndSettle();
     return vm;
   }

@@ -69,8 +69,14 @@ class AiringCalendarRow extends StatelessWidget {
                   : Semantics(label: time),
             ),
             const SizedBox(width: 12),
-            Opacity(
-              opacity: aired ? 0.6 : 1,
+            // A veil of the page's color, not an opacity: no layer per frame.
+            DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                color: aired
+                    ? AppTheme.amoledBlack.withValues(alpha: 0.4)
+                    : null,
+              ),
               child: MediaCover(
                 imageUrl: item.media.bestCover,
                 coverColorHex: item.media.coverColorHex,

@@ -1,4 +1,3 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/utils/media_list_query.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
@@ -21,7 +20,7 @@ void main() {
     final vm = (await tester.runAsync(myListWithThreeEntries))!;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         home: MediaQuery(
           data: const MediaQueryData(
             size: Size(360, 800),
@@ -32,17 +31,16 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(find.text('Remaining'), findsOneWidget); // Paused's default
+    // What each list opens in: All and Planning, Completed, the other three.
+    expect(find.text('Recommended'), findsNWidgets(2));
+    expect(find.text('Updated'), findsNWidgets(3));
 
-    await tester.tap(find.text('Remaining'));
+    await tester.tap(find.text('Paused'));
     await tester.pumpAndSettle();
-    // Paused offers no score order (Completed's field shows the one).
-    expect(
-      find.text('Score'),
-      findsNWidgets(2),
-    ); // All's value + Completed's row
-    await tester.tap(find.text('Updated').last);
+    // The orders of the list's own filter sheet, and none of another list's.
+    expect(find.text('Next episode'), findsNothing);
+    await tester.tap(find.text('Score'));
     await tester.pumpAndSettle();
-    expect(vm.defaultSortFor(MediaListStatus.paused), ListSortOption.updated);
+    expect(vm.defaultSortFor(MediaListStatus.paused), ListSortOption.score);
   });
 }

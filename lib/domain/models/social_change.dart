@@ -16,26 +16,31 @@ final class ActivityChanged extends SocialChange {
     this.replyCount,
   });
 
+  /// The like of [activity] as it is there, and nothing else of it.
+  ActivityChanged.like(FeedActivityItem activity)
+    : this(
+        activity.id,
+        isLiked: activity.isLiked,
+        likeCount: activity.likeCount,
+      );
+
   final int activityId;
   final bool? isLiked;
   final int? likeCount;
   final bool? isSubscribed;
   final int? replyCount;
 
+  FeedActivityItem appliedTo(FeedActivityItem activity) => activity.copyWith(
+    isLiked: isLiked,
+    likeCount: likeCount,
+    isSubscribed: isSubscribed,
+    replyCount: replyCount,
+  );
+
   /// [items] with the change made; the same list when none is the activity.
   List<FeedActivityItem> applyTo(List<FeedActivityItem> items) =>
       items.any((a) => a.id == activityId)
-      ? [
-          for (final a in items)
-            a.id == activityId
-                ? a.copyWith(
-                    isLiked: isLiked,
-                    likeCount: likeCount,
-                    isSubscribed: isSubscribed,
-                    replyCount: replyCount,
-                  )
-                : a,
-        ]
+      ? [for (final a in items) a.id == activityId ? appliedTo(a) : a]
       : items;
 }
 

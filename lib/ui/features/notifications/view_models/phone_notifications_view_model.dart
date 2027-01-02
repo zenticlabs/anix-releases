@@ -32,6 +32,31 @@ class PhoneNotificationsViewModel extends ChangeNotifier
   bool _backgroundUnrestricted = true;
   bool get backgroundUnrestricted => _backgroundUnrestricted;
 
+  bool? _announcements;
+
+  /// Whether AniX's announcements reach this phone; null until known and in a
+  /// build without its forum.
+  bool? get announcements => _announcements;
+
+  Future<void> loadAnnouncements() async {
+    try {
+      _announcements = await _repository.announcementsEnabled();
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> setAnnouncements(bool value) async {
+    final before = _announcements;
+    _announcements = value;
+    notifyListeners();
+    try {
+      await _repository.setAnnouncementsEnabled(value);
+    } catch (_) {
+      _announcements = before;
+      notifyListeners();
+    }
+  }
+
   bool _started = false;
   List<MediaListEntry>? _syncedEntries;
   bool? _airingSetting;
@@ -39,13 +64,15 @@ class PhoneNotificationsViewModel extends ChangeNotifier
   bool _syncAgain = false;
 
   /// Turns phone notifications on (asking for the permission the first
-  /// time) and follows the list and the AniList settings from now on.
-  Future<void> start() async {
+  /// time) and follows the list and the AniList settings from now on. Right
+  /// after the app offered them, with the [answer].
+  Future<void> start({PhoneNotificationsAnswer? answer}) async {
     if (_started) return;
     _started = true;
     _myListViewModel.addListener(_onListChanged);
     _notificationsViewModel.addListener(_onInboxChanged);
     try {
+      if (answer != null) await _repository.answer(answer);
       await _repository.activate();
       await refreshAllowed();
     } catch (e) {
@@ -64,7 +91,7 @@ class PhoneNotificationsViewModel extends ChangeNotifier
       if (allowed == _allowed && unrestricted == _backgroundUnrestricted) {
         return;
       }
-      _allowed = allowed;
+      _setAllowed(allowed);
       _backgroundUnrestricted = unrestricted;
       notifyListeners();
     } catch (_) {}
@@ -81,9 +108,17 @@ class PhoneNotificationsViewModel extends ChangeNotifier
   /// Asks Android for the permission again (or opens its settings).
   Future<void> requestPermission() async {
     try {
-      _allowed = await _repository.requestPermission();
+      _setAllowed(await _repository.requestPermission());
       notifyListeners();
     } catch (_) {}
+  }
+
+  void _setAllowed(bool allowed) {
+    // Notes where the inbox is: what comes from now on is told.
+    if (allowed && !_allowed) {
+      unawaited(_repository.inbox.check().catchError((_) {}));
+    }
+    _allowed = allowed;
   }
 
   void _onListChanged() {

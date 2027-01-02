@@ -6,26 +6,17 @@ import 'package:flutter/material.dart';
 /// The [TabPicture] of a tab whose title changes: a new one fades in over the
 /// old one once it is loaded, which stays when there is no other.
 class TabPictureSwitch extends StatelessWidget {
-  const TabPictureSwitch({
-    super.key,
-    required this.media,
-    this.sharpCover = false,
-  });
+  const TabPictureSwitch({super.key, required this.media});
 
   final Media? media;
-  final bool sharpCover;
 
   @override
   Widget build(BuildContext context) {
     final media = this.media;
     return PictureBlend(
       id: media?.id,
-      image: media == null
-          ? null
-          : TabPicture.imageOf(media, sharpCover: sharpCover),
-      child: media == null
-          ? null
-          : TabPicture(media: media, sharpCover: sharpCover),
+      image: media == null ? null : TabPicture.imageOf(media),
+      child: media == null ? null : TabPicture(media: media),
     );
   }
 }

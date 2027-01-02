@@ -52,7 +52,7 @@ void main() {
   });
 
   test(
-    'DiscoverViewModel isolates scheduleError, clears searchResults on type switch, and cancels in-flight search on showcase return',
+    'DiscoverViewModel isolates scheduleError, clears searchResults when the type filter changes, and cancels in-flight search on showcase return',
     () async {
       final mediaRepo = RaceFakeMediaRepository();
       final graphql = AniListGraphqlService();
@@ -98,11 +98,13 @@ void main() {
       await searchFuture;
       expect(vm.searchResults, isEmpty);
 
-      // Switching type clears searchResults immediately.
+      // Another type clears searchResults immediately.
       mediaRepo.searchCompleter = null;
       await vm.updateFilter(const DiscoverFilter(search: 'frieren'));
       expect(vm.searchResults, hasLength(1));
-      final typeSwitch = vm.setMediaType(MediaType.manga);
+      final typeSwitch = vm.updateFilter(
+        vm.filter.copyWith(type: MediaType.manga),
+      );
       expect(vm.searchResults, isEmpty);
       await typeSwitch;
 
@@ -119,7 +121,7 @@ void main() {
     },
   );
 
-  test('switching anime/manga reuses each loaded showcase', () async {
+  test('the showcase mixes anime and manga in three requests', () async {
     final mediaRepo = FakeMediaRepository();
     final vm = DiscoverViewModel(
       mediaRepository: mediaRepo,
@@ -130,16 +132,19 @@ void main() {
     addTearDown(vm.dispose);
 
     await vm.loadShowcase();
-    expect(mediaRepo.discoverCalls, 3); // trending, top rated, season
-    await vm.setMediaType(MediaType.manga);
-    expect(mediaRepo.discoverCalls, 5); // no season for manga
-    expect(vm.seasonal, isEmpty);
+    // Trending, top rated and the season, none asking for a type.
+    expect(mediaRepo.discoverTypes, [null, null, null]);
 
-    await vm.setMediaType(MediaType.anime);
-    expect(mediaRepo.discoverCalls, 5);
-    expect(vm.trending.single.type, MediaType.anime);
-    expect(vm.seasonal, isNotEmpty);
-    expect(vm.isLoadingHome, isFalse);
+    // The type is a filter of the search; clearing it costs nothing.
+    await vm.updateFilter(const DiscoverFilter(type: MediaType.manga));
+    expect(vm.filter.isSearch, isTrue);
+    expect(vm.filter.pickCount, 1);
+    expect(mediaRepo.discoverTypes.last, MediaType.manga);
+    expect(mediaRepo.discoverCalls, 4);
+    await vm.updateFilter(const DiscoverFilter());
+    expect(vm.filter.type, isNull);
+    expect(vm.trending, isNotEmpty);
+    expect(mediaRepo.discoverCalls, 4);
   });
 
   group('because you liked', () {
@@ -257,6 +262,15 @@ void main() {
       await vm.removeRecentSearch('Frieren');
       expect(vm.recentSearches, isEmpty);
     });
+
+    test('a search closed right after it is submitted stays closed', () async {
+      final submitted = vm.submitSearch('Frieren');
+      await vm.updateFilter(const DiscoverFilter());
+      await submitted;
+      expect(vm.filter.isSearch, isFalse);
+      expect(vm.searchResults, isEmpty);
+      expect(vm.recentSearches, ['Frieren']);
+    });
   });
 }
 
@@ -287,7 +301,7 @@ class _SuggestingMediaRepository extends FakeMediaRepository {
   @override
   Future<SearchSuggestions> searchSuggestions(
     String search, {
-    required MediaType type,
+    required MediaType? type,
     int perPage = 6,
     int characterCount = 4,
   }) {

@@ -15,7 +15,6 @@ class BakedImage extends StatefulWidget {
     required this.decodeWidth,
     required this.bake,
     required this.fadeIn,
-    this.alignment = Alignment.center,
   });
 
   final String url;
@@ -28,7 +27,6 @@ class BakedImage extends StatefulWidget {
 
   /// How long a picture that had to be loaded takes to appear.
   final Duration fadeIn;
-  final Alignment alignment;
 
   /// Runs [paint] on a canvas of [width] × [height] and keeps the result.
   static Future<ui.Image> draw(
@@ -52,10 +50,7 @@ class BakedImage extends StatefulWidget {
 
 class _BakedImageState extends State<BakedImage> {
   ImageStream? _stream;
-  late final _listener = ImageStreamListener(
-    (info, wasCached) => unawaited(_bake(info, wasCached)),
-    onError: (_, _) {},
-  );
+  late final _listener = ImageStreamListener(_bake, onError: (_, _) {});
   ui.Image? _baked;
   bool _wasCached = false;
 
@@ -72,14 +67,26 @@ class _BakedImageState extends State<BakedImage> {
   }
 
   void _load() {
-    _stream?.removeListener(_listener);
-    _stream = ResizeImage(
+    _stopListening();
+    final stream = ResizeImage(
       CachedNetworkImageProvider(widget.url),
       width: widget.decodeWidth,
-    ).resolve(ImageConfiguration.empty)..addListener(_listener);
+    ).resolve(ImageConfiguration.empty);
+    // Before listening, which answers at once when the picture is in memory.
+    _stream = stream;
+    stream.addListener(_listener);
   }
 
+  /// Once per stream: one left by everyone is gone, and throws when asked.
+  void _stopListening() {
+    _stream?.removeListener(_listener);
+    _stream = null;
+  }
+
+  /// From the first frame alone: listening on would keep the decoded source,
+  /// and bake every frame of an animated picture.
   Future<void> _bake(ImageInfo info, bool wasCached) async {
+    _stopListening();
     final url = widget.url;
     final ui.Image baked;
     try {
@@ -97,7 +104,7 @@ class _BakedImageState extends State<BakedImage> {
 
   @override
   void dispose() {
-    _stream?.removeListener(_listener);
+    _stopListening();
     _baked?.dispose();
     super.dispose();
   }
@@ -111,7 +118,6 @@ class _BakedImageState extends State<BakedImage> {
       child: RawImage(
         image: image,
         fit: BoxFit.cover,
-        alignment: widget.alignment,
         width: double.infinity,
         height: double.infinity,
         filterQuality: FilterQuality.low,

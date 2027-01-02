@@ -44,6 +44,8 @@ class AppNotification {
     this.user,
     this.media,
     this.activityId,
+    this.threadId,
+    this.commentId,
     this.episode,
     this.contextText = '',
     this.deletedMediaTitle,
@@ -57,6 +59,10 @@ class AppNotification {
   final SocialUserSummary? user;
   final Media? media;
   final int? activityId;
+
+  /// The discussion of AniList's forum it is about, and the comment in it.
+  final int? threadId;
+  final int? commentId;
   final int? episode;
   final String contextText;
   final String? deletedMediaTitle;
@@ -76,6 +82,8 @@ class AppNotification {
       user: user,
       media: media,
       activityId: activityId,
+      threadId: threadId,
+      commentId: commentId,
       episode: episode,
       contextText: contextText,
       deletedMediaTitle: deletedMediaTitle,
@@ -118,6 +126,10 @@ class AppNotification {
       user: user == null ? null : SocialUserSummary.fromJson(user),
       media: media == null ? null : Media.fromJson(media),
       activityId: json.integerOrNull('activityId'),
+      threadId:
+          json.integerOrNull('threadId') ??
+          json.object('thread').integerOrNull('id'),
+      commentId: json.integerOrNull('commentId'),
       episode: json.integerOrNull('episode'),
       contextText:
           filled(json, 'context') ??

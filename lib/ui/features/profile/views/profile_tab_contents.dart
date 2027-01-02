@@ -94,96 +94,48 @@ class ProfileOverviewTabContent extends StatelessWidget {
           Text(context.l10n.favorites, style: AppTheme.subSectionTitleStyle),
           if (favs.anime.isNotEmpty) ...[
             const SizedBox(height: 8),
-            _MiniLabel(context.l10n.anime),
-            const SizedBox(height: 6),
-            SizedBox(
-              height: 130,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: favs.anime.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 9),
-                itemBuilder: (_, index) {
-                  final m = favs.anime[index];
-                  return ProfileCleanPosterCard(
-                    imageUrl: m.bestCover,
-                    width: 90,
-                    isShared: !isOwnProfile && myFavAnimeIds.contains(m.id),
-                    inMyList: !isOwnProfile && isMediaInMyList(m.id),
-                    onTap: () => onTapMedia(m),
-                  );
-                },
-              ),
-            ),
+            _titleRow(context.l10n.anime, favs.anime, myFavAnimeIds),
           ],
           if (favs.manga.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _MiniLabel(context.l10n.manga),
-            const SizedBox(height: 6),
-            SizedBox(
-              height: 130,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: favs.manga.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 9),
-                itemBuilder: (_, index) {
-                  final m = favs.manga[index];
-                  return ProfileCleanPosterCard(
-                    imageUrl: m.bestCover,
-                    width: 90,
-                    isShared: !isOwnProfile && myFavMangaIds.contains(m.id),
-                    inMyList: !isOwnProfile && isMediaInMyList(m.id),
-                    onTap: () => onTapMedia(m),
-                  );
-                },
-              ),
-            ),
+            _titleRow(context.l10n.manga, favs.manga, myFavMangaIds),
           ],
           if (favs.characters.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _MiniLabel(context.l10n.characters),
-            const SizedBox(height: 6),
-            SizedBox(
+            _FavouriteRow(
+              label: context.l10n.characters,
               height: 138,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: favs.characters.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 9),
-                itemBuilder: (_, index) {
-                  final ch = favs.characters[index];
-                  return ProfileCleanPosterCard(
-                    imageUrl: ch.imageUrl,
-                    title: ch.name,
-                    width: 78,
-                    aspectRatio: 0.74,
-                    isShared: !isOwnProfile && myFavCharIds.contains(ch.id),
-                    compactSharedBadge: true,
-                    onTap: () => onTapCharacter(ch),
-                  );
-                },
-              ),
+              itemCount: favs.characters.length,
+              itemBuilder: (_, index) {
+                final ch = favs.characters[index];
+                return ProfileCleanPosterCard(
+                  imageUrl: ch.imageUrl,
+                  title: ch.name,
+                  width: 78,
+                  aspectRatio: 0.74,
+                  isShared: !isOwnProfile && myFavCharIds.contains(ch.id),
+                  compactSharedBadge: true,
+                  onTap: () => onTapCharacter(ch),
+                );
+              },
             ),
           ],
           if (favs.staff.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _MiniLabel(context.l10n.staff),
-            const SizedBox(height: 6),
-            SizedBox(
+            _FavouriteRow(
+              label: context.l10n.staff,
               height: 138,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: favs.staff.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 9),
-                itemBuilder: (_, index) {
-                  final st = favs.staff[index];
-                  return ProfileCleanPosterCard(
-                    imageUrl: st.imageUrl,
-                    title: st.name,
-                    width: 78,
-                    aspectRatio: 0.74,
-                    onTap: () => onTapStaff(st),
-                  );
-                },
-              ),
+              itemCount: favs.staff.length,
+              itemBuilder: (_, index) {
+                final st = favs.staff[index];
+                return ProfileCleanPosterCard(
+                  imageUrl: st.imageUrl,
+                  title: st.name,
+                  width: 78,
+                  aspectRatio: 0.74,
+                  onTap: () => onTapStaff(st),
+                );
+              },
             ),
           ],
           if (favs.studios.isNotEmpty) ...[
@@ -244,6 +196,55 @@ class ProfileOverviewTabContent extends StatelessWidget {
       ],
     );
   }
+
+  Widget _titleRow(String label, List<Media> titles, Set<int> mine) =>
+      _FavouriteRow(
+        label: label,
+        height: 130,
+        itemCount: titles.length,
+        itemBuilder: (_, index) {
+          final m = titles[index];
+          return ProfileCleanPosterCard(
+            imageUrl: m.bestCover,
+            width: 90,
+            isShared: !isOwnProfile && mine.contains(m.id),
+            inMyList: !isOwnProfile && isMediaInMyList(m.id),
+            onTap: () => onTapMedia(m),
+          );
+        },
+      );
+}
+
+class _FavouriteRow extends StatelessWidget {
+  const _FavouriteRow({
+    required this.label,
+    required this.height,
+    required this.itemCount,
+    required this.itemBuilder,
+  });
+
+  final String label;
+  final double height;
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      _MiniLabel(label),
+      const SizedBox(height: 6),
+      SizedBox(
+        height: height,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: itemCount,
+          separatorBuilder: (_, _) => const SizedBox(width: 9),
+          itemBuilder: itemBuilder,
+        ),
+      ),
+    ],
+  );
 }
 
 class _MiniLabel extends StatelessWidget {

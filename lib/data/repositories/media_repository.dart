@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:anix/data/repositories/account_options_repository.dart';
 import 'package:anix/data/repositories/favourite_edits.dart';
-import 'package:anix/data/repositories/media_list_parsing.dart';
+import 'package:anix/data/repositories/media_list_methods.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/queries/media_queries.dart';
 import 'package:anix/data/services/saved_list_edits.dart';
@@ -12,7 +12,6 @@ import 'package:anix/domain/models/fuzzy_date.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/search_suggestions.dart';
-import 'package:anix/domain/models/series_group.dart';
 import 'package:anix/domain/models/trending_title.dart';
 import 'package:anix/domain/models/year_range.dart';
 import 'package:anix/domain/utils/json_reading.dart';
@@ -21,7 +20,7 @@ import 'package:flutter/foundation.dart';
 
 typedef MediaPageResult = AniListPage<Media>;
 
-class MediaRepository {
+class MediaRepository with MediaListMethods {
   MediaRepository({
     required AniListGraphqlService graphqlService,
     this._accountOptions,
@@ -29,6 +28,12 @@ class MediaRepository {
 
   final AniListGraphqlService _graphql;
   final AccountOptionsRepository? _accountOptions;
+
+  @override
+  AniListGraphqlService get graphql => _graphql;
+
+  @override
+  AccountOptionsRepository? get accountOptions => _accountOptions;
   late final FavouriteEdits _favouriteEdits = FavouriteEdits(_graphql);
 
   final _savedEntries = StreamController<MediaListEntry>.broadcast();
@@ -39,89 +44,6 @@ class MediaRepository {
 
   @protected
   void announceSaved(MediaListEntry entry) => _savedEntries.add(entry);
-
-  /// Fetches all entries for [userName] and [type], deduplicated by `mediaId`.
-  Future<List<MediaListEntry>> getUserList({
-    required String userName,
-    required MediaType type,
-    bool forceRefresh = false,
-  }) async {
-    final data = await _graphql.query(
-      MediaQueries.mediaListCollectionQuery,
-      variables: {'userName': userName, 'type': type.apiValue},
-      cacheTtl: const Duration(minutes: 2),
-      forceRefresh: forceRefresh,
-    );
-    return parseUserList(_accountOptions.tracked(data));
-  }
-
-  /// [getUserList] as other people's lists and comparisons show it: without
-  /// adult titles unless the account shows them. The user's own list screens
-  /// read [getUserList], which never hides what they track.
-  Future<List<MediaListEntry>> getVisibleUserList({
-    required String userName,
-    required MediaType type,
-    bool forceRefresh = false,
-  }) async {
-    final entries = await getUserList(
-      userName: userName,
-      type: type,
-      forceRefresh: forceRefresh,
-    );
-    if (_accountOptions.showsAdult) return entries;
-    return [
-      for (final entry in entries)
-        if (!entry.media.isAdult) entry,
-    ];
-  }
-
-  /// What [getUserList] answered last, maybe in an earlier launch, with the
-  /// edits made since; null when nothing is saved.
-  Future<List<MediaListEntry>?> savedUserList({
-    required String userName,
-    required MediaType type,
-  }) async {
-    final data = await _graphql.readSaved(
-      MediaQueries.mediaListCollectionQuery,
-      variables: {'userName': userName, 'type': type.apiValue},
-    );
-    return data == null ? null : parseUserList(_accountOptions.tracked(data));
-  }
-
-  /// The sequels and prequels around [userName]'s list, for grouping it by
-  /// series. Never waits for quota: without them the list just isn't grouped.
-  Future<SeriesLinks> getSeriesLinks({
-    required String userName,
-    required MediaType type,
-    bool forceRefresh = false,
-  }) async {
-    final data = await _graphql.query(
-      MediaQueries.seriesLinksQuery,
-      variables: {'userName': userName, 'type': type.apiValue},
-      cacheTtl: const Duration(minutes: 10),
-      forceRefresh: forceRefresh,
-      maxWait: Duration.zero,
-    );
-    return parseSeriesLinks(data, type, showsAdult: _accountOptions.showsAdult);
-  }
-
-  /// The tags of each title of [userName]'s list by media id, for filtering
-  /// it. Those that spoil a title are left out: a filter would tell them.
-  /// Never waits for quota.
-  Future<Map<int, Set<String>>> getListTags({
-    required String userName,
-    required MediaType type,
-  }) async {
-    final data = _accountOptions.visible(
-      await _graphql.query(
-        MediaQueries.listTagsQuery,
-        variables: {'userName': userName, 'type': type.apiValue},
-        cacheTtl: const Duration(minutes: 10),
-        maxWait: Duration.zero,
-      ),
-    );
-    return parseListTags(data);
-  }
 
   /// The name of every tag the account may see, in alphabetical order.
   Future<List<String>> getTagNames() async {
@@ -137,20 +59,6 @@ class MediaRepository {
       for (final tag in data.objects('MediaTagCollection'))
         if (tag.text('name').isNotEmpty) tag.text('name'),
     ]..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
-  }
-
-  /// What [getSeriesLinks] answered last, maybe in an earlier launch.
-  Future<SeriesLinks?> savedSeriesLinks({
-    required String userName,
-    required MediaType type,
-  }) async {
-    final data = await _graphql.readSaved(
-      MediaQueries.seriesLinksQuery,
-      variables: {'userName': userName, 'type': type.apiValue},
-    );
-    return data == null
-        ? null
-        : parseSeriesLinks(data, type, showsAdult: _accountOptions.showsAdult);
   }
 
   Future<MediaListEntry> saveEntry({
@@ -191,16 +99,48 @@ class MediaRepository {
     if (entryJson == null) {
       throw const AniListException(AniListErrorCode.saveEntryFailed);
     }
+    return _keepSaved([entryJson]).single;
+  }
+
+  /// How many entries one [moveEntries] request takes.
+  static const int moveBatch = 50;
+
+  /// Moves up to [moveBatch] entries to [status] in one request (1 point).
+  /// [completedAt] goes to all of them; null leaves each one's to AniList.
+  Future<List<MediaListEntry>> moveEntries(
+    List<int> entryIds, {
+    required MediaListStatus status,
+    FuzzyDate? completedAt,
+  }) async {
+    final data = await _graphql.query(
+      MediaQueries.updateMediaListEntriesMutation,
+      variables: {
+        'ids': entryIds,
+        'status': status.apiValue,
+        'completedAt': ?completedAt?.toJson(),
+      },
+    );
+    final saved = data.objects('UpdateMediaListEntries').toList();
+    if (saved.isEmpty) {
+      throw const AniListException(AniListErrorCode.saveEntryFailed);
+    }
+    return _keepSaved(saved);
+  }
+
+  /// Brings what the app remembers up to date with the entries AniList just
+  /// saved, and announces them.
+  List<MediaListEntry> _keepSaved(List<Map<String, dynamic>> entries) {
     _graphql.invalidateCache();
     unawaited(
       _graphql.updateSaved(
         MediaQueries.mediaListCollectionQuery,
-        savedListWith(entryJson),
+        (data) => entries.fold(data, (data, e) => savedListWith(e)(data)),
       ),
     );
-    final entry = MediaListEntry.fromJson(_accountOptions.tracked(entryJson));
-    announceSaved(entry);
-    return entry;
+    return [
+      for (final json in entries)
+        MediaListEntry.fromJson(_accountOptions.tracked(json)),
+    ]..forEach(announceSaved);
   }
 
   Future<void> deleteEntry({required int entryId}) async {
@@ -223,7 +163,7 @@ class MediaRepository {
   Future<MediaPageResult> discoverMedia({
     int page = 1,
     int perPage = 20,
-    MediaType type = MediaType.anime,
+    MediaType? type,
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
@@ -231,7 +171,6 @@ class MediaRepository {
     List<String>? formats,
     String? status,
     MediaSeason? season,
-    int? seasonYear,
     YearRange? years,
     List<String> sort = const ['TRENDING_DESC', 'POPULARITY_DESC'],
     bool forceRefresh = false,
@@ -250,7 +189,6 @@ class MediaRepository {
         formats: formats,
         status: status,
         season: season,
-        seasonYear: seasonYear,
         years: years,
         sort: sort,
       ),
@@ -284,9 +222,9 @@ class MediaRepository {
   /// launch; null when nothing is saved.
   Future<MediaPageResult?> savedDiscoverMedia({
     required int perPage,
-    required MediaType type,
+    required MediaType? type,
     MediaSeason? season,
-    int? seasonYear,
+    YearRange? years,
     required List<String> sort,
   }) async {
     final data = await _graphql.readSaved(
@@ -296,7 +234,7 @@ class MediaRepository {
         perPage: perPage,
         type: type,
         season: season,
-        seasonYear: seasonYear,
+        years: years,
         sort: sort,
       ),
     );
@@ -306,7 +244,7 @@ class MediaRepository {
   Map<String, dynamic> _discoverVariables({
     required int page,
     required int perPage,
-    required MediaType type,
+    required MediaType? type,
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
@@ -314,14 +252,13 @@ class MediaRepository {
     List<String>? formats,
     String? status,
     MediaSeason? season,
-    int? seasonYear,
     YearRange? years,
     required List<String> sort,
   }) {
     return {
       'page': page,
       'perPage': perPage,
-      'type': type.apiValue,
+      'type': ?type?.apiValue,
       if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
       if (genres != null && genres.isNotEmpty) 'genreIn': genres,
       if (excludedGenres != null && excludedGenres.isNotEmpty)
@@ -331,8 +268,10 @@ class MediaRepository {
       if (formats != null && formats.isNotEmpty) 'formatIn': formats,
       if (status != null && status.isNotEmpty) 'status': status,
       if (season != null) 'season': season.apiValue,
-      'seasonYear': ?seasonYear,
-      if (years != null) ...{
+      // One season goes by its own year: winter starts in December.
+      if (season != null && years != null && years.isSingle)
+        'seasonYear': years.from
+      else if (years != null) ...{
         'startDateGreater': years.startDateGreater,
         'startDateLesser': years.startDateLesser,
       },
@@ -357,7 +296,7 @@ class MediaRepository {
   /// the app may need (see [AniListGraphqlService.hasSpareCapacity]).
   Future<SearchSuggestions> searchSuggestions(
     String search, {
-    required MediaType type,
+    required MediaType? type,
     int perPage = 6,
     int characterCount = 4,
   }) async {
@@ -367,7 +306,7 @@ class MediaRepository {
       MediaQueries.searchSuggestionsQuery,
       variables: {
         'search': text,
-        'type': type.apiValue,
+        'type': ?type?.apiValue,
         'perPage': perPage,
         'characterCount': characterCount,
         if (!_accountOptions.showsAdult) 'isAdult': false,

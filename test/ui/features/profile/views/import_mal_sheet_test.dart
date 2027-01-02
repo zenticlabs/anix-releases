@@ -7,7 +7,6 @@ import 'package:anix/domain/models/mal_import_models.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/import_mal_view_model.dart';
 import 'package:anix/ui/features/profile/views/import_mal_sheet.dart';
@@ -47,6 +46,16 @@ class _FakeMalService extends MalImportService {
       const [];
 }
 
+class _DoneViewModel extends ImportMalViewModel {
+  _DoneViewModel({
+    required super.importRepository,
+    required super.authViewModel,
+  });
+
+  @override
+  bool get didImportAnything => true;
+}
+
 void main() {
   Future<ImportMalViewModel> buildVm(
     int animeCount, {
@@ -74,7 +83,7 @@ void main() {
     addTearDown(importVm.dispose);
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         home: MediaQuery(
           data: MediaQueryData.fromView(
             tester.view,
@@ -120,7 +129,7 @@ void main() {
     final opened = <Uri>[];
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         home: MediaQuery(
           data: MediaQueryData.fromView(
             tester.view,
@@ -228,7 +237,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: MediaQuery(
             data: MediaQueryData.fromView(
               tester.view,
@@ -278,5 +287,46 @@ void main() {
     expect(find.textContaining('Export your list'), findsOneWidget);
     importVm.setTab(0);
     expect(importVm.selectedTab, 1);
+  });
+
+  testWidgets('going back or tapping outside tells of an import', (
+    tester,
+  ) async {
+    final importVm = _DoneViewModel(
+      importRepository: MalImportRepository(
+        graphqlService: AniListGraphqlService(),
+      ),
+      authViewModel: AuthViewModel(authRepository: FakeAuthRepository()),
+    );
+    addTearDown(importVm.dispose);
+    final results = <bool?>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async => results.add(
+              await showModalBottomSheet<bool>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => ImportMalSheet(viewModel: importVm),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(results, [true]);
+
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(results, [true, true]);
   });
 }

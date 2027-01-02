@@ -3,6 +3,7 @@ import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/collapsible_box.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
+import 'package:anix/ui/features/forum/views/widgets/forum_answer_lines.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_date.dart';
 import 'package:anix/ui/features/forum/views/widgets/forum_post_actions.dart';
 import 'package:anix/ui/features/reviews/views/widgets/review_block_view.dart';
@@ -21,8 +22,7 @@ class ForumCommentTile extends StatelessWidget {
     this.onOpenImage,
     this.onLike,
     this.onReply,
-    this.onReport,
-    this.onDelete,
+    this.onMore,
     this.picture,
     this.state,
   });
@@ -43,8 +43,9 @@ class ForumCommentTile extends StatelessWidget {
 
   /// See [ForumPostActions].
   final VoidCallback? onReply;
-  final VoidCallback? onReport;
-  final VoidCallback? onDelete;
+
+  /// Opens what else can be done with it: copy, report or delete.
+  final VoidCallback? onMore;
 
   /// In place of the author's.
   final Widget? picture;
@@ -52,23 +53,32 @@ class ForumCommentTile extends StatelessWidget {
   /// Before what can be done with it.
   final Widget? state;
 
-  static const double avatarSize = 28;
-  static const double _headerHeight = 44;
-
-  /// From one picture to the next step's, which sits under the text.
-  static const double _step = avatarSize + 10;
+  static const double avatarSize = ForumAnswerLines.avatarSize;
+  static const double _headerHeight = ForumAnswerLines.headerHeight;
+  static const double _step = ForumAnswerLines.step;
 
   @override
   Widget build(BuildContext context) {
     final comment = row.comment;
     return CustomPaint(
-      painter: _AnswerLines(row),
+      painter: ForumAnswerLines(
+        depth: row.depth,
+        openLines: row.openLines,
+        hasAnswers: row.hasAnswers,
+      ),
       child: Padding(
         padding: EdgeInsets.only(left: row.depth * _step),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _header(context),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _header(context)),
+                if (onMore case final onMore?)
+                  ForumMoreButton(onPressed: onMore),
+              ],
+            ),
             Padding(
               padding: const EdgeInsets.only(left: _step),
               child: CollapsibleBox(
@@ -103,8 +113,6 @@ class ForumCommentTile extends StatelessWidget {
                 likeCount: comment.likeCount,
                 onLike: onLike,
                 onReply: onReply,
-                onReport: onReport,
-                onDelete: onDelete,
               ),
             ),
           ],
@@ -136,12 +144,9 @@ class ForumCommentTile extends StatelessWidget {
             child: Center(
               child:
                   picture ??
-                  ClipOval(
-                    child: MediaCover(
-                      imageUrl: comment.user.avatarUrl,
-                      width: avatarSize,
-                      height: avatarSize,
-                    ),
+                  MediaCover.avatar(
+                    imageUrl: comment.user.avatarUrl,
+                    size: avatarSize,
                   ),
             ),
           ),
@@ -187,54 +192,4 @@ class ForumCommentTile extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The lines that cross a row: those of the conversations still open on its
-/// left, the curve into its picture and the one that starts under it.
-class _AnswerLines extends CustomPainter {
-  const _AnswerLines(this.row);
-
-  final ForumCommentRow row;
-
-  static const double _radius = 10;
-  static const double _gap = 5;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const picture = ForumCommentTile.avatarSize / 2;
-    const middle = ForumCommentTile._headerHeight / 2;
-    final paint = Paint()
-      ..color = AppTheme.borderSubtle
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    double column(int step) => picture + step * ForumCommentTile._step;
-
-    for (final (step, isOpen) in row.openLines.indexed) {
-      if (!isOpen) continue;
-      final x = column(step);
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    if (row.depth > 0) {
-      final x = column(row.depth - 1);
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, 0)
-          ..lineTo(x, middle - _radius)
-          ..quadraticBezierTo(x, middle, x + _radius, middle)
-          ..lineTo(column(row.depth) - picture - _gap, middle),
-        paint,
-      );
-    }
-    if (row.hasAnswers) {
-      final x = column(row.depth);
-      canvas.drawLine(
-        Offset(x, middle + picture + _gap),
-        Offset(x, size.height),
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_AnswerLines oldDelegate) => oldDelegate.row != row;
 }

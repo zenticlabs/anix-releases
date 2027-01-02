@@ -5,12 +5,8 @@ import 'package:flutter/material.dart';
 
 /// The state of a thread or reply, after a dot of its color, then [detail].
 class AniXState extends StatelessWidget {
-  const AniXState({
-    super.key,
-    required this.label,
-    required this.color,
-    this.detail = '',
-  });
+  const AniXState({super.key, required this.label, required this.color})
+    : detail = '';
 
   AniXState.of(
     BuildContext context,

@@ -3,7 +3,6 @@ import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/core/widgets/app_switch.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
@@ -80,12 +79,14 @@ void main() {
 
       Widget wrapScaled(Widget child) => MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
-        child: MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
-          home: child,
-        ),
+        child: MaterialApp(theme: AppTheme.dark, home: child),
       );
 
+      final listVm = MyListViewModel(
+        mediaRepository: FakeMediaRepository(),
+        authViewModel: authVm,
+      );
+      addTearDown(listVm.dispose);
       // 1. SettingsView + AppearanceSettingsView + toggle useDynamicCoverTheme
       final initialDynamic = authVm.session.useDynamicCoverTheme;
       await tester.pumpWidget(wrapScaled(SettingsView(authViewModel: authVm)));
@@ -94,8 +95,16 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await tester.pumpWidget(
-        wrapScaled(AppearanceSettingsView(authViewModel: authVm)),
+        wrapScaled(
+          AppearanceSettingsView(
+            authViewModel: authVm,
+            myListViewModel: listVm,
+          ),
+        ),
       );
+      await tester.pump();
+      // The switches are below the choices.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -900));
       await tester.pump();
       await tester.ensureVisible(find.byType(AppSwitch).first);
       await tester.pump();

@@ -1,6 +1,5 @@
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/features/profile/views/widgets/profile_milestones_summary_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +10,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: const Scaffold(
             body: ProfileMilestonesSummaryRow(
               animeStats: MediaStatsSummary(

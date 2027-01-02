@@ -3,12 +3,11 @@ import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// One tab of [UnderlineTabs]: a label and an optional muted count.
+/// One tab of [UnderlineTabs].
 class UnderlineTab {
-  const UnderlineTab(this.label, {this.count});
+  const UnderlineTab(this.label);
 
   final String label;
-  final int? count;
 }
 
 /// A quiet row of text tabs with an accent underline that slides to the
@@ -21,11 +20,16 @@ class UnderlineTabs extends StatefulWidget {
     required this.tabs,
     required this.selectedIndex,
     required this.onSelect,
+    this.inset = 0,
   });
 
   final List<UnderlineTab> tabs;
   final int selectedIndex;
   final ValueChanged<int> onSelect;
+
+  /// Before the first tab and after the last, for a row that scrolls up to
+  /// the screen's edges.
+  final double inset;
 
   @override
   State<UnderlineTabs> createState() => _UnderlineTabsState();
@@ -96,7 +100,7 @@ class _UnderlineTabsState extends State<UnderlineTabs>
       onTap: _select,
       isScrollable: true,
       tabAlignment: TabAlignment.start,
-      padding: EdgeInsets.zero,
+      padding: EdgeInsets.symmetric(horizontal: widget.inset),
       labelPadding: const EdgeInsets.symmetric(horizontal: 10),
       dividerColor: AppTheme.surfaceCard,
       dividerHeight: 1,
@@ -113,25 +117,7 @@ class _UnderlineTabsState extends State<UnderlineTabs>
       unselectedLabelStyle: style.copyWith(fontWeight: FontWeight.w600),
       tabs: [
         for (final tab in widget.tabs)
-          Tab(
-            height: 44,
-            child: Text.rich(
-              TextSpan(
-                text: tab.label,
-                children: [
-                  if (tab.count != null)
-                    TextSpan(
-                      text: '  ${tab.count}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.textMuted,
-                      ),
-                    ),
-                ],
-              ),
-              maxLines: 1,
-            ),
-          ),
+          Tab(height: 44, child: Text(tab.label, maxLines: 1)),
       ],
     );
   }

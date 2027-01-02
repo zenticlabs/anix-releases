@@ -139,11 +139,11 @@ void main() {
     );
     addTearDown(vm.dispose);
 
-    expect(await vm.toggleSubscription(), isTrue);
+    expect(await vm.toggleActivitySubscription(), isTrue);
     expect(vm.activity.isSubscribed, isTrue);
 
     userRepo.fails = true;
-    expect(await vm.toggleSubscription(), isNull);
+    expect(await vm.toggleActivitySubscription(), isNull);
     expect(vm.activity.isSubscribed, isTrue);
     expect(vm.actionError, isNotNull);
   });

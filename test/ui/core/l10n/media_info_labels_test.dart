@@ -52,11 +52,10 @@ void main() {
     expect(known, isNot(contains('Romaji')));
     expect(known['Episodes'], '28');
     expect(known['Aired'], 'Sep 29, 2023 – Mar 22, 2024');
-    expect(known, isNot(contains('Status')));
+    expect(known['Status'], 'Finished');
   });
 
-  test('says what stopped and what goes on', () {
-    expect(facts({...anime, 'status': 'CANCELLED'}), contains('Status'));
+  test('says what goes on', () {
     expect(
       facts({...anime, 'status': 'RELEASING', 'endDate': null})['Aired'],
       'Sep 29, 2023 – now',
@@ -68,11 +67,43 @@ void main() {
       'id': 1,
       'status': 'NOT_YET_RELEASED',
       'startDate': date,
-    }).premiereLine(l10n);
-    expect(line({'year': 2027, 'month': 10}), 'Premieres Oct 2027');
-    expect(line({'year': 2027}), 'Premieres 2027');
-    expect(line(null), 'Not Yet Released');
-    expect(Media.fromJson(anime).premiereLine(l10n), isNull);
+    }).premiereDate(l10n);
+    expect(line({'year': 2027, 'month': 10}), 'Oct 2027');
+    expect(line({'year': 2027}), '2027');
+    expect(line(null), isNull);
+    expect(Media.fromJson(anime).premiereDate(l10n), isNull);
     expect(fuzzyDateLabel(l10n, const FuzzyDate()), isNull);
+  });
+
+  test('the days to a premiere need its day', () {
+    int? days(Object? date, [String status = 'NOT_YET_RELEASED']) =>
+        Media.fromJson({
+          'id': 1,
+          'status': status,
+          'startDate': date,
+        }).daysToPremiere(DateTime(2026, 12, 27, 22));
+    const day = {'year': 2027, 'month': 1, 'day': 10};
+    expect(days(day), 14);
+    expect(days({'year': 2026, 'month': 12, 'day': 27}), 0);
+    expect(days({'year': 2026, 'month': 12, 'day': 1}), isNull);
+    expect(days({'year': 2027, 'month': 1}), isNull);
+    expect(days(day, 'RELEASING'), isNull);
+  });
+
+  test('the studio is said when it is one', () {
+    Media by(List<String> main) => Media.fromJson({
+      ...anime,
+      'studios': {
+        'edges': [
+          for (final (i, name) in [...main, 'Aniplex'].indexed)
+            {
+              'isMain': i < main.length,
+              'node': {'id': i + 1, 'name': name},
+            },
+        ],
+      },
+    });
+    expect(by(['Madhouse']).mainStudio?.name, 'Madhouse');
+    expect(by(['Madhouse', 'Bones']).mainStudio, isNull);
   });
 }

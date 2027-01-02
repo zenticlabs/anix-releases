@@ -1,6 +1,5 @@
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
-import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/core/widgets/pick_sheet.dart';
 import 'package:flutter/material.dart';
@@ -16,18 +15,22 @@ Future<T?> showChoiceSheet<T>(
   required String title,
   required T value,
   required List<ChoiceOption<T>> options,
-}) async {
-  final picked = await showModalBottomSheet<ChoiceOption<T>>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) =>
-        _ChoiceSheet<T>(title: title, value: value, options: options),
-  );
-  return picked?.value;
-}
+}) async => (await _pickOption(context, title, value, options))?.value;
 
-/// A single choice as a flat [LabeledField]. With two options a tap flips
+/// The option itself: "All" has a null value, and isn't a dismissal.
+Future<ChoiceOption<T>?> _pickOption<T>(
+  BuildContext context,
+  String title,
+  T value,
+  List<ChoiceOption<T>> options,
+) => showModalBottomSheet<ChoiceOption<T>>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (_) => _ChoiceSheet<T>(title: title, value: value, options: options),
+);
+
+/// A single choice as a [PickField]. With two options a tap flips
 /// between them; with more it opens a [PickSheetFrame] of rows (a search
 /// box when the list is long), and a tap picks and closes.
 class ChoiceField<T> extends StatelessWidget {
@@ -37,16 +40,12 @@ class ChoiceField<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
-    this.leading,
   });
 
   final String label;
   final T value;
   final List<ChoiceOption<T>> options;
   final ValueChanged<T> onChanged;
-
-  /// Optional icon before the value (e.g. a sort direction arrow).
-  final Widget? leading;
 
   bool get _isToggle => options.length == 2;
 
@@ -55,13 +54,8 @@ class ChoiceField<T> extends StatelessWidget {
       onChanged(options.firstWhere((o) => o.value != value).value);
       return;
     }
-    final picked = await showChoiceSheet<T>(
-      context,
-      title: label,
-      value: value,
-      options: options,
-    );
-    if (picked != null && picked != value) onChanged(picked);
+    final picked = await _pickOption<T>(context, label, value, options);
+    if (picked != null && picked.value != value) onChanged(picked.value);
   }
 
   @override
@@ -70,39 +64,11 @@ class ChoiceField<T> extends StatelessWidget {
         .where((o) => o.value == value)
         .map((o) => o.label)
         .firstOrNull;
-    return LabeledField(
+    return PickField(
       label: label,
-      child: InkWell(
-        onTap: () => _open(context),
-        child: SizedBox(
-          height: LabeledField.boxHeight,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 14, right: 10),
-            child: Row(
-              children: [
-                if (leading != null) ...[leading!, const SizedBox(width: 8)],
-                Expanded(
-                  child: Text(
-                    current ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                ),
-                Icon(
-                  _isToggle ? AppIcons.swap : AppIcons.chevronDown,
-                  size: 18,
-                  color: AppTheme.textSecondary,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      value: current ?? '',
+      onTap: () => _open(context),
+      icon: _isToggle ? AppIcons.swap : AppIcons.chevronDown,
     );
   }
 }

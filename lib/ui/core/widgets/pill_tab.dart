@@ -39,7 +39,11 @@ class PillTab extends StatelessWidget {
       selected: active,
       button: true,
       child: Material(
-        color: Color.lerp(AppTheme.surfaceElevated, AppTheme.textPrimary, t),
+        color: Color.lerp(
+          AppTheme.surfaceElevated.withValues(alpha: 0),
+          AppTheme.textPrimary,
+          t,
+        ),
         shape: const StadiumBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

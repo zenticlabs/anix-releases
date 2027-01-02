@@ -40,12 +40,7 @@ class _NotificationRowState extends State<NotificationRow> {
     final user = item.user;
     final media = item.media;
     if (user != null) {
-      return MediaCover(
-        imageUrl: user.avatarUrl,
-        width: _leadingWidth,
-        height: _leadingWidth,
-        borderRadius: _leadingWidth / 2,
-      );
+      return MediaCover.avatar(imageUrl: user.avatarUrl, size: _leadingWidth);
     }
     if (media != null) {
       return MediaCover(
@@ -107,7 +102,10 @@ class _NotificationRowState extends State<NotificationRow> {
     final item = group.latest;
     final excerpt = group.isGrouped ? null : item.detail;
     final hasTarget =
-        (item.activityId ?? 0) > 0 || item.media != null || item.user != null;
+        (item.activityId ?? 0) > 0 ||
+        (item.threadId ?? 0) > 0 ||
+        item.media != null ||
+        item.user != null;
     final meta = group.isGrouped
         ? '${_ago(item)} · ${context.l10n.notifCount(group.items.length)}'
         : _ago(item);

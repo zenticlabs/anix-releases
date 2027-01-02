@@ -53,4 +53,26 @@ void main() {
       authVm.dispose();
     },
   );
+
+  test('going back to all of them marks them as read', () async {
+    final authVm = AuthViewModel(
+      authRepository: SignedInAuthRepository(),
+      enableDeepLinks: false,
+    );
+    addTearDown(authVm.dispose);
+    await authVm.initialize();
+    final repository = FakeNotificationRepository();
+    final vm = NotificationsViewModel(
+      notificationRepository: repository,
+      authViewModel: authVm,
+    );
+    addTearDown(vm.dispose);
+    await vm.refreshUnreadCount();
+    await vm.setCategory(AniListNotificationCategory.airing);
+    expect(vm.unreadCount, 2);
+
+    await vm.setCategory(AniListNotificationCategory.all);
+    expect((vm.unreadCount, repository.unread), (0, 0));
+    expect(vm.items.map((n) => n.isUnread), [true, true, false]);
+  });
 }

@@ -2,9 +2,9 @@ import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
+import 'package:anix/ui/core/widgets/options_sheet.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_thread_view_model.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_ban.dart';
-import 'package:anix/ui/features/anix_forum/views/widgets/anix_options_sheet.dart';
 import 'package:flutter/material.dart';
 
 /// What AniX does with someone's [thread], or with one of its replies
@@ -36,7 +36,7 @@ Future<void> moderateAniXThread(
   if (!context.mounted) return;
   switch (action) {
     case _TeamAction.progress:
-      final progress = await showAniXOptions<AniXProgress>(
+      final progress = await showOptionsSheet<AniXProgress>(
         context,
         title: l10n.aniXProgress,
         selected: thread.progress,
@@ -81,7 +81,7 @@ Future<_TeamAction?> _showOptions(
 }) {
   final l10n = context.l10n;
   final isPublished = thread.publication == AniXPublication.published;
-  return showAniXOptions<_TeamAction>(
+  return showOptionsSheet<_TeamAction>(
     context,
     options: [
       if (post == null && isPublished) ...[

@@ -61,6 +61,7 @@ class MediaTitle {
 
   /// Whether any spelling people type has [query], in lower case.
   bool matches(String query) =>
+      query.isEmpty ||
       userPreferred.toLowerCase().contains(query) ||
       (romaji?.toLowerCase().contains(query) ?? false) ||
       (english?.toLowerCase().contains(query) ?? false);
@@ -210,6 +211,7 @@ class Media {
     this.startDay,
     this.endDate = FuzzyDate.empty,
     this.averageScore,
+    this.popularity,
     this.genres = const [],
     this.isAdult = false,
     this.coverLarge,
@@ -256,6 +258,9 @@ class Media {
   /// When it ended; only the details have it.
   final FuzzyDate endDate;
   final int? averageScore;
+
+  /// How many people have it on their list; asked only with a list.
+  final int? popularity;
   final List<String> genres;
 
   /// Whether AniList marks it 18+ (ecchi isn't).
@@ -340,6 +345,7 @@ class Media {
       startDay: startDate.integerOrNull('day'),
       endDate: FuzzyDate.fromJson(json['endDate']),
       averageScore: json.integerOrNull('averageScore'),
+      popularity: json.integerOrNull('popularity'),
       genres: json.texts('genres'),
       isAdult: json.flag('isAdult'),
       coverLarge: cover.textOrNull('large'),

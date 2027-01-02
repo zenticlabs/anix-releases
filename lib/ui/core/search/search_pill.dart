@@ -3,8 +3,8 @@ import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
-/// The app's search: one borderless pill with the field, a button that clears
-/// it and, at the end, what belongs to the search ([trailing]).
+/// The app's search: one borderless pill with the field and a button that
+/// clears it.
 class SearchPill extends StatefulWidget {
   const SearchPill({
     super.key,
@@ -17,7 +17,7 @@ class SearchPill extends StatefulWidget {
     this.onTapOutside,
     this.autofocus = false,
     this.onSheet = false,
-    this.trailing = const [],
+    this.color,
   });
 
   /// Without one the pill keeps its own.
@@ -34,7 +34,9 @@ class SearchPill extends StatefulWidget {
 
   /// Lighter, to stand out from a sheet.
   final bool onSheet;
-  final List<Widget> trailing;
+
+  /// In place of the usual ones, on the pages of the redesign.
+  final Color? color;
 
   static const double height = 52;
 
@@ -64,7 +66,9 @@ class _SearchPillState extends State<SearchPill> {
   Widget build(BuildContext context) {
     final onTapOutside = widget.onTapOutside;
     return Material(
-      color: widget.onSheet ? AppTheme.surfaceCard : AppTheme.surfaceElevated,
+      color:
+          widget.color ??
+          (widget.onSheet ? AppTheme.surfaceCard : AppTheme.surfaceElevated),
       borderRadius: BorderRadius.circular(SearchPill.height / 2),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: SearchPill.height),
@@ -101,48 +105,27 @@ class _SearchPillState extends State<SearchPill> {
               valueListenable: _controller,
               builder: (context, value, _) => value.text.isEmpty
                   ? const SizedBox(width: 4)
-                  : SearchPillIcon(
-                      icon: AppIcons.close,
-                      size: 18,
-                      tooltip: context.l10n.clearSearch,
+                  : IconButton(
                       onPressed: _clear,
+                      tooltip: context.l10n.clearSearch,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 44,
+                        height: 44,
+                      ),
+                      style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: const Icon(
+                        AppIcons.close,
+                        size: 18,
+                        color: AppTheme.textSecondary,
+                      ),
                     ),
             ),
-            ...widget.trailing,
-            if (widget.trailing.isNotEmpty) const SizedBox(width: 4),
           ],
         ),
       ),
     );
   }
-}
-
-/// An icon button inside a [SearchPill].
-class SearchPillIcon extends StatelessWidget {
-  const SearchPillIcon({
-    super.key,
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-    this.size = 20,
-    this.color = AppTheme.textSecondary,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    onPressed: onPressed,
-    tooltip: tooltip,
-    padding: EdgeInsets.zero,
-    constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-    style: IconButton.styleFrom(
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    ),
-    icon: Icon(icon, size: size, color: color),
-  );
 }

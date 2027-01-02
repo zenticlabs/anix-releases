@@ -12,6 +12,7 @@ import 'package:anix/ui/core/widgets/skeleton_loader.dart';
 import 'package:anix/ui/core/widgets/solid_block.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.dart';
+import 'package:anix/ui/features/anix_forum/views/widgets/anix_announcement_block.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_thread_row.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_type_tile.dart';
 import 'package:anix/ui/features/anix_forum/views/widgets/anix_write_button.dart';
@@ -20,7 +21,7 @@ import 'package:anix/ui/features/forum/views/widgets/forum_hero.dart';
 import 'package:flutter/material.dart';
 
 /// AniX's own forum: what people ask of the app, by type, and what moved last.
-class AniXForumHomeView extends StatelessWidget {
+class AniXForumHomeView extends StatefulWidget {
   const AniXForumHomeView({
     super.key,
     required this.viewModel,
@@ -42,6 +43,32 @@ class AniXForumHomeView extends StatelessWidget {
   final Widget actions;
   final ScrollController scrollController;
 
+  @override
+  State<AniXForumHomeView> createState() => _AniXForumHomeViewState();
+}
+
+class _AniXForumHomeViewState extends State<AniXForumHomeView> {
+  AniXForumViewModel get viewModel => widget.viewModel;
+  ForumHomeViewModel get forumViewModel => widget.forumViewModel;
+
+  /// The page may be built under another tab or screen: what it says waits
+  /// until the person is looking at it.
+  bool get _isInSight =>
+      TickerMode.valuesOf(context).enabled &&
+      (ModalRoute.isCurrentOf(context) ?? true);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_isInSight) unawaited(_offerGuide());
+  }
+
+  Future<void> _offerGuide() async {
+    if (!await viewModel.wantsGuide() || !mounted || !_isInSight) return;
+    unawaited(viewModel.markGuideSeen());
+    await AppRoutes.aniXGuide(context);
+  }
+
   void _write(BuildContext context) =>
       unawaited(AppRoutes.writeToAniX(context));
 
@@ -49,16 +76,16 @@ class AniXForumHomeView extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([viewModel, forumViewModel]),
     builder: (context, _) => TabPage(
-      actions: actions,
-      controller: scrollController,
+      actions: widget.actions,
+      controller: widget.scrollController,
       section: viewModel.home == null,
       onRefresh: viewModel.load,
       hero: ForumHero(
         front: forumViewModel.front,
-        titles: titles,
+        titles: widget.titles,
         line: context.l10n.aniXForumLine,
       ),
-      belowHero: pills,
+      belowHero: widget.pills,
       slivers: _slivers(context),
     ),
   );
@@ -91,9 +118,11 @@ class AniXForumHomeView extends StatelessWidget {
             message: viewModel.isTeam
                 ? l10n.aniXEmptyTeam
                 : l10n.aniXEmptyMessage,
-            actionLabel: viewModel.isTeam ? null : l10n.aniXWrite,
+            actionLabel: viewModel.isTeam ? l10n.aniXAnnounce : l10n.aniXWrite,
             actionIcon: AppIcons.edit,
-            onAction: viewModel.isTeam ? null : () => _write(context),
+            onAction: () => viewModel.isTeam
+                ? unawaited(AppRoutes.announceAsAniX(context))
+                : _write(context),
           ),
         ),
       ];
@@ -113,11 +142,25 @@ class AniXForumHomeView extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: 6),
-            if (!viewModel.isTeam)
+            if (viewModel.isTeam)
+              AniXWriteLine(
+                text: l10n.aniXAnnounceAsk,
+                label: l10n.aniXAnnounce,
+                onWrite: () => unawaited(AppRoutes.announceAsAniX(context)),
+              )
+            else
               AniXWriteLine(
                 text: l10n.aniXForumAsk,
                 label: l10n.aniXWrite,
                 onWrite: () => _write(context),
+              ),
+            if (home.announcement case final announcement?)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                child: AniXAnnouncementBlock(
+                  announcement: announcement,
+                  onTap: () => AppRoutes.aniXAnnouncements(context),
+                ),
               ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),

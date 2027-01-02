@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Gives a tab the theme's secondary color while it shows manga, like the
-/// manga side of `MediaTypeSelector`.
+/// Gives a tab the theme's secondary color while it shows manga.
 class MangaAccentScope extends StatelessWidget {
   const MangaAccentScope({
     super.key,
@@ -14,8 +13,9 @@ class MangaAccentScope extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isManga) return child;
     final theme = Theme.of(context);
+    // Anime gets one too: coming and going, it would start [child] over.
+    if (!isManga) return Theme(data: theme, child: child);
     final scheme = theme.colorScheme;
     final focused = theme.inputDecorationTheme.focusedBorder;
     return Theme(

@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 /// Where a series' covers are, on its card and on its page, so the page can
 /// open by flying each from one to the other (`SeriesPageRoute`).
 class SeriesSpots extends StatefulWidget {
-  const SeriesSpots({super.key, required this.child});
+  const SeriesSpots({super.key, this.cardRadius = 20, required this.child});
+
+  /// How round the card is, and the left side of its first cover.
+  final double cardRadius;
 
   /// The spot of the large cover on the page.
   static const Object lead = 'lead';
@@ -37,6 +40,8 @@ class SeriesSpotsState extends State<SeriesSpots> {
     final spot = _spots[id];
     return spot == null || !spot.mounted ? null : _rectOf(spot.context);
   }
+
+  double get cardRadius => widget.cardRadius;
 
   double radiusOf(Object id) => _spots[id]?.widget.radius ?? 0;
 

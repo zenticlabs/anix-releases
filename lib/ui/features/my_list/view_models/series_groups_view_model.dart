@@ -9,6 +9,7 @@ import 'package:anix/domain/utils/series_grouping.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/planned_additions.dart';
 import 'package:flutter/foundation.dart';
 
 /// The series My List shows in one card: the anime of Completed and All, as
@@ -30,6 +31,9 @@ class SeriesGroupsViewModel extends ChangeNotifier with SafeChangeNotifier {
   final AuthViewModel _authViewModel;
   final ListPreferencesRepository? _preferences;
 
+  /// The missing titles planned from a series' row.
+  late final planned = PlannedAdditions(_list)..addListener(notifyListeners);
+
   final Set<int> _opened = {};
 
   Future<void> _restoreOpened() async =>
@@ -50,11 +54,15 @@ class SeriesGroupsViewModel extends ChangeNotifier with SafeChangeNotifier {
   @override
   void dispose() {
     _list.removeListener(_onListChanged);
+    planned.dispose();
     super.dispose();
   }
 
   SeriesLinks? _links;
+
+  /// The series of the anime [_groupedFrom].
   Map<int, SeriesGroup>? _groups;
+  List<MediaListEntry>? _groupedFrom;
   bool _loading = false;
 
   /// Whether [_links] came from AniList in this session.
@@ -68,19 +76,22 @@ class SeriesGroupsViewModel extends ChangeNotifier with SafeChangeNotifier {
   Map<int, SeriesGroup> get _byMediaId {
     final links = _links;
     if (links == null) return const {};
-    return _groups ??= SeriesGrouping.group(
-      _list.entriesFor(MediaType.anime),
-      links,
-    );
+    final entries = _list.entriesFor(MediaType.anime);
+    if (!identical(entries, _groupedFrom)) _groups = null;
+    _groupedFrom = entries;
+    return _groups ??= SeriesGrouping.group(entries, links);
   }
 
   /// The series of a completed title, if it has others completed too.
   SeriesGroup? groupOf(int mediaId) => _byMediaId[mediaId];
 
+  /// What tells the series of the list on screen apart; another object once
+  /// that may have changed, null when it shows none.
+  Object? get grouping => _listCanGroup ? _links : null;
+
   bool get _listCanGroup =>
       _list.selectedType == MediaType.anime &&
       _list.customList == null &&
-      _list.viewMode == ListViewMode.list &&
       (_list.selectedStatus == null ||
           _list.selectedStatus == MediaListStatus.completed);
 
@@ -88,9 +99,29 @@ class SeriesGroupsViewModel extends ChangeNotifier with SafeChangeNotifier {
   SeriesGroup? cardGroupOf(MediaListEntry entry) =>
       _listCanGroup ? groupOf(entry.mediaId) : null;
 
-  /// [entries] with one title per series, in the order on screen as if the
-  /// series were that one title.
+  ({
+    List<MediaListEntry> entries,
+    Map<int, SeriesGroup> groups,
+    List<MediaListEntry> result,
+  })?
+  _collapsed;
+
+  /// [MyListViewModel.filteredEntries] with one title per series, in the order
+  /// on screen as if the series were that one title.
   List<MediaListEntry> collapse(List<MediaListEntry> entries) {
+    final groups = _byMediaId;
+    final last = _collapsed;
+    if (last != null &&
+        identical(last.entries, entries) &&
+        identical(last.groups, groups)) {
+      return last.result;
+    }
+    final result = _collapse(entries);
+    _collapsed = (entries: entries, groups: groups, result: result);
+    return result;
+  }
+
+  List<MediaListEntry> _collapse(List<MediaListEntry> entries) {
     final byStandIn = <MediaListEntry, MediaListEntry>{};
     final seen = <SeriesGroup>{};
     for (final entry in entries) {
@@ -99,6 +130,23 @@ class SeriesGroupsViewModel extends ChangeNotifier with SafeChangeNotifier {
       byStandIn[group?.asEntry ?? entry] = entry;
     }
     if (seen.isEmpty) return entries;
+    if (_list.sortOption == ListSortOption.recommended) {
+      // All in parts: only what is finished goes by score, and a series by
+      // the one its row shows.
+      bool isFinished(MediaListEntry entry) =>
+          entry.status == MediaListStatus.completed;
+      final finished = MediaListQuery.sort(
+        byStandIn.keys.where(isFinished),
+        by: ListSortOption.score,
+        ascending: false,
+      ).iterator;
+      return [
+        for (final standIn in byStandIn.keys)
+          byStandIn[isFinished(standIn)
+              ? (finished..moveNext()).current
+              : standIn]!,
+      ];
+    }
     return [
       for (final standIn in MediaListQuery.sort(
         byStandIn.keys,
@@ -110,7 +158,6 @@ class SeriesGroupsViewModel extends ChangeNotifier with SafeChangeNotifier {
   }
 
   void _onListChanged() {
-    _groups = null;
     if (_listCanGroup) unawaited(_loadLinks());
     notifyListeners();
   }

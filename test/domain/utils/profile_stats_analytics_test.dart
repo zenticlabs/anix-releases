@@ -290,4 +290,39 @@ void main() {
       expect(stats.episodesWatched, 400);
     });
   });
+
+  test('planned titles count only among the statuses', () {
+    MediaListEntry entry(int id, MediaListStatus status) => MediaListEntry(
+      id: id,
+      mediaId: id,
+      status: status,
+      score: 0,
+      progress: 0,
+      media: Media.fromJson({
+        'id': id,
+        'type': 'ANIME',
+        'format': status == MediaListStatus.planning ? 'MOVIE' : 'TV',
+        'genres': [status.apiValue],
+        'startDate': {'year': 2000 + id},
+      }),
+    );
+    final stats = ProfileStatsAnalytics.resolveStats(
+      apiStats: const MediaStatsSummary(),
+      entries: [
+        entry(1, MediaListStatus.current),
+        entry(2, MediaListStatus.planning),
+        entry(3, MediaListStatus.planning),
+      ],
+      scoreFormat: 'POINT_10',
+      mediaType: MediaType.anime,
+    );
+    expect(stats.count, 1);
+    expect(stats.formats.map((f) => f.format), ['TV']);
+    expect(stats.genres.map((g) => g.genre), ['CURRENT']);
+    expect(stats.releaseYears.map((y) => y.releaseYear), [2001]);
+    expect(stats.statuses.map((s) => (s.status, s.count)), [
+      ('PLANNING', 2),
+      ('CURRENT', 1),
+    ]);
+  });
 }

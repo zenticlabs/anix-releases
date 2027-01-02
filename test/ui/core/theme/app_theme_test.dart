@@ -1,35 +1,26 @@
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../helpers/pump.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
-  setUp(() {
-    SharedPreferences.setMockInitialValues({});
+  testWidgets('chips use the app font', (tester) async {
+    await tester.pumpWidget(
+      wrapScrollableCard(
+        Column(
+          children: [
+            InputChip(label: const Text('filter'), onDeleted: () {}),
+            ActionChip(label: const Text('clear'), onPressed: () {}),
+          ],
+        ),
+      ),
+    );
+    for (final label in ['filter', 'clear']) {
+      final text = tester.widget<RichText>(
+        find.descendant(of: find.text(label), matching: find.byType(RichText)),
+      );
+      expect(text.text.style?.fontFamily, AppTheme.fontFamily, reason: label);
+    }
   });
-
-  test(
-    'AppTheme switchTheme ensures clear OFF-state contrast across all presets',
-    () {
-      for (final preset in AppAccentPreset.values) {
-        final theme = AppTheme.build(preset: preset);
-        final sw = theme.switchTheme;
-        final unselectedThumb = sw.thumbColor?.resolve({});
-        final unselectedTrack = sw.trackColor?.resolve({});
-        final unselectedOutline = sw.trackOutlineColor?.resolve({});
-
-        expect(unselectedThumb, isNotNull);
-        expect(unselectedTrack, isNotNull);
-        expect(unselectedOutline, isNotNull);
-        expect(unselectedThumb, isNot(equals(unselectedTrack)));
-        expect(
-          unselectedThumb!.computeLuminance(),
-          greaterThan(unselectedTrack!.computeLuminance() + 0.35),
-        );
-        expect(unselectedOutline!.a, equals(1.0));
-      }
-    },
-  );
 }

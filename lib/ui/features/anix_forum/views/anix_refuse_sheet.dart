@@ -1,8 +1,8 @@
 import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/option_row.dart';
 import 'package:anix/ui/core/widgets/sheet_drag_handle.dart';
-import 'package:anix/ui/features/anix_forum/views/widgets/anix_option_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -75,7 +75,7 @@ class _RefuseSheetState extends State<_RefuseSheet> {
                 ),
               ),
               for (final refusal in AniXRefusal.values)
-                AniXOptionRow(
+                OptionRow(
                   label: refusal.label(l10n),
                   hint: refusal == AniXRefusal.other
                       ? l10n.aniXRefuseWrite

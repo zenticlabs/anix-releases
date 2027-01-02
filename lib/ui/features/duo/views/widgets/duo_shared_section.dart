@@ -195,9 +195,7 @@ class _Who extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final avatar = ClipOval(
-      child: MediaCover(imageUrl: avatarUrl, width: 28, height: 28),
-    );
+    final avatar = MediaCover.avatar(imageUrl: avatarUrl, size: 28);
     final label = Flexible(
       child: Text(
         name,

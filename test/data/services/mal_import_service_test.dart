@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:anix/data/services/mal_import_service.dart';
+import 'package:anix/data/services/mal_parsing.dart';
 import 'package:anix/domain/models/mal_import_exception.dart';
 import 'package:anix/domain/models/mal_import_models.dart';
 import 'package:anix/domain/models/media.dart';
@@ -13,28 +14,24 @@ import 'package:http/testing.dart';
 
 void main() {
   test('extracts plain, @-prefixed, and MAL URLs cleanly', () {
-    expect(MalImportService.extractUsername('Xinil'), 'Xinil');
-    expect(MalImportService.extractUsername('  @anime_fan  '), 'anime_fan');
+    expect(MalParsing.extractUsername('Xinil'), 'Xinil');
+    expect(MalParsing.extractUsername('  @anime_fan  '), 'anime_fan');
     expect(
-      MalImportService.extractUsername(
-        'https://myanimelist.net/profile/User_123',
-      ),
+      MalParsing.extractUsername('https://myanimelist.net/profile/User_123'),
       'User_123',
     );
     expect(
-      MalImportService.extractUsername(
+      MalParsing.extractUsername(
         'https://myanimelist.net/animelist/User-99?status=2',
       ),
       'User-99',
     );
     expect(
-      MalImportService.extractUsername(
-        'https://myanimelist.net/mangalist/Akira',
-      ),
+      MalParsing.extractUsername('https://myanimelist.net/mangalist/Akira'),
       'Akira',
     );
-    expect(MalImportService.extractUsername('a'), isNull);
-    expect(MalImportService.extractUsername('bad user!'), isNull);
+    expect(MalParsing.extractUsername('a'), isNull);
+    expect(MalParsing.extractUsername('bad user!'), isNull);
   });
 
   test(
@@ -72,7 +69,7 @@ void main() {
     </myanimelist>''';
 
       final bytes = Uint8List.fromList(utf8.encode(xml));
-      final parsed = MalImportService.parseXmlBytes(bytes);
+      final parsed = MalParsing.parseXmlBytes(bytes);
 
       expect(parsed.sourceUsername, 'haruo_mal');
       expect(parsed.animeEntries, hasLength(1));
@@ -114,12 +111,12 @@ void main() {
     </myanimelist>''';
 
     final gzBytes = Uint8List.fromList(GZipCodec().encode(utf8.encode(xml)));
-    final parsed = MalImportService.parseXmlBytes(gzBytes);
+    final parsed = MalParsing.parseXmlBytes(gzBytes);
     expect(parsed.totalCount, 1);
     expect(parsed.animeEntries.first.malId, 5114);
 
     expect(
-      () => MalImportService.parseXmlBytes(
+      () => MalParsing.parseXmlBytes(
         Uint8List.fromList(utf8.encode('<notmal/>')),
       ),
       throwsA(isA<MalImportException>()),
@@ -280,11 +277,25 @@ void main() {
       );
       expect(favs[1].category, MalFavoriteCategory.manga);
       expect(favs[1].imageUrl, isNull);
-      expect(MalImportService.flipMalName(favs[2].name), 'Spike Spiegel');
-      expect(MalImportService.flipMalName(favs[3].name), 'Tomokazu Seki');
+      expect(MalParsing.flipMalName(favs[2].name), 'Spike Spiegel');
+      expect(MalParsing.flipMalName(favs[3].name), 'Tomokazu Seki');
       expect(favs[4].category, MalFavoriteCategory.studio);
     },
   );
+
+  test('a name is unescaped once, and a code no character has stays', () {
+    final favs = MalParsing.parseFavoritesHtml('''
+      <ul id="anime_favorites">
+        <li class="btn-fav">
+          <a href="/anime/1/a"><span class="title">A &amp;lt; B</span></a>
+        </li>
+        <li class="btn-fav">
+          <a href="/anime/2/b"><span class="title">C &#99999999;</span></a>
+        </li>
+      </ul>
+    ''');
+    expect(favs.map((f) => f.name), ['A &lt; B', 'C &#99999999;']);
+  });
 
   test(
     'falls back cleanly to Jikan v4 when MAL HTML contains AWS WAF marker',

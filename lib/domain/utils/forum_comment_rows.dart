@@ -25,6 +25,19 @@ class ForumCommentRow {
   /// Whether a line starts at this comment.
   final bool hasAnswers;
 
+  /// This one with a row one step in at the end of the conversation: that
+  /// line reaches it, and the others stop at the last answer shown.
+  ForumCommentRow _aboveMore({required bool isLast}) => ForumCommentRow(
+    comment: comment,
+    depth: depth,
+    answered: answered,
+    openLines: [
+      for (final (step, isOpen) in openLines.indexed)
+        step == 0 || isOpen && !isLast,
+    ],
+    hasAnswers: hasAnswers && !isLast,
+  );
+
   /// Deeper answers stay on this step, or their text would have no width left.
   static const int maxDepth = 2;
 
@@ -68,4 +81,46 @@ class ForumCommentRow {
       yield* _deeper(reply);
     }
   }
+}
+
+/// A comment and the answers to it. A long one shows only the first answers
+/// until it is opened.
+class ForumConversation {
+  const ForumConversation._(
+    this.rows, {
+    this.hidden = const [],
+    this.isFoldable = false,
+  });
+
+  /// With nothing folded, however long.
+  ForumConversation.whole(ForumComment comment)
+    : this._(ForumCommentRow.of(comment).toList());
+
+  factory ForumConversation.of(ForumComment comment, {required bool isOpen}) {
+    final all = ForumCommentRow.of(comment).toList();
+    if (all.length - 1 <= _alwaysWhole) return ForumConversation._(all);
+    final shown = isOpen ? all : all.sublist(0, inSight + 1);
+    return ForumConversation._(
+      [
+        for (final (index, row) in shown.indexed)
+          row._aboveMore(isLast: index == shown.length - 1),
+      ],
+      hidden: [for (final row in all.skip(shown.length)) row.comment],
+      isFoldable: true,
+    );
+  }
+
+  /// How many answers a folded one shows.
+  static const int inSight = 2;
+
+  /// Folding fewer answers than these would save nothing.
+  static const int _alwaysWhole = 3;
+
+  final List<ForumCommentRow> rows;
+
+  /// The answers left out, in reading order.
+  final List<ForumComment> hidden;
+
+  /// Whether a last row, one step in, opens it or folds it again.
+  final bool isFoldable;
 }

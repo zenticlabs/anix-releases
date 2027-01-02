@@ -27,6 +27,19 @@ void main() {
     );
 
     final update = await service.fetchLatest();
-    expect(update?.notes['pt'], notes);
+    expect(update.notes['pt'], notes);
+  });
+
+  test('what is not a manifest is a failure, not "no update"', () async {
+    for (final response in [
+      http.Response('Not Found', 404),
+      http.Response('{"versionCode": 10}', 200),
+      http.Response('<html></html>', 200),
+    ]) {
+      final service = AppUpdateService(
+        client: MockClient((_) async => response),
+      );
+      await expectLater(service.fetchLatest(), throwsException);
+    }
   });
 }

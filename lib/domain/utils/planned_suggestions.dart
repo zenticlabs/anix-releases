@@ -38,6 +38,35 @@ abstract final class PlannedSuggestions {
     return planned..sort((a, b) => scores[b.id]!.compareTo(scores[a.id]!));
   }
 
+  /// The same measure over every title that can be started or continued now,
+  /// for the lists that aren't only of planned ones: there what counts as
+  /// short is what is left, and what was left alone longest rises.
+  static List<MediaListEntry> rankOpen(
+    List<MediaListEntry> allEntries, {
+    required DateTime now,
+  }) {
+    final open = [
+      for (final entry in allEntries)
+        if (entry.canStep ||
+            (entry.status == MediaListStatus.planning &&
+                entry.media.isReleased))
+          entry,
+    ];
+    final taste = genreTaste(allEntries);
+    final nowSeconds = now.millisecondsSinceEpoch ~/ 1000;
+    final scores = {
+      for (final entry in open)
+        entry.id: score(
+          entry,
+          taste: taste,
+          nowSeconds: nowSeconds,
+          day: 0,
+          daily: false,
+        ),
+    };
+    return open..sort((a, b) => scores[b.id]!.compareTo(scores[a.id]!));
+  }
+
   /// How a title fits today; higher is better.
   static double score(
     MediaListEntry entry, {
@@ -52,7 +81,10 @@ abstract final class PlannedSuggestions {
         ? 0.0
         : known.reduce((a, b) => a + b) / known.length;
     final episodes = media.episodes;
-    final ease = switch (episodes) {
+    final left = episodes == null || entry.status == MediaListStatus.planning
+        ? episodes
+        : episodes - entry.progress;
+    final ease = switch (left) {
       null => 0.0,
       <= 13 => 0.3,
       <= 26 => 0.15,

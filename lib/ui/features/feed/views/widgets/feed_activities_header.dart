@@ -1,76 +1,103 @@
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/widgets/media_cover.dart';
 import 'package:flutter/material.dart';
 
-/// "Activities" title with the pill that opens/closes the status composer.
+/// The "Activities" title, over a field that opens the status composer; while
+/// it is open, a button beside the title closes it.
 class FeedActivitiesHeader extends StatelessWidget {
   const FeedActivitiesHeader({
     super.key,
     required this.composerExpanded,
     required this.onToggleComposer,
+    required this.viewerAvatarUrl,
   });
 
   final bool composerExpanded;
   final VoidCallback onToggleComposer;
+  final String? viewerAvatarUrl;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final accent = composerExpanded ? scheme.primary : AppTheme.textPrimary;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 22, 16, 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              context.l10n.activities,
-              style: AppTheme.sectionTitleStyle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 18, 12, 8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.activities,
+                    style: AppTheme.sectionTitleStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (composerExpanded)
+                  IconButton(
+                    onPressed: onToggleComposer,
+                    tooltip: l10n.close,
+                    iconSize: 20,
+                    style: IconButton.styleFrom(
+                      backgroundColor: AppTheme.surfaceCard,
+                      foregroundColor: AppTheme.textPrimary,
+                      fixedSize: const Size.square(40),
+                      minimumSize: const Size.square(40),
+                      padding: EdgeInsets.zero,
+                      shape: const CircleBorder(),
+                    ),
+                    icon: const Icon(AppIcons.close),
+                  ),
+              ],
             ),
           ),
-          const SizedBox(width: 8),
-          InkWell(
-            onTap: onToggleComposer,
-            borderRadius: BorderRadius.circular(999),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-              decoration: BoxDecoration(
-                color: composerExpanded
-                    ? scheme.primary.withValues(alpha: 0.16)
-                    : AppTheme.surfaceElevated,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: composerExpanded
-                      ? scheme.primary
-                      : AppTheme.borderSubtle,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    composerExpanded ? AppIcons.close : AppIcons.edit,
-                    size: 14,
-                    color: accent,
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    composerExpanded ? context.l10n.close : context.l10n.status,
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: accent,
+        ),
+        if (!composerExpanded)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Material(
+              color: AppTheme.surfaceElevated,
+              shape: const StadiumBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onToggleComposer,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 16, 0),
+                    child: Row(
+                      children: [
+                        MediaCover.avatar(imageUrl: viewerAvatarUrl, size: 32),
+                        const SizedBox(width: 11),
+                        Expanded(
+                          child: Text(
+                            l10n.statusHint,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppTheme.textMuted,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          AppIcons.edit,
+                          size: 18,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }

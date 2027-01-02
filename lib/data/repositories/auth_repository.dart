@@ -1,7 +1,8 @@
 import 'dart:async';
 
+import 'package:anix/core/config/app_config.dart';
 import 'package:anix/core/config/app_language.dart';
-import 'package:anix/core/theme/app_accent_preset.dart';
+import 'package:anix/core/theme/app_nav_style.dart';
 import 'package:anix/core/theme/app_score_style.dart';
 import 'package:anix/data/repositories/account_options_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
@@ -19,9 +20,9 @@ class AuthSession {
     this.accessToken,
     this.isGuest = false,
     this.lastTabIndex,
-    this.accentPreset = AppAccentPreset.anilistCrisp,
     this.useDynamicCoverTheme = true,
     this.scoreStyle = AppScoreStyle.minimal,
+    this.navStyle = AppNavStyle.floating,
     this.hasCompletedAppearanceSetup = false,
     this.language = AppLanguage.system,
     this.scoreFormat,
@@ -32,9 +33,9 @@ class AuthSession {
   final String? accessToken;
   final bool isGuest;
   final int? lastTabIndex;
-  final AppAccentPreset accentPreset;
   final bool useDynamicCoverTheme;
   final AppScoreStyle scoreStyle;
+  final AppNavStyle navStyle;
   final bool hasCompletedAppearanceSetup;
   final AppLanguage language;
 
@@ -55,9 +56,9 @@ class AuthSession {
     String? accessToken,
     bool? isGuest,
     int? lastTabIndex,
-    AppAccentPreset? accentPreset,
     bool? useDynamicCoverTheme,
     AppScoreStyle? scoreStyle,
+    AppNavStyle? navStyle,
     bool? hasCompletedAppearanceSetup,
     AppLanguage? language,
   }) {
@@ -67,9 +68,9 @@ class AuthSession {
       accessToken: accessToken ?? this.accessToken,
       isGuest: isGuest ?? this.isGuest,
       lastTabIndex: lastTabIndex ?? this.lastTabIndex,
-      accentPreset: accentPreset ?? this.accentPreset,
       useDynamicCoverTheme: useDynamicCoverTheme ?? this.useDynamicCoverTheme,
       scoreStyle: scoreStyle ?? this.scoreStyle,
+      navStyle: navStyle ?? this.navStyle,
       hasCompletedAppearanceSetup:
           hasCompletedAppearanceSetup ?? this.hasCompletedAppearanceSetup,
       language: language ?? this.language,
@@ -102,13 +103,13 @@ class AuthRepository {
       _storage.getUserId(),
       _storage.getGuestMode(),
       _storage.getLastTabIndex(),
-      _storage.getAccentIndex(),
       _storage.getUseDynamicCoverTheme(),
       _storage.getScoreStyleName(),
       _storage.getAppearanceSetupCompleted(),
       loadLanguage(),
       _storage.getScoreFormat(),
       _accountOptions?.restore() ?? Future.value(),
+      _storage.getNavStyleName(),
     ]);
 
     final token = results[0] as String?;
@@ -116,14 +117,12 @@ class AuthRepository {
     final userId = results[2] as int?;
     final isGuest = results[3] as bool;
     final lastTabIndex = results[4] as int?;
-    final accentIndex = results[5] as int;
-    final useDynamic = results[6] as bool;
-    final savedScoreStyleName = results[7] as String?;
-    final hasCompletedAppearanceSetup = results[8] as bool;
-    final language = results[9] as AppLanguage;
-    final scoreFormat = results[10] as String?;
+    final useDynamic = results[5] as bool;
+    final savedScoreStyleName = results[6] as String?;
+    final hasCompletedAppearanceSetup = results[7] as bool;
+    final language = results[8] as AppLanguage;
+    final scoreFormat = results[9] as String?;
 
-    final safeIndex = accentIndex.clamp(0, AppAccentPreset.values.length - 1);
     final resolvedScoreStyle = AppScoreStyle.values.firstWhere(
       (style) => style.name == savedScoreStyleName,
       orElse: () => AppScoreStyle.minimal,
@@ -136,9 +135,10 @@ class AuthRepository {
       accessToken: token,
       isGuest: isGuest && (token == null || token.isEmpty),
       lastTabIndex: lastTabIndex,
-      accentPreset: AppAccentPreset.values[safeIndex],
       useDynamicCoverTheme: useDynamic,
       scoreStyle: resolvedScoreStyle,
+      navStyle:
+          AppNavStyle.values.asNameMap()[results[11]] ?? AppNavStyle.floating,
       hasCompletedAppearanceSetup: hasCompletedAppearanceSetup,
       language: language,
       scoreFormat: scoreFormat,
@@ -202,9 +202,6 @@ class AuthRepository {
     unawaited(_graphql.clearSaved());
   }
 
-  Future<void> saveAccentPreset(AppAccentPreset preset) =>
-      _storage.saveAccentIndex(preset.index);
-
   Future<void> saveUseDynamicCoverTheme(bool value) =>
       _storage.saveUseDynamicCoverTheme(value);
 
@@ -213,6 +210,24 @@ class AuthRepository {
 
   Future<void> saveScoreStyle(AppScoreStyle style) =>
       _storage.saveScoreStyleName(style.name);
+
+  Future<void> saveNavStyle(AppNavStyle style) =>
+      _storage.saveNavStyleName(style.name);
+
+  /// Whether to show this version's news, which happens once. Only to who was
+  /// already in the app when it opened: for who arrives, all of it is new.
+  Future<bool> takeNews(AuthSession session) async {
+    const news = AppConfig.news;
+    try {
+      if (news.isEmpty || await _storage.getSeenNews() == news) return false;
+      await _storage.saveSeenNews(news);
+    } catch (_) {
+      // Not worth an error, nor the risk of coming back every time.
+      return false;
+    }
+    return session.isGuest ||
+        (session.isAuthenticated && session.hasCompletedAppearanceSetup);
+  }
 
   Future<void> saveAppearanceSetupCompleted(bool value) =>
       _storage.saveAppearanceSetupCompleted(value);

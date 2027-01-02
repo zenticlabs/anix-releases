@@ -3,7 +3,6 @@ class AppConfig {
   AppConfig._();
 
   static const String appName = 'AniX';
-  static const String appSubtitle = 'for AniList';
   static const String appFullTitle = 'AniX for AniList';
 
   static const String aniListClientId = '59351';
@@ -62,6 +61,11 @@ class AppConfig {
   /// Where the QR that lets a phone moderate that forum leads; its code comes
   /// after a "#". In `AndroidManifest.xml` too.
   static const String aniXPairingUri = 'anix://forum/pair';
+
+  /// The version whose news (`NewsView`) this one shows, once, to who already
+  /// used the app; empty when it has none. `tool/release/publish.sh` refuses a
+  /// version with the news of another.
+  static const String news = '1.0.0-beta.13';
 
   /// For testing: shows the appearance setup on every launch instead of once
   /// after the first sign-in. Must be false in a release.

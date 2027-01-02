@@ -22,7 +22,7 @@ class MediaDetailOverview extends StatelessWidget {
     required this.viewModel,
     required this.accent,
     required this.onOpenStreamingLink,
-    this.waiting = const [],
+    this.waiting,
     this.related,
   });
 
@@ -30,8 +30,9 @@ class MediaDetailOverview extends StatelessWidget {
   final Color accent;
   final ValueChanged<String> onOpenStreamingLink;
 
-  /// The progress or the error of the details, while they aren't here.
-  final List<Widget> waiting;
+  /// What stands for the details while they aren't here: their places or the
+  /// error, which also shows under them when refreshing failed.
+  final Widget? waiting;
 
   /// The relations and recommendations, once they may be built.
   final Widget? related;
@@ -46,11 +47,13 @@ class MediaDetailOverview extends StatelessWidget {
       media.type == MediaType.anime
       ? [
           for (final studio in media.studios)
-            (
-              name: studio.name,
-              isMain: studio.isMain,
-              onTap: () => AppRoutes.studio(context, studio),
-            ),
+            // The information says the only one.
+            if (studio != media.mainStudio)
+              (
+                name: studio.name,
+                isMain: studio.isMain,
+                onTap: () => AppRoutes.studio(context, studio),
+              ),
         ]
       : [
           for (final person in media.staff)
@@ -66,22 +69,37 @@ class MediaDetailOverview extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final media = viewModel.media;
-    final hasDetails = viewModel.hasDetails;
+    // All at once: a part shown before the rest would be pushed away by it.
+    if (!viewModel.hasDetails) {
+      return MediaDetailTabPage(
+        children: [if (waiting case final waiting?) _inset(waiting)],
+      );
+    }
     final makers = _makers(context, media);
-    final facts = hasDetails ? media.facts(l10n) : const <MediaFact>[];
-    return MediaDetailTabPage(
-      children: [
-        if (hasDetails || media.cleanDescription.isNotEmpty)
-          _inset(
-            MediaDetailSynopsis(text: media.synopsis(l10n), accent: accent),
-          ),
-        if (viewModel.followingEntries.isNotEmpty)
-          MediaDetailFollowingSection(
+    final facts = media.facts(l10n);
+    final friends = viewModel.followingEntries.isEmpty
+        ? null
+        : MediaDetailFollowingSection(
             media: media,
             entries: viewModel.followingEntries,
             accent: accent,
             onOpenUser: (name) => AppRoutes.userProfile(context, name),
+          );
+    return MediaDetailTabPage(
+      children: [
+        _inset(MediaDetailSynopsis(text: media.synopsis(l10n), accent: accent)),
+        if (facts.isNotEmpty)
+          _inset(
+            MediaDetailFacts(
+              title: l10n.mediaInformation,
+              facts: facts,
+              links: {
+                if (media.mainStudio case final studio?)
+                  MediaFactKind.studio: () => AppRoutes.studio(context, studio),
+              },
+            ),
           ),
+        if (!viewModel.isFollowingLate) ?friends,
         if (media.genres.isNotEmpty || media.tags.isNotEmpty)
           _inset(
             MediaDetailTags(
@@ -111,9 +129,8 @@ class MediaDetailOverview extends StatelessWidget {
             media: media,
             onOpenUrl: onOpenStreamingLink,
           ),
-        if (facts.isNotEmpty)
-          _inset(MediaDetailFacts(title: l10n.mediaInformation, facts: facts)),
-        ...waiting,
+        if (viewModel.isFollowingLate) ?friends,
+        ?waiting,
         ?related,
       ],
     );

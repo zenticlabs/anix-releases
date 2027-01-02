@@ -47,12 +47,6 @@ class _AiringCalendarViewState extends State<AiringCalendarView> {
     });
   }
 
-  @override
-  void initState() {
-    super.initState();
-    widget.discoverViewModel.loadAiringSchedule();
-  }
-
   String _dayChipLabel(DateTime day, int offset) {
     if (offset == 0) return context.l10n.today;
     if (offset == 1) return context.l10n.tomorrow;

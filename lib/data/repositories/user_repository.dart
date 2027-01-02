@@ -50,20 +50,6 @@ class UserRepository with ActivityMethods, PersonMethods {
     return id;
   }
 
-  Future<UserProfile> getUserProfileWithStats(String userName) async {
-    final cleaned = _cleanUsername(userName);
-    final data = await _graphql.query(
-      UserQueries.userProfileWithStatsQuery,
-      variables: {'name': cleaned},
-      cacheTtl: const Duration(minutes: 5),
-    );
-    final userJson = data['User'];
-    if (userJson is! Map<String, dynamic>) {
-      throw AniListException(AniListErrorCode.userNotFound, detail: cleaned);
-    }
-    return UserProfile.fromJson(userJson);
-  }
-
   /// What the first page of [getFollowingUsersPage] answered last, maybe in
   /// an earlier launch; null when nothing is saved.
   Future<SocialUsersPage?> savedFollowingUsers(int userId) async {
@@ -97,8 +83,12 @@ class UserRepository with ActivityMethods, PersonMethods {
 
   /// The profile without its social part: 1 rate-limit point instead of the
   /// 4 of [getFullUserProfile], which reuses this answer while cached.
-  Future<UserProfile> getUserProfile(String userName) async =>
-      UserProfile.fromJson(await _fetchProfileUser(userName));
+  Future<UserProfile> getUserProfile(
+    String userName, {
+    bool forceRefresh = false,
+  }) async => UserProfile.fromJson(
+    await _fetchProfileUser(userName, forceRefresh: forceRefresh),
+  );
 
   Future<Map<String, dynamic>> _fetchProfileUser(
     String userName, {
@@ -370,22 +360,25 @@ class UserRepository with ActivityMethods, PersonMethods {
     required String myUsername,
     required String friendUsername,
     required MediaType mediaType,
+    bool forceRefresh = false,
   }) async {
     final sameUser =
         myUsername.trim().toLowerCase() == friendUsername.trim().toLowerCase();
-    final meFuture = getUserProfileWithStats(myUsername);
+    final meFuture = getUserProfile(myUsername, forceRefresh: forceRefresh);
     final myEntriesFuture = _mediaRepository.getVisibleUserList(
       userName: myUsername,
       type: mediaType,
+      forceRefresh: forceRefresh,
     );
     final friendFuture = sameUser
         ? meFuture
-        : getUserProfileWithStats(friendUsername);
+        : getUserProfile(friendUsername, forceRefresh: forceRefresh);
     final friendEntriesFuture = sameUser
         ? myEntriesFuture
         : _mediaRepository.getVisibleUserList(
             userName: friendUsername,
             type: mediaType,
+            forceRefresh: forceRefresh,
           );
 
     // Not `(…).wait`, which would wrap AniList's error in one of its own.

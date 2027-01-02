@@ -53,20 +53,17 @@ class UserStaffFavourite {
 
 class UserStudioFavourite {
   const UserStudioFavourite({
-    required this.id,
     required this.name,
     this.siteUrl,
     this.isAnimationStudio = true,
   });
 
-  final int id;
   final String name;
   final String? siteUrl;
   final bool isAnimationStudio;
 
   factory UserStudioFavourite.fromJson(Map<String, dynamic> json) =>
       UserStudioFavourite(
-        id: json.integer('id'),
         name: json.text('name').trim(),
         siteUrl: json.textOrNull('siteUrl'),
         isAnimationStudio: json.flag('isAnimationStudio', fallback: true),

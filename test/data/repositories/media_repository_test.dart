@@ -5,6 +5,7 @@ import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/domain/models/fuzzy_date.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
+import 'package:anix/domain/models/year_range.dart';
 import 'package:anix/domain/utils/tag_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -129,6 +130,152 @@ void main() {
       expect(told, [12, 12], reason: 'both saves');
     },
   );
+
+  test('moveEntries saves several titles in one request', () async {
+    final requests = <Map<String, dynamic>>[];
+    final graphql = AniListGraphqlService(
+      client: MockClient((req) async {
+        final body = jsonDecode(req.body) as Map<String, dynamic>;
+        requests.add(body['variables'] as Map<String, dynamic>);
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'UpdateMediaListEntries': [
+                for (final id in [5, 6])
+                  {
+                    'id': id,
+                    'mediaId': id * 10,
+                    'status': 'COMPLETED',
+                    'progress': 12,
+                    'media': {'id': id * 10, 'type': 'ANIME'},
+                  },
+              ],
+            },
+          }),
+          200,
+        );
+      }),
+    );
+    addTearDown(graphql.close);
+    final repo = MediaRepository(graphqlService: graphql);
+    final told = <int>[];
+    repo.savedEntries.listen((entry) => told.add(entry.id));
+
+    final saved = await repo.moveEntries(
+      [5, 6],
+      status: MediaListStatus.completed,
+      completedAt: FuzzyDate.empty,
+    );
+    expect(requests.single, {
+      'ids': [5, 6],
+      'status': 'COMPLETED',
+      'completedAt': {'year': null, 'month': null, 'day': null},
+    });
+    expect([for (final entry in saved) entry.mediaId], [50, 60]);
+    await pumpEventQueue();
+    expect(told, [5, 6]);
+
+    await repo.moveEntries([5, 6], status: MediaListStatus.current);
+    expect(requests.last.containsKey('completedAt'), isFalse);
+  });
+
+  test('after each kind of edit the list is asked for again', () async {
+    var reads = 0;
+    const entry = {
+      'id': 5,
+      'mediaId': 50,
+      'status': 'CURRENT',
+      'media': {'id': 50, 'type': 'ANIME'},
+    };
+    final graphql = AniListGraphqlService(
+      client: MockClient((req) async {
+        final query = (jsonDecode(req.body) as Map)['query'] as String;
+        if (query.contains('MediaListCollection')) reads++;
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'MediaListCollection': {'lists': <Object>[]},
+              'SaveMediaListEntry': entry,
+              'UpdateMediaListEntries': [entry],
+              'DeleteMediaListEntry': {'deleted': true},
+            },
+          }),
+          200,
+        );
+      }),
+    );
+    addTearDown(graphql.close);
+    final repo = MediaRepository(graphqlService: graphql);
+    Future<void> read() =>
+        repo.getUserList(userName: 'haruo', type: MediaType.anime);
+
+    await read();
+    await read();
+    expect(reads, 1, reason: 'kept while nothing changes');
+    final edits = <String, Future<Object?> Function()>{
+      'save': () => repo.saveEntry(
+        mediaId: 50,
+        status: MediaListStatus.current,
+        progress: 1,
+      ),
+      'move': () => repo.moveEntries([5], status: MediaListStatus.completed),
+      'delete': () => repo.deleteEntry(entryId: 5),
+    };
+    for (final MapEntry(key: name, value: edit) in edits.entries) {
+      final before = reads;
+      await edit();
+      await read();
+      expect(reads, before + 1, reason: name);
+    }
+  });
+
+  test("another person's list comes with the system they score in", () async {
+    late String asked;
+    final client = MockClient((request) async {
+      asked = request.body;
+      return http.Response(
+        jsonEncode({
+          'data': {
+            'MediaListCollection': {
+              'user': {
+                'mediaListOptions': {'scoreFormat': 'POINT_100'},
+              },
+              'lists': [
+                {
+                  'name': 'Watching',
+                  'isCustomList': false,
+                  'entries': [
+                    for (final id in [1, 2])
+                      {
+                        'id': id,
+                        'mediaId': id,
+                        'status': 'CURRENT',
+                        'score': 85,
+                        'media': {
+                          'id': id,
+                          'type': 'ANIME',
+                          'isAdult': id == 2,
+                          'title': {'userPreferred': 'Anime $id'},
+                        },
+                      },
+                  ],
+                },
+              ],
+            },
+          },
+        }),
+        200,
+      );
+    });
+    final graphql = AniListGraphqlService(client: client);
+    addTearDown(graphql.close);
+    final list = await MediaRepository(
+      graphqlService: graphql,
+    ).getPersonList(userName: 'someone', type: MediaType.anime);
+    expect(asked, contains('scoreFormat'));
+    expect(list.scoreFormat, 'POINT_100');
+    expect(list.entries.single.mediaId, 1, reason: 'adult titles stay out');
+  });
 
   test('getUserList keeps which of their own lists each title is in', () async {
     Map<String, dynamic> entry(int id) => {
@@ -292,6 +439,43 @@ void main() {
     final variables = sent.last['variables'] as Map<String, dynamic>;
     expect(variables['tagIn'], ['Pirates']);
     expect(variables['tagNotIn'], ['Isekai']);
+    // No type asked for: anime and manga together.
+    expect(variables, isNot(contains('type')));
+  });
+
+  test('one season of one year goes by its own year, not by dates', () async {
+    final sent = <Map<String, dynamic>>[];
+    final client = MockClient((request) async {
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      sent.add(body['variables'] as Map<String, dynamic>);
+      return http.Response(jsonEncode({'data': <String, dynamic>{}}), 200);
+    });
+    final graphql = AniListGraphqlService(client: client);
+    addTearDown(graphql.close);
+    final repo = MediaRepository(graphqlService: graphql);
+    Future<Map<String, dynamic>> search(
+      YearRange years, [
+      MediaSeason? season,
+    ]) async {
+      await repo.discoverMedia(season: season, years: years);
+      return sent.last;
+    }
+
+    final winter = await search(
+      const YearRange.single(2026),
+      MediaSeason.winter,
+    );
+    expect(winter['season'], 'WINTER');
+    expect(winter['seasonYear'], 2026);
+    expect(winter.keys, isNot(contains('startDateGreater')));
+
+    for (final byDate in [
+      await search(const YearRange(2025, 2026), MediaSeason.winter),
+      await search(const YearRange.single(2026)),
+    ]) {
+      expect(byDate.keys, isNot(contains('seasonYear')));
+      expect(byDate, containsPair('startDateLesser', 20270000));
+    }
   });
 
   test('getSeriesLinks tells the seasons from what else there is', () async {

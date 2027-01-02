@@ -47,12 +47,9 @@ class ActivityReplyTile extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ClipOval(
-                        child: MediaCover(
-                          imageUrl: reply.user.avatarUrl,
-                          width: 28,
-                          height: 28,
-                        ),
+                      MediaCover.avatar(
+                        imageUrl: reply.user.avatarUrl,
+                        size: 28,
                       ),
                       const SizedBox(width: 8),
                       Flexible(

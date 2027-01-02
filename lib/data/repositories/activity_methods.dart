@@ -11,7 +11,7 @@ import 'package:anix/domain/utils/json_reading.dart';
 import 'package:flutter/foundation.dart';
 
 /// The result of liking or unliking an activity or reply.
-typedef LikeToggle = ({int id, bool isLiked, int likeCount});
+typedef LikeToggle = ({bool isLiked, int likeCount});
 
 /// The activities part of `UserRepository`: feeds, posts, likes and replies,
 /// and what tells the screens about the viewer's changes.
@@ -263,11 +263,7 @@ mixin ActivityMethods {
     graphql.invalidateCache();
     final raw = data['ToggleLikeV2'];
     if (raw is! Map<String, dynamic>) throw AniListException(failure);
-    return (
-      id: raw.integer('id', id),
-      isLiked: raw.flag('isLiked'),
-      likeCount: raw.integer('likeCount'),
-    );
+    return (isLiked: raw.flag('isLiked'), likeCount: raw.integer('likeCount'));
   }
 
   Future<void> _delete(

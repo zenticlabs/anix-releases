@@ -12,6 +12,7 @@ import 'package:anix/ui/features/forum/views/forum_thread_view.dart';
 import 'package:anix/ui/features/reviews/views/widgets/post_image.dart';
 import 'package:anix/ui/features/reviews/views/widgets/post_video.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -114,18 +115,28 @@ void main() {
         const ForumComment(id: 3, user: SocialUserSummary(id: 3, name: 'User')),
       ];
     await _pump(tester, repository);
-    // The post's, the comment's and the answer's: not the viewer's own.
-    final flags = find.byTooltip('Report');
-    expect(flags, findsNWidgets(3));
+    // The post's, the comment's, the answer's and the viewer's own.
+    final dots = find.byTooltip('More options');
+    expect(dots, findsNWidgets(4));
 
-    await tester.tap(flags.last);
+    await tester.tap(dots.last);
+    await tester.pumpAndSettle();
+    expect(find.text('Report'), findsNothing);
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+
+    await tester.tap(dots.at(2));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Report'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(launcher.opened, isEmpty);
 
-    for (final flag in [flags.last, flags.first]) {
-      await tester.tap(flag);
+    for (final post in [2, 0]) {
+      await tester.tap(dots.at(post));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Report'));
       await tester.pumpAndSettle();
       expect(find.text('Report this post?'), findsOneWidget);
       await tester.tap(find.text('Continue on the site'));
@@ -192,6 +203,8 @@ void main() {
         ),
       ];
     await _pump(tester, repository);
+    await tester.tap(find.textContaining('more replies'));
+    await tester.pumpAndSettle();
     expect(find.text('The post.'), findsOneWidget);
     double left(int id) => tester.getTopLeft(find.text('Comment $id')).dx;
     expect(left(2), greaterThan(left(1)));
@@ -346,6 +359,28 @@ void main() {
     expect(find.textContaining('Locked'), findsOneWidget);
   });
 
+  testWidgets('copies the words of a comment', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    final repository = FakeForumRepository()..comments = [sampleComment(1)];
+    await _pump(tester, repository);
+    await tester.tap(find.byTooltip('More options').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Copy text'));
+    await tester.pumpAndSettle();
+    expect(copied, 'Comment 1');
+    expect(find.text('Text copied'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
   testWidgets('deletes your own comment after asking', (tester) async {
     const own = SocialUserSummary(id: 3, name: 'User');
     final repository = FakeForumRepository()
@@ -362,7 +397,9 @@ void main() {
         ),
       ];
     final viewModel = await _pump(tester, repository);
-    await tester.tap(find.byTooltip('Delete comment'));
+    await tester.tap(find.byTooltip('More options').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete comment'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete'));
     await tester.pumpAndSettle();
@@ -376,5 +413,135 @@ void main() {
     await _pump(tester, FakeForumRepository(), thread: listedThread(4));
     expect(find.text('Thread 4'), findsOneWidget);
     expect(find.text('The post.'), findsOneWidget);
+  });
+
+  testWidgets('the bell follows the thread, and goes back when refused', (
+    tester,
+  ) async {
+    final repository = FakeForumRepository();
+    final viewModel = await _pump(tester, repository);
+    await tester.tap(find.byTooltip('Get notified of new comments'));
+    await tester.pump();
+    expect(viewModel.isFollowed, isTrue);
+    expect(find.text("You'll be notified of new comments"), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+
+    repository.error = const AniListException(AniListErrorCode.offline);
+    await tester.tap(find.byTooltip('Stop notifications of this discussion'));
+    await tester.pump();
+    expect(viewModel.isFollowed, isTrue);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+  });
+
+  testWidgets('a guest sees no bell', (tester) async {
+    await _pump(tester, FakeForumRepository(), signedIn: false);
+    expect(find.byTooltip('Get notified of new comments'), findsNothing);
+  });
+
+  testWidgets('puts the newest comments first, the viewer\'s own too', (
+    tester,
+  ) async {
+    final repository = FakeForumRepository()
+      ..comments = [sampleComment(1), sampleComment(2)];
+    final viewModel = await _pump(tester, repository);
+    await viewModel.postReply('Mine');
+    List<int> ids() => [for (final c in viewModel.comments) c.id];
+    expect(ids(), [1, 2, 901]);
+    await tester.tap(find.text('Newest'));
+    await tester.pumpAndSettle();
+    expect(ids(), [901, 2, 1]);
+    double top(int id) => tester.getTopLeft(find.text('Comment $id')).dy;
+    expect(top(2), lessThan(top(1)));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a single comment has no order to pick', (tester) async {
+    await _pump(tester, FakeForumRepository()..comments = [sampleComment(1)]);
+    expect(find.text('Newest'), findsNothing);
+  });
+
+  testWidgets('the bar takes the title when it scrolls away', (tester) async {
+    await _pump(
+      tester,
+      FakeForumRepository()
+        ..comments = [for (var id = 1; id < 30; id++) sampleComment(id)],
+      thread: ForumThread(
+        id: 1,
+        title: '[Spoilers] Frieren - Episode 4 Discussion',
+        user: const SocialUserSummary(id: 41, name: 'author'),
+        blocks: parseReviewHtml('<p>The post.</p>'),
+      ),
+    );
+    expect(find.text('Discussion'), findsOneWidget);
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(find.text('Discussion'), findsNothing);
+    expect(find.text('Frieren - Episode 4 Discussion'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a long conversation opens in place and folds again', (
+    tester,
+  ) async {
+    final repository = FakeForumRepository()
+      ..comments = [
+        sampleComment(
+          1,
+          replies: [for (var id = 2; id < 32; id++) sampleComment(id)],
+        ),
+        sampleComment(40),
+      ];
+    await _pump(tester, repository);
+    expect(find.text('Comment 3'), findsOneWidget);
+    expect(find.text('Comment 4'), findsNothing);
+    expect(find.text('Comment 40'), findsOneWidget);
+
+    await tester.tap(find.text('See 28 more replies'));
+    await tester.pumpAndSettle();
+    expect(find.text('Comment 4'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Show less'),
+      600,
+      scrollable: find
+          .descendant(
+            of: find.byType(CustomScrollView),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Show less'));
+    await tester.pumpAndSettle();
+    // Back at the comment, not lost further down.
+    expect(find.text('Comment 1').hitTestable(), findsOneWidget);
+    expect(find.text('See 28 more replies'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets("the viewer's answer is not left under the fold", (tester) async {
+    final answers = [for (var id = 2; id < 8; id++) sampleComment(id)];
+    final repository = FakeForumRepository()
+      ..comments = [sampleComment(1, replies: answers)];
+    await _pump(tester, repository);
+    expect(find.text('Comment 7'), findsNothing);
+    await tester.tap(find.text('Reply').at(1));
+    await tester.pumpAndSettle();
+    await send(tester, 'Mine');
+    expect(repository.posted, [('Mine', 2)]);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
+    expect(find.text('Comment 7'), findsOneWidget);
+  });
+
+  testWidgets('a link shows its conversation whole', (tester) async {
+    final repository = FakeForumRepository()
+      ..comments = [
+        sampleComment(
+          1,
+          replies: [for (var id = 2; id < 8; id++) sampleComment(id)],
+        ),
+      ];
+    await _pump(tester, repository, commentId: 7);
+    expect(find.text('Comment 7'), findsOneWidget);
+    expect(find.text('Show less'), findsNothing);
   });
 }

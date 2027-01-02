@@ -1,13 +1,15 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
+import 'dart:async';
+
 import 'package:anix/data/repositories/auth_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
+import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/fuzzy_date.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
+import 'package:anix/ui/core/utils/score_scale.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
@@ -66,7 +68,7 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         home: Scaffold(
           body: EditEntrySheet(
             media: media,
@@ -89,6 +91,79 @@ void main() {
     await tester.tap(find.text('Save Changes'));
     await tester.pumpAndSettle();
     expect(mediaRepo.saveCalls, 1);
+  });
+
+  group('opened before the list is here', () {
+    const media = Media(
+      id: 1,
+      type: MediaType.anime,
+      title: MediaTitle(userPreferred: 'Gintama'),
+      episodes: 201,
+    );
+    late FakeMediaRepository repo;
+    late Completer<List<MediaListEntry>> list;
+
+    /// The form for a title not known to be on the list, told to add it.
+    Future<void> pumpAdding(WidgetTester tester) async {
+      list = Completer();
+      repo = FakeMediaRepository()..pendingLists[MediaType.anime] = list;
+      final auth = AuthViewModel(
+        authRepository: FakeAuthRepository(),
+        enableDeepLinks: false,
+      );
+      await auth.signInWithToken(token: 'tok');
+      final vm = MyListViewModel(mediaRepository: repo, authViewModel: auth);
+      unawaited(vm.loadLists(both: true));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: Scaffold(
+            body: EditEntrySheet(media: media, myListViewModel: vm),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Add to List'));
+      await tester.pump();
+      expect(repo.saveCalls, 0);
+    }
+
+    testWidgets('a title that is on it shows what it has, kept', (
+      tester,
+    ) async {
+      await pumpAdding(tester);
+      list.complete([
+        const MediaListEntry(
+          id: 5,
+          mediaId: 1,
+          status: MediaListStatus.paused,
+          score: 8.5,
+          progress: 36,
+          notes: 'So far so good',
+          media: media,
+        ),
+      ]);
+      await tester.pumpAndSettle();
+      expect(repo.saveCalls, 0);
+      expect(find.text('36 / 201'), findsOneWidget);
+      expect(find.textContaining('has changed on your list'), findsOneWidget);
+      expect(find.text('Paused'), findsOneWidget);
+      expect(find.text('So far so good'), findsOneWidget);
+      expect(find.byIcon(AppIcons.delete), findsOneWidget);
+
+      await tester.tap(find.text('Save Changes'));
+      await tester.pumpAndSettle();
+      expect(repo.saveCalls, 1);
+      expect(repo.lastScore, 8.5);
+    });
+
+    testWidgets('a list that fails adds nothing and says so', (tester) async {
+      await pumpAdding(tester);
+      list.completeError(const AniListException(AniListErrorCode.offline));
+      await tester.pumpAndSettle();
+      expect(repo.saveCalls, 0);
+      expect(find.textContaining('No internet connection'), findsOneWidget);
+      expect(find.text('Add to List'), findsOneWidget);
+    });
   });
 
   testWidgets(
@@ -185,7 +260,7 @@ void main() {
         media: manga,
       );
 
-      final theme = AppTheme.build(preset: AppAccentPreset.editorialMono);
+      final theme = AppTheme.dark;
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
@@ -273,7 +348,7 @@ void main() {
       var mangaDetailsCalls = 0;
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: MediaQuery(
             data: const MediaQueryData(
               size: Size(360, 800),
@@ -298,7 +373,7 @@ void main() {
       var animeDetailsCalls = 0;
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: MediaQuery(
             data: const MediaQueryData(
               size: Size(360, 800),
@@ -366,7 +441,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
@@ -572,7 +647,7 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         home: Scaffold(
           body: SingleChildScrollView(
             child: EditEntrySheet(
@@ -604,4 +679,56 @@ void main() {
     expect(mediaRepo.lastScore, 4.3);
     expect(mediaRepo.lastAdvancedScores, [8.0, 0.5]);
   });
+
+  testWidgets(
+    'a scale known only after the sheet opened never cuts the score',
+    (tester) async {
+      addTearDown(() => ScoreScale.set('POINT_10_DECIMAL'));
+      final authVm = AuthViewModel(
+        authRepository: FakeAuthRepository(),
+        enableDeepLinks: false,
+      );
+      await authVm.signInWithToken(token: 'tok');
+      final mediaRepo = FakeMediaRepository();
+      const media = Media(
+        id: 1,
+        type: MediaType.anime,
+        title: MediaTitle(userPreferred: 'Gintama'),
+      );
+      final scoring = Completer<List<String>>();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          home: Scaffold(
+            body: EditEntrySheet(
+              media: media,
+              existingEntry: const MediaListEntry(
+                id: 5,
+                mediaId: 1,
+                status: MediaListStatus.current,
+                score: 85,
+                progress: 3,
+                media: media,
+              ),
+              myListViewModel: MyListViewModel(
+                mediaRepository: mediaRepo,
+                authViewModel: authVm,
+              ),
+              scoringCategories: scoring.future,
+            ),
+          ),
+        ),
+      );
+      // Saving waits for the scale.
+      await tester.tap(find.text('Save Changes'));
+      await tester.pump();
+      expect(mediaRepo.saveCalls, 0);
+
+      ScoreScale.set('POINT_100');
+      scoring.complete(const []);
+      await tester.pumpAndSettle();
+      expect(mediaRepo.saveCalls, 1);
+      expect(mediaRepo.lastScore, 85);
+    },
+  );
 }

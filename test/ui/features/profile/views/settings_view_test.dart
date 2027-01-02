@@ -1,13 +1,13 @@
 import 'package:anix/core/config/app_language.dart';
-import 'package:anix/core/theme/app_accent_preset.dart';
+import 'package:anix/core/theme/app_nav_style.dart';
 import 'package:anix/data/repositories/auth_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/core/widgets/app_score_badge.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/profile/views/appearance_settings_view.dart';
 import 'package:anix/ui/features/profile/views/settings_view.dart';
 import 'package:flutter/material.dart';
@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/fake_auth.dart';
+import '../../../../helpers/fake_media_repository.dart';
 import '../../../../helpers/pump.dart';
 
 void main() {
@@ -29,7 +30,7 @@ void main() {
   });
 
   testWidgets(
-    'SettingsView navigates to Aparência and switches palettes and score styles',
+    'SettingsView navigates to Aparência and switches list and score styles',
     (WidgetTester tester) async {
       final authRepo = FakeAuthRepository();
       final authVm = AuthViewModel(
@@ -37,12 +38,18 @@ void main() {
         enableDeepLinks: false,
       );
       await authVm.signInWithToken(token: 'tok');
+      final listVm = MyListViewModel(
+        mediaRepository: FakeMediaRepository(),
+        authViewModel: authVm,
+      );
+      addTearDown(listVm.dispose);
 
       await tester.pumpWidget(
         withProviders(
           authViewModel: authVm,
+          myListViewModel: listVm,
           child: MaterialApp(
-            theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+            theme: AppTheme.dark,
             home: SettingsView(authViewModel: authVm),
           ),
         ),
@@ -56,18 +63,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('PRÉ-VISUALIZAÇÃO'), findsNothing);
-      expect(find.text('COLOR THEME'), findsOneWidget);
       expect(find.text('SCORE STYLE'), findsOneWidget);
 
-      for (final preset in AppAccentPreset.values) {
-        expect(find.text(preset.label(enL10n)), findsOneWidget);
-      }
-
-      await tester.ensureVisible(find.text('Red'));
+      await tester.ensureVisible(find.text('Compact').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Red'));
+      await tester.tap(find.text('Compact').last);
       await tester.pumpAndSettle();
-      expect(authVm.session.accentPreset, AppAccentPreset.crimsonCinema);
+      expect(listVm.viewMode, ListViewMode.compact);
 
       await tester.ensureVisible(find.text('Rank'));
       await tester.pumpAndSettle();
@@ -90,7 +92,7 @@ void main() {
       var opened = false;
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: SettingsView(
             authViewModel: authVm,
             onOpenMalImport: () => opened = true,
@@ -107,7 +109,7 @@ void main() {
       await authVm.enterAsGuest();
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: SettingsView(authViewModel: authVm, onOpenMalImport: () {}),
         ),
       );
@@ -119,7 +121,7 @@ void main() {
       var asked = false;
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: SettingsView(
             authViewModel: authVm,
             onOpenAniXForum: () => asked = true,
@@ -156,15 +158,24 @@ void main() {
       addTearDown(authVm.dispose);
       await authVm.initialize();
 
+      final listVm = MyListViewModel(
+        mediaRepository: FakeMediaRepository(),
+        authViewModel: authVm,
+      );
+      addTearDown(listVm.dispose);
+
       expect(authVm.session.scoreStyle, AppScoreStyle.minimal);
-      expect(ScoreStyleController.current, AppScoreStyle.minimal);
+      expect(ScoreStyleController.notifier.value, AppScoreStyle.minimal);
 
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
           child: MaterialApp(
-            theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
-            home: AppearanceSettingsView(authViewModel: authVm),
+            theme: AppTheme.dark,
+            home: AppearanceSettingsView(
+              authViewModel: authVm,
+              myListViewModel: listVm,
+            ),
           ),
         ),
       );
@@ -178,28 +189,16 @@ void main() {
       expect(find.textContaining('Pílula escura com estrela'), findsNothing);
 
       await tester.scrollUntilVisible(
-        find.text('Compact'),
+        find.text('Compact').first,
         250,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pump();
-      await tester.tap(find.text('Compact'));
+      await tester.tap(find.text('Compact').first);
       await tester.pump();
 
       expect(authVm.session.scoreStyle, AppScoreStyle.compact);
-      expect(ScoreStyleController.current, AppScoreStyle.compact);
-
-      await tester.scrollUntilVisible(
-        find.text('Fraction'),
-        250,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pump();
-      await tester.tap(find.text('Fraction'));
-      await tester.pump();
-
-      expect(authVm.session.scoreStyle, AppScoreStyle.fraction);
-      expect(ScoreStyleController.current, AppScoreStyle.fraction);
+      expect(ScoreStyleController.notifier.value, AppScoreStyle.compact);
 
       await tester.scrollUntilVisible(
         find.text('Rank'),
@@ -211,7 +210,18 @@ void main() {
       await tester.pump();
 
       expect(authVm.session.scoreStyle, AppScoreStyle.rank);
-      expect(ScoreStyleController.current, AppScoreStyle.rank);
+      expect(ScoreStyleController.notifier.value, AppScoreStyle.rank);
+
+      expect(authVm.session.navStyle, AppNavStyle.floating);
+      await tester.scrollUntilVisible(
+        find.text('Fixed'),
+        250,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pump();
+      await tester.tap(find.text('Fixed'));
+      await tester.pump();
+      expect(authVm.session.navStyle, AppNavStyle.fixed);
       expect(tester.takeException(), isNull);
 
       // Reload into a fresh AuthViewModel to verify name-based persistence.
@@ -222,7 +232,8 @@ void main() {
       addTearDown(reloadedVm.dispose);
       await reloadedVm.initialize();
       expect(reloadedVm.session.scoreStyle, AppScoreStyle.rank);
-      expect(ScoreStyleController.current, AppScoreStyle.rank);
+      expect(reloadedVm.session.navStyle, AppNavStyle.fixed);
+      expect(ScoreStyleController.notifier.value, AppScoreStyle.rank);
     },
   );
 
@@ -240,7 +251,7 @@ void main() {
       withProviders(
         authViewModel: authVm,
         child: MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: SettingsView(authViewModel: authVm),
         ),
       ),

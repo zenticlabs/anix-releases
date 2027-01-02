@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_auth.dart';
+import '../../helpers/fake_key_store.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -38,6 +39,57 @@ void main() {
       expect(service.hasSessionToken, isFalse);
     },
   );
+
+  test('a phone that cannot read the token opens signed out', () async {
+    final keyStore = FakeKeyStore()
+      ..main['anilist_access_token'] = 'tok'
+      ..isBroken = true;
+    final service = AniListGraphqlService();
+    final repo = AuthRepository(
+      graphqlService: service,
+      storageService: AuthStorageService(),
+    );
+    expect((await repo.loadSession()).isAuthenticated, isFalse);
+    expect(service.hasSessionToken, isFalse);
+
+    await repo.enterAsGuest();
+    expect((await repo.loadSession()).isGuest, isTrue);
+    expect(keyStore.main, {'anilist_access_token': 'tok'});
+  });
+
+  group('the news of a version', () {
+    AuthRepository fresh() => AuthRepository(
+      graphqlService: AniListGraphqlService(),
+      storageService: AuthStorageService(secureStorage: MemorySecureStorage()),
+    );
+
+    test('come once to who was already in', () async {
+      const session = AuthSession(
+        username: 'leo',
+        accessToken: 'tok',
+        hasCompletedAppearanceSetup: true,
+      );
+      final repo = fresh();
+      expect(await repo.takeNews(session), isTrue);
+      expect(await repo.takeNews(session), isFalse);
+    });
+
+    test('come to a guest too', () async {
+      const session = AuthSession(username: '', isGuest: true);
+      expect(await fresh().takeNews(session), isTrue);
+    });
+
+    test('never come to who arrives now, nor after signing in', () async {
+      final repo = fresh();
+      expect(await repo.takeNews(const AuthSession(username: '')), isFalse);
+      const session = AuthSession(
+        username: 'leo',
+        accessToken: 'tok',
+        hasCompletedAppearanceSetup: true,
+      );
+      expect(await repo.takeNews(session), isFalse);
+    });
+  });
 
   group('language', () {
     AuthRepository repo(AppLocaleService locale) => AuthRepository(

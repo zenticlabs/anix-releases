@@ -111,5 +111,3 @@ class MediaPosterCard extends StatelessWidget {
     );
   }
 }
-
-/// AniList's 0–100 score as "★ 8.4".

@@ -1,6 +1,4 @@
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
-import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/core/widgets/pick_sheet.dart';
 import 'package:flutter/material.dart';
@@ -13,8 +11,40 @@ typedef MultiPickOption = ({String value, String label, int? count});
 /// What a [MultiPickField] holds: values wanted and values left out.
 typedef MultiPicks = ({Set<String> included, Set<String> excluded});
 
+extension MultiPicksTap on MultiPicks {
+  Set<String> get all => {...included, ...excluded};
+  bool get isEmpty => included.isEmpty && excluded.isEmpty;
+
+  /// After a tap on [value] where every tap marks it the same way, wanted or
+  /// left [out]: another tap undoes it.
+  MultiPicks marked(String value, {required bool out}) {
+    final wasSo = (out ? excluded : included).contains(value);
+    return (
+      included: {...included}
+        ..remove(value)
+        ..addAll({if (!out && !wasSo) value}),
+      excluded: {...excluded}
+        ..remove(value)
+        ..addAll({if (out && !wasSo) value}),
+    );
+  }
+
+  /// After a tap on [value]: wanted, then left out, then neither.
+  MultiPicks tapped(String value, {bool allowExclude = true}) {
+    if (included.contains(value)) {
+      return (
+        included: {...included}..remove(value),
+        excluded: allowExclude ? {...excluded, value} : excluded,
+      );
+    }
+    return excluded.contains(value)
+        ? (included: included, excluded: {...excluded}..remove(value))
+        : (included: {...included, value}, excluded: excluded);
+  }
+}
+
 /// The filter pattern for picking several values (genres, formats): a
-/// [LabeledField] like [ChoiceField] that sums up the picks on one line and
+/// [PickField] like [ChoiceField] that sums up the picks on one line and
 /// opens a [PickSheetFrame] of [PickRow]s, with a search box when the list
 /// is long and each row's count. A tap includes a value; with [allowExclude] a second tap
 /// leaves it out (struck through) and a third clears it. Every change
@@ -56,6 +86,18 @@ class MultiPickField extends StatelessWidget {
     ];
   }
 
+  /// What was already picked comes first, easy to see and to take out.
+  static List<MultiPickOption> pickedFirst(
+    List<MultiPickOption> options,
+    MultiPicks picks,
+  ) {
+    final picked = picks.all;
+    return [
+      ...options.where((option) => picked.contains(option.value)),
+      ...options.where((option) => !picked.contains(option.value)),
+    ];
+  }
+
   String _labelOf(String value) =>
       options.where((o) => o.value == value).firstOrNull?.label ?? value;
 
@@ -66,48 +108,20 @@ class MultiPickField extends StatelessWidget {
       for (final value in picks.included) _labelOf(value),
       for (final value in picks.excluded) l10n.withoutGenre(_labelOf(value)),
     ];
-    return LabeledField(
+    return PickField(
       label: label,
-      child: InkWell(
-        onTap: () => showModalBottomSheet<void>(
-          context: context,
-          isScrollControlled: true,
-          useSafeArea: true,
-          builder: (_) => _MultiPickSheet(
-            title: label,
-            options: options,
-            picks: picks,
-            onChanged: onChanged,
-            allowExclude: allowExclude,
-            searchHint: searchHint,
-          ),
-        ),
-        child: SizedBox(
-          height: LabeledField.boxHeight,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 14, right: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    parts.isEmpty ? l10n.all : parts.join(', '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
-                    ),
-                  ),
-                ),
-                const Icon(
-                  AppIcons.chevronDown,
-                  size: 18,
-                  color: AppTheme.textSecondary,
-                ),
-              ],
-            ),
-          ),
+      value: parts.isEmpty ? l10n.all : parts.join(', '),
+      onTap: () => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => _MultiPickSheet(
+          title: label,
+          options: options,
+          picks: picks,
+          onChanged: onChanged,
+          allowExclude: allowExclude,
+          searchHint: searchHint,
         ),
       ),
     );
@@ -136,42 +150,23 @@ class _MultiPickSheet extends StatefulWidget {
 }
 
 class _MultiPickSheetState extends State<_MultiPickSheet> {
-  late var _included = widget.picks.included;
-  late var _excluded = widget.picks.excluded;
+  late var _picks = widget.picks;
   var _query = '';
 
-  /// What was already picked comes first, easy to see and to take out. Set
-  /// once: a row never moves under the finger.
-  late final List<MultiPickOption> _options = () {
-    bool isPicked(MultiPickOption option) =>
-        _included.contains(option.value) || _excluded.contains(option.value);
-    return [
-      ...widget.options.where(isPicked),
-      ...widget.options.where((option) => !isPicked(option)),
-    ];
-  }();
+  /// Set once: a row never moves under the finger.
+  late final _options = MultiPickField.pickedFirst(widget.options, _picks);
 
   void _tap(String value) {
     HapticFeedback.selectionClick();
-    setState(() {
-      if (_included.contains(value)) {
-        _included = {..._included}..remove(value);
-        if (widget.allowExclude) _excluded = {..._excluded, value};
-      } else if (_excluded.contains(value)) {
-        _excluded = {..._excluded}..remove(value);
-      } else {
-        _included = {..._included, value};
-      }
-    });
-    widget.onChanged((included: _included, excluded: _excluded));
+    setState(
+      () => _picks = _picks.tapped(value, allowExclude: widget.allowExclude),
+    );
+    widget.onChanged(_picks);
   }
 
   void _clear() {
-    setState(() {
-      _included = const {};
-      _excluded = const {};
-    });
-    widget.onChanged((included: _included, excluded: _excluded));
+    setState(() => _picks = (included: const {}, excluded: const {}));
+    widget.onChanged(_picks);
   }
 
   @override
@@ -184,9 +179,9 @@ class _MultiPickSheetState extends State<_MultiPickSheet> {
     ];
     return PickSheetFrame(
       title: widget.title,
-      titleAction: _included.isNotEmpty || _excluded.isNotEmpty
-          ? TextButton(onPressed: _clear, child: Text(l10n.clear))
-          : null,
+      titleAction: _picks.isEmpty
+          ? null
+          : TextButton(onPressed: _clear, child: Text(l10n.clear)),
       onSearch: widget.options.length >= PickSheetFrame.searchFrom
           ? (text) => setState(() => _query = text)
           : null,
@@ -199,9 +194,9 @@ class _MultiPickSheetState extends State<_MultiPickSheet> {
           label: option.label,
           count: option.count,
           excludedHint: l10n.withoutGenre(option.label),
-          mark: _included.contains(option.value)
+          mark: _picks.included.contains(option.value)
               ? PickMark.picked
-              : _excluded.contains(option.value)
+              : _picks.excluded.contains(option.value)
               ? PickMark.excluded
               : PickMark.none,
           onTap: () => _tap(option.value),

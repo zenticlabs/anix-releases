@@ -108,7 +108,6 @@ void main() {
     await vm.approve(vm.current!);
     await loading;
     expect(keys(), isNot(contains('thread-1')));
-    expect(vm.isLoading, isFalse);
   });
 
   test(

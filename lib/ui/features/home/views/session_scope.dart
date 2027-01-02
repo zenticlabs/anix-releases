@@ -2,12 +2,15 @@ import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.da
 import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:anix/ui/features/feed/view_models/feed_view_model.dart';
 import 'package:anix/ui/features/forum/view_models/forum_home_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/list_moment_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/list_moves.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
 import 'package:anix/ui/features/notifications/view_models/notifications_view_model.dart';
 import 'package:anix/ui/features/notifications/view_models/phone_notifications_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/account_options_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
+import 'package:anix/ui/features/welcome/view_models/welcome_view_model.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 
@@ -41,6 +44,15 @@ class SessionScope extends StatelessWidget {
             authViewModel: context.read(),
             preferences: context.read(),
           ),
+        ),
+        InheritedProvider<ListMoves>(
+          dispose: _dispose,
+          create: (context) => ListMoves(context.read()),
+        ),
+        InheritedProvider<ListMomentViewModel>(
+          dispose: _dispose,
+          create: (context) =>
+              ListMomentViewModel(context.read(), preferences: context.read()),
         ),
         InheritedProvider<SeriesGroupsViewModel>(
           dispose: _dispose,
@@ -109,6 +121,15 @@ class SessionScope extends StatelessWidget {
             repository: context.read(),
             myListViewModel: context.read(),
             notificationsViewModel: context.read(),
+          ),
+        ),
+        InheritedProvider<WelcomeViewModel>(
+          dispose: _dispose,
+          create: (context) => WelcomeViewModel(
+            authViewModel: context.read(),
+            myListViewModel: context.read(),
+            notificationsViewModel: context.read(),
+            phoneNotificationsViewModel: context.read(),
           ),
         ),
       ],

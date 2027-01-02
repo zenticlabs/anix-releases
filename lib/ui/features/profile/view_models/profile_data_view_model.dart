@@ -5,12 +5,13 @@ import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/social_change.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
+import 'package:anix/ui/features/feed/view_models/feed_reactions.dart';
 import 'package:flutter/foundation.dart';
 
 /// A user's full profile and its activities: what the viewer's own tab and
 /// the other people's screens have in common.
 abstract class ProfileDataViewModel extends ChangeNotifier
-    with SafeChangeNotifier {
+    with SafeChangeNotifier, FeedReactions {
   ProfileDataViewModel({
     required this.userRepository,
     required this.authViewModel,
@@ -24,11 +25,14 @@ abstract class ProfileDataViewModel extends ChangeNotifier
     });
   }
 
-  @protected
+  @override
   final UserRepository userRepository;
   @protected
   final AuthViewModel authViewModel;
   late final StreamSubscription<SocialChange> _changes;
+
+  @override
+  bool get isSignedIn => authViewModel.session.isAuthenticated;
 
   FullUserProfileData? _data;
   FullUserProfileData? get data => _data;
@@ -59,7 +63,6 @@ abstract class ProfileDataViewModel extends ChangeNotifier
 
   int _profileRequestId = 0;
   int _activityRequestId = 0;
-  final Set<int> _likingIds = <int>{};
 
   @override
   void dispose() {
@@ -186,35 +189,11 @@ abstract class ProfileDataViewModel extends ChangeNotifier
     }
   }
 
-  Future<void> toggleLike(FeedActivityItem item) async {
-    if (_data == null ||
-        !authViewModel.session.isAuthenticated ||
-        !_likingIds.add(item.id)) {
-      return;
-    }
-    _updateActivity(item.withLikeToggled());
-    try {
-      final like = await userRepository.toggleActivityLike(item.id);
-      _updateActivity(
-        item.copyWith(isLiked: like.isLiked, likeCount: like.likeCount),
-      );
-    } catch (_) {
-      _updateActivity(item);
-      rethrow;
-    } finally {
-      _likingIds.remove(item.id);
-    }
-  }
-
-  /// Replaces the activity with the id of [updated], if it is listed.
-  void _updateActivity(FeedActivityItem updated) {
-    final activities = _data?.activities ?? const [];
-    if (activities.every((a) => a.id != updated.id)) return;
-    _data = _data!.copyWith(
-      activities: [
-        for (final a in activities) a.id == updated.id ? updated : a,
-      ],
-    );
-    notifyListeners();
+  @override
+  void changeActivity(ActivityChanged change) {
+    final before = _data;
+    if (before == null) return;
+    _data = withChange(before, change);
+    if (!identical(_data, before)) notifyListeners();
   }
 }

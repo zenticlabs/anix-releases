@@ -7,17 +7,15 @@ class FeedActivityUserHeader extends StatelessWidget {
   const FeedActivityUserHeader({
     super.key,
     required this.user,
-    required this.avatarSize,
-    required this.avatarRadius,
     required this.onTap,
     this.trailing,
   });
 
   final SocialUserSummary user;
-  final double avatarSize;
-  final double avatarRadius;
   final VoidCallback? onTap;
   final Widget? trailing;
+
+  static const double _face = 24;
 
   @override
   Widget build(BuildContext context) {
@@ -26,31 +24,17 @@ class FeedActivityUserHeader extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: avatarSize,
-            height: avatarSize,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(avatarRadius),
-              border: Border.all(color: AppTheme.borderSubtle),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: MediaCover(
-              imageUrl: user.avatarUrl,
-              width: avatarSize,
-              height: avatarSize,
-              borderRadius: avatarRadius - 1,
-            ),
-          ),
-          const SizedBox(width: 10),
+          MediaCover.avatar(imageUrl: user.avatarUrl, size: _face),
+          const SizedBox(width: 8),
           Flexible(
             child: Text(
               user.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w700,
-                color: AppTheme.textPrimary,
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textSecondary,
               ),
             ),
           ),

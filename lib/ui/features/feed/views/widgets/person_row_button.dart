@@ -8,8 +8,7 @@ class PersonRowButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-    this.quiet = false,
-  });
+  }) : quiet = false;
 
   /// Follow, or that they are followed already.
   PersonRowButton.follow(

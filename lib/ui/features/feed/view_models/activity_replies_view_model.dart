@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:anix/data/repositories/user_repository.dart';
 import 'package:anix/domain/models/feed_models.dart';
+import 'package:anix/domain/models/social_change.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
+import 'package:anix/ui/features/feed/view_models/feed_reactions.dart';
 import 'package:flutter/foundation.dart';
 
 /// State of one activity's replies sheet: the activity (likes, reply count),
@@ -12,7 +14,8 @@ import 'package:flutter/foundation.dart';
 /// Screens that list the activity learn what changed from
 /// `UserRepository.changes`. Action failures land in [actionError] (shown
 /// inline); load failures in [error].
-class ActivityRepliesViewModel extends ChangeNotifier with SafeChangeNotifier {
+class ActivityRepliesViewModel extends ChangeNotifier
+    with SafeChangeNotifier, FeedReactions {
   ActivityRepliesViewModel({
     required this._userRepository,
     required this._authViewModel,
@@ -22,13 +25,17 @@ class ActivityRepliesViewModel extends ChangeNotifier with SafeChangeNotifier {
   final UserRepository _userRepository;
   final AuthViewModel _authViewModel;
 
+  @override
+  UserRepository get userRepository => _userRepository;
+
+  @override
+  bool get isSignedIn => isAuthenticated;
+
   FeedActivityItem _activity;
   List<ActivityReplyItem> _replies = const [];
   bool _isLoading = false;
   bool _isLoadingMore = false;
   bool _isSending = false;
-  bool _isTogglingActivityLike = false;
-  bool _isTogglingSubscription = false;
   bool _isDeletingActivity = false;
   bool _hasNextPage = false;
   int _currentPage = 1;
@@ -77,7 +84,10 @@ class ActivityRepliesViewModel extends ChangeNotifier with SafeChangeNotifier {
         _activity.id,
         forceRefresh: forceRefresh,
       );
-      if (silent && startEpoch != _mutationEpoch) return;
+      if (startEpoch != _mutationEpoch) {
+        // Read before the viewer's last reply or deletion.
+        return silent ? null : await loadReplies(forceRefresh: true);
+      }
       _replies = page.items;
       _hasNextPage = page.hasNextPage;
       _currentPage = page.currentPage;
@@ -146,50 +156,26 @@ class ActivityRepliesViewModel extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<void> toggleActivityLike() async {
-    if (!isAuthenticated || _isTogglingActivityLike) return;
-    _isTogglingActivityLike = true;
-    final previous = _activity;
-    _updateActivity(previous.withLikeToggled());
-
-    try {
-      final res = await _userRepository.toggleActivityLike(previous.id);
-      _updateActivity(
-        previous.copyWith(isLiked: res.isLiked, likeCount: res.likeCount),
-      );
-    } catch (e) {
-      _updateActivity(previous);
-      _actionError = e;
-      notifyListeners();
-    } finally {
-      _isTogglingActivityLike = false;
-    }
-  }
+  Future<void> toggleActivityLike() => _reporting(() => toggleLike(_activity));
 
   /// Turns this activity's notifications on or off; returns the new state, or
   /// null when it failed or was already running.
-  Future<bool?> toggleSubscription() async {
-    if (!isAuthenticated || _isTogglingSubscription) return null;
-    _isTogglingSubscription = true;
-    final target = !_activity.isSubscribed;
-    _updateActivity(_activity.copyWith(isSubscribed: target));
+  Future<bool?> toggleActivitySubscription() =>
+      _reporting(() => toggleSubscription(_activity));
 
+  Future<T?> _reporting<T>(Future<T?> Function() action) async {
     try {
-      final confirmed = await _userRepository.toggleActivitySubscription(
-        _activity.id,
-        subscribe: target,
-      );
-      _updateActivity(_activity.copyWith(isSubscribed: confirmed));
-      return confirmed;
+      return await action();
     } catch (e) {
-      _updateActivity(_activity.copyWith(isSubscribed: !target));
       _actionError = e;
       notifyListeners();
       return null;
-    } finally {
-      _isTogglingSubscription = false;
     }
   }
+
+  @override
+  void changeActivity(ActivityChanged change) =>
+      _updateActivity(change.appliedTo(_activity));
 
   Future<void> toggleReplyLike(ActivityReplyItem reply) async {
     if (!isAuthenticated || _likingReplyIds.contains(reply.id)) return;

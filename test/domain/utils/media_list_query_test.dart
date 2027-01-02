@@ -15,18 +15,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  test(
-    'MediaListQuery.formatScoreValue formats POINT_5, POINT_3 and POINT_100',
-    () {
-      expect(MediaListQuery.formatScoreValue(4, scoreFormat: 'POINT_5'), '4/5');
-      expect(MediaListQuery.formatScoreValue(3, scoreFormat: 'POINT_3'), '3/3');
-      expect(
-        MediaListQuery.formatScoreValue(87, scoreFormat: 'POINT_100'),
-        '87%',
-      );
-    },
-  );
-
   group('orders', () {
     List<int> order(
       List<MediaListEntry> entries,
@@ -34,11 +22,10 @@ void main() {
       bool? ascending,
       Map<int, int> rank = const {},
     }) => [
-      for (final e in MediaListQuery.filterAndSort(
+      for (final e in MediaListQuery.sort(
         entries,
-        quickFilter: ListQuickFilter.all,
-        sortOption: option,
-        sortAscending: ascending ?? ListSorts.startsAscending(option),
+        by: option,
+        ascending: ascending ?? ListSorts.startsAscending(option),
         recommendedRank: rank,
       ))
         e.id,
@@ -96,30 +83,106 @@ void main() {
       );
     });
 
-    test('each list offers its own orders, defaults first', () {
+    test('next episode, length, added, release and popularity', () {
+      MediaListEntry of(
+        int id, {
+        int? airingAt,
+        int? episodes,
+        int? duration,
+        int createdAt = 0,
+        int? year,
+        int? month,
+        int? popularity,
+      }) => MediaListEntry(
+        id: id,
+        mediaId: id,
+        status: MediaListStatus.planning,
+        score: 0,
+        progress: 0,
+        createdAt: createdAt,
+        media: Media(
+          id: id,
+          type: MediaType.anime,
+          title: MediaTitle(userPreferred: 'T$id'),
+          episodes: episodes,
+          duration: duration,
+          startYear: year,
+          startMonth: month,
+          popularity: popularity,
+          nextAiringEpisode: airingAt == null
+              ? null
+              : AiringEpisode(episode: 2, airingAt: airingAt),
+        ),
+      );
+      final entries = [
+        // A film of 120 minutes against 12 episodes of 5 (60).
+        of(1, airingAt: 300, episodes: 1, duration: 120, createdAt: 5),
+        of(2, airingAt: 100, episodes: 12, duration: 5, year: 2020, month: 4),
+        of(3, createdAt: 9, year: 2020, month: 10, popularity: 10),
+        of(4, airingAt: 200, episodes: 24, year: 2024, popularity: 99),
+      ];
+      expect(order(entries, ListSortOption.nextEpisode), [2, 4, 1, 3]);
+      expect(order(entries, ListSortOption.length), [2, 1, 4, 3]);
+      expect(order(entries, ListSortOption.length, ascending: false), [
+        4,
+        1,
+        2,
+        3,
+      ]);
+      expect(order(entries, ListSortOption.added).take(2), [3, 1]);
+      expect(order(entries, ListSortOption.release), [4, 3, 2, 1]);
+      expect(order(entries, ListSortOption.popularity).take(2), [4, 3]);
+    });
+
+    test('each list offers at most seven, the default included', () {
+      for (final status in [null, ...MediaListStatus.values]) {
+        final options = ListSorts.optionsFor(status);
+        expect(options.length, lessThanOrEqualTo(7));
+        expect(options.toSet().length, options.length);
+        expect(options, contains(ListSorts.defaultFor(status)));
+      }
+      expect(
+        ListSorts.optionsFor(MediaListStatus.current, type: MediaType.manga),
+        isNot(contains(ListSortOption.nextEpisode)),
+      );
+      // A pick only for anime leaves manga in the list's own default.
+      expect(
+        ListSorts.defaultFor(
+          MediaListStatus.current,
+          type: MediaType.manga,
+          chosen: {MediaListStatus.current: ListSortOption.nextEpisode},
+        ),
+        ListSortOption.updated,
+      );
+    });
+
+    test('each list opens in its own order', () {
       expect(
         ListSorts.defaultFor(MediaListStatus.completed),
-        ListSortOption.score,
+        ListSortOption.completion,
       );
       expect(
         ListSorts.defaultFor(MediaListStatus.paused),
-        ListSortOption.remaining,
+        ListSortOption.updated,
       );
       expect(
         ListSorts.defaultFor(MediaListStatus.planning),
         ListSortOption.recommended,
       );
+      expect(ListSorts.defaultFor(null), ListSortOption.recommended);
       expect(
-        ListSorts.defaultFor(MediaListStatus.repeating, {
-          MediaListStatus.current: ListSortOption.title,
-        }),
+        ListSorts.defaultFor(
+          MediaListStatus.repeating,
+          chosen: {MediaListStatus.current: ListSortOption.title},
+        ),
         ListSortOption.title,
       );
       // A pick the list doesn't offer falls back to its own default.
       expect(
-        ListSorts.defaultFor(MediaListStatus.dropped, {
-          MediaListStatus.dropped: ListSortOption.remaining,
-        }),
+        ListSorts.defaultFor(
+          MediaListStatus.dropped,
+          chosen: {MediaListStatus.dropped: ListSortOption.remaining},
+        ),
         ListSortOption.updated,
       );
       expect(
@@ -145,7 +208,7 @@ void main() {
     expect(matches(actionOnly, {'Action', 'Drama'}), isFalse);
   });
 
-  group('highlight', () {
+  group('what is still to come', () {
     MediaListEntry entry(
       int id,
       MediaListStatus status, {
@@ -175,29 +238,14 @@ void main() {
       ),
     );
 
-    int? pick(MediaListStatus? status, List<MediaListEntry> entries) =>
-        MediaListQuery.highlight(entries, status, day: 1)?.id;
-
-    test('continues the first title with something to watch', () {
+    test('caught up until the next episode airs', () {
       const current = MediaListStatus.current;
-      final caughtUp = entry(1, current, progress: 10, airsInDays: 3);
-      expect(caughtUp.isCaughtUp, isTrue);
-      expect(pick(current, [caughtUp, entry(2, current)]), 2);
-      expect(pick(current, [caughtUp]), 1);
-      expect(pick(current, []), isNull);
-      // The next episode already aired: the list is just out of date.
+      expect(entry(1, current, progress: 10, airsInDays: 3).isCaughtUp, isTrue);
+      // It already aired: the list is just out of date.
       expect(
         entry(1, current, progress: 10, airsInDays: -1).isCaughtUp,
         isFalse,
       );
-    });
-
-    test('All, Completed and Dropped have none', () {
-      const done = MediaListStatus.completed;
-      expect(pick(done, [entry(1, done, score: 9)]), isNull);
-      const dropped = MediaListStatus.dropped;
-      expect(pick(dropped, [entry(1, dropped)]), isNull);
-      expect(pick(null, [entry(1, dropped)]), isNull);
     });
 
     test('the updated order leaves what is still to come last', () {
@@ -209,11 +257,10 @@ void main() {
         entry(4, current, progress: 8, airsInDays: 5),
       ];
       List<int> order(Set<int> held) => [
-        for (final e in MediaListQuery.filterAndSort(
+        for (final e in MediaListQuery.sort(
           entries,
-          quickFilter: ListQuickFilter.all,
-          sortOption: ListSortOption.updated,
-          sortAscending: false,
+          by: ListSortOption.updated,
+          ascending: false,
           sinks: (e) => e.isWaiting && !held.contains(e.id),
         ))
           e.id,

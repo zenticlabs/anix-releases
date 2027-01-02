@@ -10,9 +10,9 @@ class ForumThreadViewModel extends PagedViewModel<ForumComment> {
   ForumThreadViewModel({
     required this._repository,
     required this._authViewModel,
-    required this._thread,
+    required ForumThread thread,
     this._commentId,
-  });
+  }) : _thread = thread.opened;
 
   final ForumRepository _repository;
   final AuthViewModel _authViewModel;
@@ -58,11 +58,51 @@ class ForumThreadViewModel extends PagedViewModel<ForumComment> {
     notifyListeners();
   }
 
+  ForumCommentSort _sort = ForumCommentSort.oldest;
+  ForumCommentSort get sort => _sort;
+
+  /// Whether there is more than one comment to put in order.
+  bool _hasSeveral = false;
+  bool get canSort => _hasSeveral && !showsOneConversation;
+
+  Future<void> setSort(ForumCommentSort sort) async {
+    if (sort == _sort) return;
+    _sort = sort;
+    await startOver();
+  }
+
   bool get isSignedIn => _authViewModel.session.isAuthenticated;
 
   /// Whether the viewer wrote what [author] did.
   bool isOwn(SocialUserSummary author) =>
       _authViewModel.session.isViewer(author);
+
+  /// What the viewer chose here: newer than what a load may still bring.
+  bool? _isFollowed;
+  bool get isFollowed => _isFollowed ?? _thread.isFollowed;
+  bool _isSavingFollow = false;
+
+  /// Follows the thread, or no longer does. Null when it did nothing; when
+  /// AniList refuses, goes back and rethrows.
+  Future<bool?> toggleFollow() async {
+    if (!isSignedIn || _isSavingFollow) return null;
+    final before = isFollowed;
+    _isSavingFollow = true;
+    _isFollowed = !before;
+    notifyListeners();
+    try {
+      return _isFollowed = await _repository.setFollowed(
+        _thread.id,
+        isFollowed: !before,
+      );
+    } catch (_) {
+      _isFollowed = before;
+      rethrow;
+    } finally {
+      _isSavingFollow = false;
+      notifyListeners();
+    }
+  }
 
   /// The posts whose like is on its way; 0 is the opening one.
   final Set<int> _saving = {};
@@ -92,19 +132,19 @@ class ForumThreadViewModel extends PagedViewModel<ForumComment> {
     updateItems(change);
   }
 
-  /// The viewer's new comments on the thread: they belong at its end, which
-  /// may not have been loaded.
+  /// The viewer's new comments on the thread, oldest first: they belong at
+  /// its end, which may not have been loaded.
   List<ForumComment> _posted = const [];
 
-  /// The comments loaded, then the viewer's new ones.
+  /// The comments loaded and the viewer's new ones, in the order picked.
   List<ForumComment> get comments {
     if (_posted.isEmpty) return items;
     final loaded = {for (final item in items) item.id};
-    return [
-      ...items,
-      for (final comment in _posted)
-        if (!loaded.contains(comment.id)) comment,
-    ];
+    final posted = _posted.where((comment) => !loaded.contains(comment.id));
+    return switch (_sort) {
+      ForumCommentSort.oldest => [...items, ...posted],
+      ForumCommentSort.newest => [...posted.toList().reversed, ...items],
+    };
   }
 
   /// What was written and not sent, by the comment it answers; 0 is the
@@ -114,7 +154,6 @@ class ForumThreadViewModel extends PagedViewModel<ForumComment> {
   void keepDraft(ForumComment? to, String text) => _drafts[to?.id ?? 0] = text;
 
   bool _isSending = false;
-  bool get isSending => _isSending;
 
   bool get isLocked => _thread.isLocked;
 
@@ -220,12 +259,17 @@ class ForumThreadViewModel extends PagedViewModel<ForumComment> {
       }
       _commentId = null;
     }
-    return _repository.getComments(
+    final result = await _repository.getComments(
       thread.id,
+      sort: _sort,
       page: page,
       forceRefresh: forceRefresh,
       optional: optional,
     );
+    if (page == 1) {
+      _hasSeveral = result.items.length > 1 || result.hasNextPage;
+    }
+    return result;
   }
 
   @override

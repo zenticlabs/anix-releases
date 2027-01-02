@@ -5,7 +5,7 @@ import 'package:anix/domain/utils/tag_filter.dart';
 /// What Explore searches for; the defaults show its showcase instead.
 class DiscoverFilter {
   const DiscoverFilter({
-    this.type = MediaType.anime,
+    this.type,
     this.search = '',
     this.genres = const [],
     this.excludedGenres = const [],
@@ -17,7 +17,8 @@ class DiscoverFilter {
     this.sort = 'TRENDING_DESC',
   });
 
-  final MediaType type;
+  /// Null for both anime and manga.
+  final MediaType? type;
   final String search;
   final List<String> genres;
   final List<String> excludedGenres;
@@ -30,15 +31,9 @@ class DiscoverFilter {
   final YearRange? years;
   final String sort;
 
-  bool get hasActiveFilters =>
-      search.trim().isNotEmpty ||
-      genres.isNotEmpty ||
-      excludedGenres.isNotEmpty ||
-      tags.isActive ||
-      formats.isNotEmpty ||
-      status != null ||
-      season != null ||
-      years != null;
+  /// Whether there is something to search for.
+  bool get isSearch =>
+      search.trim().isNotEmpty || pickCount > 0 || sort != 'TRENDING_DESC';
 
   /// Everything narrowed besides the text and the order.
   int get pickCount =>
@@ -46,10 +41,11 @@ class DiscoverFilter {
       excludedGenres.length +
       tags.count +
       formats.length +
-      [status, season, years].nonNulls.length;
+      [type, status, season, years].nonNulls.length;
 
   DiscoverFilter copyWith({
     MediaType? type,
+    bool clearType = false,
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
@@ -64,7 +60,7 @@ class DiscoverFilter {
     String? sort,
   }) {
     return DiscoverFilter(
-      type: type ?? this.type,
+      type: clearType ? null : (type ?? this.type),
       search: search ?? this.search,
       genres: genres ?? this.genres,
       excludedGenres: excludedGenres ?? this.excludedGenres,

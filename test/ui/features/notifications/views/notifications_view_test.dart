@@ -1,6 +1,8 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
+import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
+import 'package:anix/domain/models/notification_models.dart';
+import 'package:anix/l10n/app_localizations.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
@@ -10,10 +12,13 @@ import 'package:anix/ui/features/notifications/views/notifications_view.dart';
 import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../helpers/fake_auth.dart';
+import '../../../../helpers/fake_forum_repository.dart';
 import '../../../../helpers/fake_notification_repository.dart';
 import '../../../../helpers/fake_user_repository.dart';
+import '../../../../helpers/pump.dart';
 
 void main() {
   testWidgets(
@@ -26,7 +31,7 @@ void main() {
 
       final graphql = AniListGraphqlService();
       final mediaRepo = MediaRepository(graphqlService: graphql);
-      final userRepo = FakeNotificationsUserRepository();
+      final userRepo = FakeUserRepository(mediaRepo);
       final notificationRepo = FakeNotificationRepository();
       final authVm = AuthViewModel(
         authRepository: SignedInAuthRepository(),
@@ -48,10 +53,7 @@ void main() {
 
       Widget wrapScaled(Widget child) => MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
-        child: MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
-          home: child,
-        ),
+        child: MaterialApp(theme: AppTheme.dark, home: child),
       );
 
       await tester.pumpWidget(
@@ -103,4 +105,54 @@ void main() {
       graphql.close();
     },
   );
+
+  testWidgets('one of the forum opens its conversation', (tester) async {
+    tester.view.physicalSize = const Size(390, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final auth = AuthViewModel(
+      authRepository: SignedInAuthRepository(),
+      enableDeepLinks: false,
+    );
+    addTearDown(auth.dispose);
+    await auth.initialize();
+    final notifications = FakeNotificationRepository();
+    notifications.allItems.insert(
+      0,
+      AppNotification.fromJson({
+        'id': 104,
+        'type': 'THREAD_COMMENT_REPLY',
+        'commentId': 2,
+        'thread': {'id': 5},
+        'createdAt': 1700001100,
+        'user': {'id': 11, 'name': 'carol'},
+      })!,
+    );
+    final viewModel = NotificationsViewModel(
+      notificationRepository: notifications,
+      authViewModel: auth,
+    );
+    addTearDown(viewModel.dispose);
+    await tester.pumpWidget(
+      withProviders(
+        authViewModel: auth,
+        child: Provider<ForumRepository>.value(
+          value: FakeForumRepository()
+            ..comments = [sampleComment(1), sampleComment(2)],
+          child: MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: NotificationsView(viewModel: viewModel),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('replied to you in the forum'));
+    await tester.pumpAndSettle();
+    expect(find.text('Thread 5'), findsOneWidget);
+    expect(find.text('Comment 2'), findsOneWidget);
+    expect(find.text('Comment 1'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

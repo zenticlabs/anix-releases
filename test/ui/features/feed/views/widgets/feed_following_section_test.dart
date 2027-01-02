@@ -19,7 +19,6 @@ FollowingMediaGroup _group(int id, {int progress = 11, bool viewer = false}) {
     ),
     entries: [
       FollowingMediaEntry(
-        id: id,
         user: bob,
         status: MediaListStatus.current,
         progress: progress,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:anix/data/repositories/anix_forum_repository.dart';
+import 'package:anix/domain/models/anix_announcement.dart';
 import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
@@ -36,15 +37,14 @@ class AniXForumViewModel extends ChangeNotifier with SafeChangeNotifier {
   AniXForumHome? get home => _home;
 
   bool _isLoading = false;
-  bool get isLoading => _isLoading;
 
   Object? _error;
   Object? get error => _error;
 
   bool _hasNews = false;
 
-  /// Whether AniX has something new for the viewer or, on a phone that
-  /// moderates, whether something waits for it.
+  /// Whether AniX has something new for the viewer, an announcement too, or,
+  /// on a phone that moderates, whether something waits for it.
   bool get hasNews => _hasNews;
 
   bool _isTeam = false;
@@ -84,6 +84,11 @@ class AniXForumViewModel extends ChangeNotifier with SafeChangeNotifier {
       _isTeam = isTeam;
       _hasNews = home.unreadCount > 0 || home.waitingCount > 0;
       _loadedAt = _askedNewsAt = DateTime.now();
+      if (home.announcement case final newest?) {
+        unawaited(
+          _repository.markAnnouncementSeen(newest.id).catchError((_) {}),
+        );
+      }
     } catch (e) {
       if (id != _requestId) return;
       _error = e;
@@ -103,12 +108,29 @@ class AniXForumViewModel extends ChangeNotifier with SafeChangeNotifier {
     }
     _askedNewsAt = DateTime.now();
     try {
-      final news = await _repository.getNews();
+      final news = await _repository.getNews(
+        after: await _repository.getSeenAnnouncement(),
+      );
       _isTeam = await _repository.isTeam();
-      _hasNews = news.threads.isNotEmpty || news.waiting > 0;
+      _hasNews =
+          news.threads.isNotEmpty ||
+          news.announcements.isNotEmpty ||
+          news.waiting > 0;
       notifyListeners();
     } catch (_) {}
   }
+
+  /// Whether to explain the forum to who opens it: once per phone, and never to
+  /// AniX itself.
+  Future<bool> wantsGuide() async {
+    try {
+      return !await _repository.isGuideSeen() && !await _repository.isTeam();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> markGuideSeen() => _repository.markGuideSeen();
 
   AniXDraft _draft = const AniXDraft();
 
@@ -146,6 +168,26 @@ class AniXForumViewModel extends ChangeNotifier with SafeChangeNotifier {
       _isSending = false;
       notifyListeners();
     }
+  }
+
+  Map<String, AniXAnnouncementText> _announcementDraft = const {};
+
+  /// The announcement AniX is writing, by language, kept while it isn't
+  /// published.
+  Map<String, AniXAnnouncementText> get announcementDraft => _announcementDraft;
+
+  /// Tells nobody: only the sheet that writes it shows it.
+  void keepAnnouncementDraft(Map<String, AniXAnnouncementText> texts) =>
+      _announcementDraft = texts;
+
+  /// Publishes [texts] to everyone or puts them in the place of what one
+  /// [corrects].
+  Future<void> announce(
+    Map<String, AniXAnnouncementText> texts, {
+    AniXAnnouncement? corrects,
+  }) async {
+    await _repository.announce(texts, id: corrects?.id);
+    if (corrects == null) _announcementDraft = const {};
   }
 
   @override

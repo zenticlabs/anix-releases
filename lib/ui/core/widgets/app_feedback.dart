@@ -293,20 +293,16 @@ class InlineUndoPill extends StatelessWidget {
     required this.onTap,
     this.height = 36,
     this.borderRadius = 10,
-    this.compact = false,
-    this.accentColor,
   });
 
   final VoidCallback onTap;
   final double height;
   final double borderRadius;
-  final bool compact;
-  final Color? accentColor;
 
   @override
   Widget build(BuildContext context) {
-    final accent = accentColor ?? Theme.of(context).colorScheme.primary;
-    final button = Material(
+    final accent = Theme.of(context).colorScheme.primary;
+    return Material(
       color: accent.withValues(alpha: 0.14),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(borderRadius),
@@ -315,45 +311,34 @@ class InlineUndoPill extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: compact
-            ? SizedBox(
-                width: height,
-                height: height,
-                child: Icon(AppIcons.undo, size: 16, color: accent),
-              )
-            : ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height, maxWidth: 132),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(AppIcons.undo, size: 14.5, color: accent),
-                        const SizedBox(width: 4),
-                        Text(
-                          context.l10n.undo,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: accent,
-                          ),
-                        ),
-                      ],
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: height, maxWidth: 132),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(AppIcons.undo, size: 14.5, color: accent),
+                  const SizedBox(width: 4),
+                  Text(
+                    context.l10n.undo,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: accent,
                     ),
                   ),
-                ),
+                ],
               ),
+            ),
+          ),
+        ),
       ),
     );
-
-    if (compact) {
-      return Tooltip(message: context.l10n.undo, child: button);
-    }
-    return button;
   }
 }
 

@@ -56,13 +56,7 @@ class FollowingEntryCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
               child: Row(
                 children: [
-                  MediaCover(
-                    imageUrl: entry.user.avatarUrl,
-                    width: 40,
-                    height: 40,
-                    borderRadius: 20,
-                    hero: false,
-                  ),
+                  MediaCover.avatar(imageUrl: entry.user.avatarUrl, size: 40),
                   const SizedBox(width: 10),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: _maxTextWidth),

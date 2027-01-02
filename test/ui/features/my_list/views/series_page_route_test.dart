@@ -1,7 +1,6 @@
 import 'package:anix/domain/utils/series_grouping.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
 import 'package:anix/ui/features/my_list/views/series_page_route.dart';
-import 'package:anix/ui/features/my_list/views/widgets/series_card.dart';
 import 'package:anix/ui/features/my_list/views/widgets/series_flight_layer.dart';
 import 'package:anix/ui/features/my_list/views/widgets/series_flight_shared.dart';
 import 'package:anix/ui/features/my_list/views/widgets/series_pace.dart';
@@ -24,9 +23,8 @@ void main() {
       wrapCardForTest(
         child: SeriesSpots(
           child: Builder(
-            builder: (context) => SeriesCard(
-              group: group,
-              onTap: () => Navigator.of(context).push<void>(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push<void>(
                 SeriesPageRoute(
                   group: group,
                   from: SeriesSpots.maybeOf(context),
@@ -49,12 +47,22 @@ void main() {
                   ),
                 ),
               ),
+              child: Row(
+                children: [
+                  for (final part in group.completed)
+                    SeriesSpot(
+                      id: part.media.id,
+                      child: const SizedBox(width: 20, height: 90),
+                    ),
+                  const Text('open'),
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
-    await tester.tap(find.text('The Apothecary Diaries').first);
+    await tester.tap(find.text('open'));
     await tester.pump();
     await tester.pump();
   }

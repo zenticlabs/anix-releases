@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:anix/data/repositories/activity_methods.dart';
 import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/data/repositories/user_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
@@ -14,6 +15,8 @@ import 'package:anix/domain/models/suggested_person.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/domain/utils/review_text.dart';
 
+import 'duo_samples.dart';
+
 class FakeUserRepository extends UserRepository {
   FakeUserRepository(MediaRepository mediaRepository)
     : super(
@@ -26,6 +29,9 @@ class FakeUserRepository extends UserRepository {
 
   final Map<MediaType, Completer<DuoComparison>> pendingComparisons = {};
   DuoComparison? customComparison;
+
+  /// Whether each comparison asked for was to be read again.
+  final List<bool> comparisonsForced = [];
   FeedActivitiesPage Function(int userId, int page, FeedFilter filter)?
   userActivitiesBuilder;
   bool failNextLike = false;
@@ -38,11 +44,16 @@ class FakeUserRepository extends UserRepository {
   int? followingTotal;
   List<SuggestedPerson> people = const [];
   bool failNextFollow = false;
+
+  /// Until it completes, a follow or unfollow has no answer.
+  Completer<void>? pendingFollow;
   FeedFilter? lastFilter;
 
   @override
-  Future<UserProfile> getUserProfile(String userName) async =>
-      (await getFullUserProfile(userName)).profile;
+  Future<UserProfile> getUserProfile(
+    String userName, {
+    bool forceRefresh = false,
+  }) async => (await getFullUserProfile(userName)).profile;
 
   @override
   Future<FullUserProfileData> getFullUserProfile(
@@ -73,30 +84,6 @@ class FakeUserRepository extends UserRepository {
         ],
       ),
     );
-  }
-
-  @override
-  Future<UserProfile> getUserProfileWithStats(
-    String userName, {
-    bool forceRefresh = false,
-  }) async {
-    return UserProfile.fromJson({
-      'id': 1,
-      'name': userName,
-      'favourites': {
-        'anime': {
-          'nodes': [
-            {'id': 99},
-          ],
-        },
-        'manga': {'nodes': []},
-        'characters': {
-          'nodes': [
-            {'id': 35252},
-          ],
-        },
-      },
-    });
   }
 
   @override
@@ -148,6 +135,7 @@ class FakeUserRepository extends UserRepository {
 
   @override
   Future<bool> toggleFollow(int userId) async {
+    await pendingFollow?.future;
     if (failNextFollow) {
       failNextFollow = false;
       throw const AniListException(AniListErrorCode.followFailed);
@@ -179,7 +167,6 @@ class FakeUserRepository extends UserRepository {
       ),
       entries: [
         FollowingMediaEntry(
-          id: 1,
           user: SocialUserSummary(id: 10, name: 'Alice'),
           status: MediaListStatus.current,
           progress: 12,
@@ -224,14 +211,12 @@ class FakeUserRepository extends UserRepository {
   }
 
   @override
-  Future<({int id, bool isLiked, int likeCount})> toggleActivityLike(
-    int activityId,
-  ) async {
+  Future<LikeToggle> toggleActivityLike(int activityId) async {
     if (failNextLike) {
       failNextLike = false;
       throw const AniListException(AniListErrorCode.likeActivityFailed);
     }
-    return (id: activityId, isLiked: true, likeCount: 4);
+    return (isLiked: true, likeCount: 4);
   }
 
   @override
@@ -258,22 +243,12 @@ class FakeUserRepository extends UserRepository {
     required String myUsername,
     required String friendUsername,
     required MediaType mediaType,
-  }) {
-    final completer = pendingComparisons[mediaType];
-    if (completer != null) return completer.future;
-    if (customComparison != null) {
-      return Future.value(customComparison!);
-    }
-    return Future.value(
-      const DuoComparison(
-        me: UserProfile(id: 1, name: 'Me'),
-        friend: UserProfile(id: 2, name: 'Friend'),
-        shared: [],
-        onlyMe: [],
-        onlyFriend: [],
-        compatibilityPercent: 80,
-      ),
-    );
+    bool forceRefresh = false,
+  }) async {
+    comparisonsForced.add(forceRefresh);
+    return await pendingComparisons[mediaType]?.future ??
+        customComparison ??
+        duoComparison(const []);
   }
 }
 
@@ -288,8 +263,10 @@ class RaceFakeUserRepository extends UserRepository {
   bool failNextUserActivities = false;
 
   @override
-  Future<UserProfile> getUserProfile(String userName) async =>
-      (await getFullUserProfile(userName)).profile;
+  Future<UserProfile> getUserProfile(
+    String userName, {
+    bool forceRefresh = false,
+  }) async => (await getFullUserProfile(userName)).profile;
 
   @override
   Future<FullUserProfileData> getFullUserProfile(
@@ -432,29 +409,14 @@ class StubProfileUserRepository extends UserRepository {
   ) : super(graphqlService: gql, mediaRepository: mediaRepo);
 
   @override
-  Future<UserProfile> getUserProfile(String userName) async =>
-      (await getFullUserProfile(userName)).profile;
+  Future<UserProfile> getUserProfile(
+    String userName, {
+    bool forceRefresh = false,
+  }) async => (await getFullUserProfile(userName)).profile;
 
   @override
   Future<FullUserProfileData> getFullUserProfile(
     String userName, {
     bool forceRefresh = false,
   }) async => FullUserProfileData(profile: UserProfile(id: 1, name: userName));
-}
-
-/// The profile a notifications screen test needs, no network.
-class FakeNotificationsUserRepository extends UserRepository {
-  FakeNotificationsUserRepository()
-    : super(
-        graphqlService: AniListGraphqlService(),
-        mediaRepository: MediaRepository(
-          graphqlService: AniListGraphqlService(),
-        ),
-      );
-
-  @override
-  Future<UserProfile> getUserProfileWithStats(
-    String userName, {
-    bool forceRefresh = false,
-  }) async => const UserProfile(id: 7, name: 'animefan');
 }

@@ -20,6 +20,9 @@ Widget _app(Widget home, {double scale = 1}) => MaterialApp(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  // A text a widget test was still reading never arrives in the next test.
+  setUp(rootBundle.clear);
+
   test('every language has both texts, with the same sections', () async {
     for (final document in LegalDocument.values) {
       final sections = <int>{};

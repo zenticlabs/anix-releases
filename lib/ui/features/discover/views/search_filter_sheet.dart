@@ -59,7 +59,22 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
   static const _animeFormats = ['TV', 'MOVIE', 'OVA', 'ONA', 'SPECIAL'];
   static const _mangaFormats = ['MANGA', 'NOVEL', 'ONE_SHOT'];
 
+  static List<String> _formatsOf(MediaType? type) => [
+    if (type != MediaType.manga) ..._animeFormats,
+    if (type != MediaType.anime) ..._mangaFormats,
+  ];
+
   late DiscoverFilter _draft;
+
+  /// Leaves out the formats, and the season, that [type] doesn't have.
+  void _setType(MediaType? type) => setState(
+    () => _draft = _draft.copyWith(
+      type: type,
+      clearType: type == null,
+      formats: _draft.formats.where(_formatsOf(type).contains).toList(),
+      clearSeason: type == MediaType.manga,
+    ),
+  );
 
   @override
   void initState() {
@@ -70,8 +85,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isAnime = _draft.type == MediaType.anime;
-    final formats = isAnime ? _animeFormats : _mangaFormats;
+    final formats = _formatsOf(_draft.type);
     final yearField = YearRangeField(
       label: l10n.year,
       value: _draft.years,
@@ -90,7 +104,11 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
         for (final fmt in formats)
           (
             value: fmt,
-            label: mediaFormatLabel(l10n, fmt, fallbackType: _draft.type),
+            label: mediaFormatLabel(
+              l10n,
+              fmt,
+              fallbackType: _draft.type ?? MediaType.anime,
+            ),
             count: null,
           ),
       ],
@@ -128,10 +146,11 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
 
     return FilterSheetScaffold(
       title: l10n.sortAndFilter,
-      onClear: _draft.hasActiveFilters || _draft.sort != 'TRENDING_DESC'
+      onClear: _draft.isSearch
           ? () => setState(() {
-              _draft = (widget.resetFilter ?? DiscoverFilter(type: _draft.type))
-                  .copyWith(search: _draft.search);
+              _draft = (widget.resetFilter ?? const DiscoverFilter()).copyWith(
+                search: _draft.search,
+              );
             })
           : null,
       applyLabel: l10n.applyFiltersTitle,
@@ -140,6 +159,17 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
         widget.onApply(_draft);
       },
       children: [
+        ChoiceField<MediaType?>(
+          label: l10n.mediaType,
+          value: _draft.type,
+          options: [
+            (value: null, label: l10n.all),
+            (value: MediaType.anime, label: l10n.anime),
+            (value: MediaType.manga, label: l10n.manga),
+          ],
+          onChanged: _setType,
+        ),
+        const SizedBox(height: 16),
         LabeledFieldRow(
           left: ChoiceField<String>(
             label: l10n.sortBy,
@@ -166,7 +196,7 @@ class _SearchFilterSheetState extends State<SearchFilterSheet> {
             ),
           ),
         ),
-        if (isAnime) ...[
+        if (_draft.type != MediaType.manga) ...[
           const SizedBox(height: 16),
           LabeledFieldRow(
             left: ChoiceField<MediaSeason?>(

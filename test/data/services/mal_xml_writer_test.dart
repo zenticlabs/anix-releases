@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:anix/data/services/mal_import_service.dart';
+import 'package:anix/data/services/mal_parsing.dart';
 import 'package:anix/data/services/mal_xml_writer.dart';
 import 'package:anix/domain/models/mal_import_models.dart';
 import 'package:anix/domain/models/media.dart';
@@ -46,7 +46,7 @@ void main() {
       entries: const [anime, rewatch, manga],
       useFallbackDates: fallback,
     );
-    return MalImportService.parseXmlBytes(bytes);
+    return MalParsing.parseXmlBytes(bytes);
   }
 
   test('anime XML reads back with the same entries', () {

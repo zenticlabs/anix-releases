@@ -152,13 +152,9 @@ class _UserSearchSheetState extends State<UserSearchSheet> {
                         Navigator.of(context).pop();
                         widget.onSelectProfile(u.name);
                       },
-                      leading: ClipOval(
-                        child: MediaCover(
-                          imageUrl: u.avatarUrl,
-                          width: 44,
-                          height: 44,
-                          borderRadius: 22,
-                        ),
+                      leading: MediaCover.avatar(
+                        imageUrl: u.avatarUrl,
+                        size: 44,
                       ),
                       title: Row(
                         children: [

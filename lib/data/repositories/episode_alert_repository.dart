@@ -75,6 +75,8 @@ class EpisodeAlertRepository {
       return;
     }
     await _service.saveWatchedTitles(titles);
+    // Until they are scheduled, so that a request that fails is tried again.
+    await _service.saveSyncedAt(null);
     await _schedule(titles);
   }
 
@@ -109,6 +111,11 @@ class EpisodeAlertRepository {
     }
     final alerts = await upcoming(titles);
     final texts = await _texts();
+    // Signed out, or turned off, while the request was on its way.
+    if (!await _isActive() ||
+        !_sameKeys(titles, await _service.getWatchedTitles())) {
+      return;
+    }
     await _service.replaceScheduled(
       [
         for (final alert in alerts)

@@ -13,7 +13,6 @@ class HighlightLockup extends StatelessWidget {
     required this.title,
     required this.footer,
     required this.onTap,
-    this.onLongPress,
     this.wrapText,
   });
 
@@ -29,7 +28,6 @@ class HighlightLockup extends StatelessWidget {
   final String title;
   final Widget footer;
   final VoidCallback onTap;
-  final VoidCallback? onLongPress;
 
   /// Goes around all that is written, such as to bring it in after the cover.
   final Widget Function(Widget text)? wrapText;
@@ -62,7 +60,6 @@ class HighlightLockup extends StatelessWidget {
         heightFactor: 1,
         child: InkWell(
           onTap: onTap,
-          onLongPress: onLongPress,
           borderRadius: BorderRadius.circular(20),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
@@ -118,38 +115,6 @@ class _Label extends StatelessWidget {
         letterSpacing: 0.8,
         color: Theme.of(context).colorScheme.primary,
       ),
-    ),
-  );
-}
-
-/// The first two [genres] on one line. A second one that doesn't fit is left
-/// out instead of being cut.
-class HighlightGenres extends StatelessWidget {
-  const HighlightGenres(this.genres, {super.key});
-
-  static const TextStyle textStyle = TextStyle(
-    fontSize: 12,
-    color: AppTheme.textSecondary,
-    fontFeatures: AppTheme.tabularFigures,
-  );
-
-  final List<String> genres;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-    height: MediaQuery.textScalerOf(context).scale(16),
-    // What doesn't fit wraps to a second line, out of sight.
-    child: Wrap(
-      clipBehavior: Clip.hardEdge,
-      children: [
-        for (final (i, genre) in genres.take(2).indexed)
-          Text(
-            i == 0 ? genre : ' • $genre',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textStyle,
-          ),
-      ],
     ),
   );
 }

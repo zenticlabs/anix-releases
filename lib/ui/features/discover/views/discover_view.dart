@@ -6,6 +6,7 @@ import 'package:anix/domain/utils/recommendation_anchor.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/search/search_row.dart';
+import 'package:anix/ui/core/tabs/tab_search_actions.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/app_tab_header.dart';
@@ -51,6 +52,7 @@ class _DiscoverViewState extends State<DiscoverView> {
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
   Timer? _debounce;
+  bool _isSearchOpen = false;
 
   /// Keeps the search field as it moves between two layouts.
   final _toolsKey = GlobalKey();
@@ -59,33 +61,61 @@ class _DiscoverViewState extends State<DiscoverView> {
   void initState() {
     super.initState();
     _searchFocus.addListener(_onSearchFocusChanged);
+    widget.viewModel.addListener(_openAskedSearch);
     widget.myListViewModel.addListener(_syncLikedAnchor);
     widget.profileViewModel.addListener(_syncLikedAnchor);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _syncLikedAnchor();
+      if (!mounted) return;
+      _syncLikedAnchor();
+      _openAskedSearch();
     });
   }
 
-  /// Picks today's "Because you liked …" title for the type shown, once
-  /// the user's list of that type is loaded.
+  void _openAskedSearch() {
+    final text = widget.viewModel.takeAskedSearch();
+    if (text == null || text.isEmpty) return;
+    _debounce?.cancel();
+    _isSearchOpen = true;
+    _searchFor(text);
+  }
+
+  /// Today's "Because you liked …" title, and the day and score format it was
+  /// picked for.
+  Media? _anchor;
+  Object? _anchorFor;
+
+  /// Picks the title once the user's anime list is loaded, a manga when no
+  /// anime stands out. It stays for the day, while it is on the list: another
+  /// score would change whose turn it is.
   void _syncLikedAnchor() {
-    final type = widget.viewModel.filter.type;
     final list = widget.myListViewModel;
-    if (!list.hasLoadedType(type)) return;
-    unawaited(
-      widget.viewModel.loadBecauseYouLiked(
-        pickRecommendationAnchor(
+    if (!list.hasLoadedType(MediaType.anime)) return;
+    final now = DateTime.now();
+    final scoreFormat = widget.profileViewModel.profile?.scoreFormat;
+    final pickedFor = (now.year, now.month, now.day, scoreFormat);
+    final kept = _anchor;
+    if (kept == null ||
+        pickedFor != _anchorFor ||
+        list.findEntry(kept.id) == null) {
+      _anchorFor = pickedFor;
+      _anchor = null;
+      for (final type in MediaType.values) {
+        if (!list.hasLoadedType(type)) continue;
+        _anchor ??= pickRecommendationAnchor(
           list.entriesFor(type),
-          DateTime.now(),
-          scoreFormat: widget.profileViewModel.profile?.scoreFormat,
-        ),
-      ),
-    );
+          now,
+          scoreFormat: scoreFormat,
+        );
+      }
+    }
+    // Asked for each time: a failed read is tried again after a while.
+    unawaited(widget.viewModel.loadBecauseYouLiked(_anchor));
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    widget.viewModel.removeListener(_openAskedSearch);
     widget.myListViewModel.removeListener(_syncLikedAnchor);
     widget.profileViewModel.removeListener(_syncLikedAnchor);
     _searchFocus
@@ -120,6 +150,22 @@ class _DiscoverViewState extends State<DiscoverView> {
       if (!mounted) return;
       unawaited(widget.viewModel.fetchSuggestions(text));
     });
+  }
+
+  void _openSearch() {
+    setState(() => _isSearchOpen = true);
+    _searchFocus.requestFocus();
+  }
+
+  void _closeSearch() {
+    _debounce?.cancel();
+    _searchController.clear();
+    final vm = widget.viewModel..cancelSuggestions();
+    if (vm.filter.isSearch) {
+      unawaited(vm.updateFilter(const DiscoverFilter()));
+    }
+    _searchFocus.unfocus();
+    setState(() => _isSearchOpen = false);
   }
 
   void _commitSearch(String text) {
@@ -165,14 +211,9 @@ class _DiscoverViewState extends State<DiscoverView> {
     AppRoutes.discoverBrowse(
       context,
       kind: kind,
-      type: widget.viewModel.filter.type,
+      type: null,
       initialItems: shown,
     );
-  }
-
-  Future<void> _setMediaType(MediaType type) async {
-    await widget.viewModel.setMediaType(type);
-    if (mounted) _syncLikedAnchor();
   }
 
   void _openFilters() {
@@ -193,8 +234,7 @@ class _DiscoverViewState extends State<DiscoverView> {
 
   /// What the top shows: the season's most popular anime, else what is
   /// trending.
-  bool _showsSeason(DiscoverViewModel vm) =>
-      vm.filter.type == MediaType.anime && vm.seasonal.isNotEmpty;
+  bool _showsSeason(DiscoverViewModel vm) => vm.seasonal.isNotEmpty;
 
   @override
   Widget build(BuildContext context) {
@@ -202,22 +242,28 @@ class _DiscoverViewState extends State<DiscoverView> {
       listenable: widget.viewModel,
       builder: (context, _) {
         final vm = widget.viewModel;
-        final isSearchMode =
-            vm.filter.hasActiveFilters || vm.filter.sort != 'TRENDING_DESC';
-        final isQuiet = _searchFocus.hasFocus || isSearchMode;
+        final isSearchMode = vm.filter.isSearch;
+        final showsPanel =
+            _searchFocus.hasFocus || (_isSearchOpen && !isSearchMode);
+        final isQuiet = showsPanel || isSearchMode;
 
-        final actions = HeaderIconButton(
+        final calendar = HeaderIconButton(
           icon: const Icon(AppIcons.calendar),
           tooltip: context.l10n.calendar,
           onPressed: _openCalendar,
+        );
+        final actions = TabSearchActions(
+          leading: calendar,
+          isOpen: isQuiet,
+          tooltip: context.l10n.searchTitlesHint,
+          onOpen: _openSearch,
+          onClose: _closeSearch,
         );
         final tools = SearchRow(
           key: _toolsKey,
           controller: _searchController,
           focusNode: _searchFocus,
-          hintText: vm.filter.type == MediaType.anime
-              ? context.l10n.searchAnimeHint
-              : context.l10n.searchMangaHint,
+          hintText: context.l10n.searchTitlesHint,
           onChanged: _onSearchChanged,
           onSubmitted: (_) => _searchFocus.unfocus(),
           onTapOutside: _searchFocus.unfocus,
@@ -227,8 +273,6 @@ class _DiscoverViewState extends State<DiscoverView> {
             // While typing, the panel goes back to recent and trending.
             if (!_searchFocus.hasFocus) _commitSearch('');
           },
-          type: vm.filter.type,
-          onTypeChanged: _setMediaType,
           filterCount: vm.filter.pickCount,
           onFilters: _openFilters,
         );
@@ -238,7 +282,6 @@ class _DiscoverViewState extends State<DiscoverView> {
             viewModel: vm,
             isSeason: _showsSeason(vm),
             actions: actions,
-            tools: tools,
             banners: [if (vm.showcaseError != null) _showcaseError(vm)],
             rows: _rows(vm),
             onOpenDetails: _openDetails,
@@ -270,7 +313,7 @@ class _DiscoverViewState extends State<DiscoverView> {
                 else
                   const SizedBox(height: 10),
                 Expanded(
-                  child: _searchFocus.hasFocus
+                  child: showsPanel
                       ? ValueListenableBuilder<TextEditingValue>(
                           valueListenable: _searchController,
                           builder: (context, value, _) => DiscoverSearchPanel(
@@ -295,9 +338,6 @@ class _DiscoverViewState extends State<DiscoverView> {
 
   /// While there are no titles yet.
   Widget _placeholder(DiscoverViewModel vm) {
-    if (vm.isLoadingHome) {
-      return const DiscoverShowcaseSkeleton();
-    }
     if (vm.showcaseError != null) {
       return ErrorEmptyState(
         pose: SuriPose.forError(vm.showcaseError!),
@@ -307,8 +347,8 @@ class _DiscoverViewState extends State<DiscoverView> {
         onAction: () => vm.loadShowcase(force: true),
       );
     }
-
-    return const SizedBox.shrink();
+    // Before it loads too: that waits for the tab to be in its place.
+    return const DiscoverShowcaseSkeleton();
   }
 
   Widget _showcaseError(DiscoverViewModel vm) => Padding(
@@ -344,7 +384,7 @@ class _DiscoverViewState extends State<DiscoverView> {
         seasonal,
         DiscoverBrowseKind.season,
       ),
-      if (liked != null && liked.type == vm.filter.type)
+      if (liked != null)
         (
           l10n.becauseYouLiked(liked.title.userPreferred),
           becauseYouLiked,
@@ -355,7 +395,7 @@ class _DiscoverViewState extends State<DiscoverView> {
     return [
       for (final (i, (title, items, kind)) in rows.indexed)
         Padding(
-          padding: EdgeInsets.only(top: i == 0 ? 6 : 22),
+          padding: EdgeInsets.only(top: i == 0 ? 6 : 8),
           child: DiscoverPosterRow(
             title: title,
             items: items,
@@ -379,7 +419,7 @@ class _DiscoverViewState extends State<DiscoverView> {
       error: vm.searchError,
       hasNextPage: vm.hasNextSearchPage,
       errorTitle: context.l10n.searchError,
-      onRefresh: () => vm.runSearch(),
+      onRefresh: () => vm.runSearch(forceRefresh: true),
       onLoadMore: () => unawaited(vm.runSearch(resetPage: false)),
       onAutoLoadMore: () =>
           unawaited(vm.runSearch(resetPage: false, auto: true)),

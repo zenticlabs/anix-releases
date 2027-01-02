@@ -1,15 +1,19 @@
+import 'dart:async';
+
 import 'package:anix/domain/models/account_options.dart';
+import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/fuzzy_date.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/utils/score_scale.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/features/my_list/view_models/list_milestone_watch.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
+import 'package:anix/ui/features/my_list/views/widgets/edit_entry_sheet_footer.dart';
 import 'package:anix/ui/features/my_list/views/widgets/edit_entry_sheet_header.dart';
 import 'package:anix/ui/features/my_list/views/widgets/entry_advanced_scores.dart';
 import 'package:anix/ui/features/my_list/views/widgets/entry_more_options.dart';
@@ -37,8 +41,8 @@ class EditEntrySheet extends StatefulWidget {
   final String scoreFormat;
 
   /// The advanced scoring categories of this title's list; empty when the
-  /// user doesn't score by categories.
-  final List<String> scoringCategories;
+  /// user doesn't score by categories. Those still to come join the form then.
+  final FutureOr<List<String>> scoringCategories;
   final VoidCallback? onOpenDetails;
 
   /// Suri's reaction to a save: cheers for the milestones it reaches (the
@@ -65,6 +69,11 @@ class EditEntrySheet extends StatefulWidget {
 }
 
 class _EditEntrySheetState extends State<EditEntrySheet> {
+  /// What the form started from; null to add the title.
+  MediaListEntry? _entry;
+
+  /// Whether that is as AniList has it, not from an earlier launch.
+  late bool _isFresh;
   late MediaListStatus _status;
   late int _progress;
   late int _volumes;
@@ -73,8 +82,13 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
   late bool _isPrivate;
   late FuzzyDate _startedAt;
   late FuzzyDate _completedAt;
-  late final TextEditingController _notesController;
-  late final Map<String, double> _advanced;
+  final _notesController = TextEditingController();
+  late String _format = widget.scoreFormat;
+  List<String> _categories = const [];
+
+  /// How the viewer scores, while it is still to come.
+  Future<void>? _scoring;
+  final Map<String, double> _advanced = {};
 
   bool _isSaving = false;
   Object? _error;
@@ -82,33 +96,64 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
   @override
   void initState() {
     super.initState();
-    final entry = widget.existingEntry;
+    _isFresh = widget.myListViewModel.hasLoadedType(widget.media.type);
+    _fill(widget.existingEntry);
+    switch (widget.scoringCategories) {
+      case final List<String> known:
+        _setCategories(known);
+      case final Future<List<String>> coming:
+        _scoring = coming.then((categories) {
+          _setCategories(categories);
+          _setFormat(ScoreScale.format);
+          if (mounted) setState(() {});
+        });
+    }
+  }
+
+  void _fill(MediaListEntry? entry) {
+    _entry = entry;
     _status = entry?.status ?? MediaListStatus.current;
     _progress = entry?.progress ?? 0;
     _volumes = entry?.progressVolumes ?? 0;
-    _score = (entry?.score ?? 0).clamp(
-      0.0,
-      EntryScoreEditor.maxScoreFor(widget.scoreFormat),
-    );
+    _score = _savedScore;
     _repeat = entry?.repeat ?? 0;
     _isPrivate = entry?.isPrivate ?? false;
     _startedAt = entry?.startedAt ?? FuzzyDate.empty;
     _completedAt = entry?.completedAt ?? FuzzyDate.empty;
-    _notesController = TextEditingController(text: entry?.notes ?? '');
-    _advanced = {
-      for (final category in widget.scoringCategories)
-        category: entry?.advancedScores[category] ?? 0,
-    };
+    _notesController.text = entry?.notes ?? '';
+    _setCategories(_categories);
+  }
+
+  double get _savedScore =>
+      (_entry?.score ?? 0).clamp(0.0, EntryScoreEditor.maxScoreFor(_format));
+
+  /// The scale is read together with the categories, so a new account's may
+  /// turn out to be another: the score goes over to it.
+  void _setFormat(String format) {
+    if (format == _format) return;
+    final wasEdited = _score != _savedScore;
+    final before = EntryScoreEditor.maxScoreFor(_format);
+    _format = format;
+    if (!wasEdited) {
+      _score = _savedScore;
+      return;
+    }
+    final score = _score * EntryScoreEditor.maxScoreFor(format) / before;
+    _score = format == 'POINT_10_DECIMAL' ? score : score.roundToDouble();
+  }
+
+  void _setCategories(List<String> categories) {
+    _categories = categories;
+    for (final category in categories) {
+      _advanced[category] = _entry?.advancedScores[category] ?? 0;
+    }
   }
 
   /// A category's score; the overall score follows their average.
   void _setAdvanced(String category, double score) {
     setState(() {
       _advanced[category] = score;
-      final overall = AdvancedScoring.overall(
-        _advanced.values,
-        widget.scoreFormat,
-      );
+      final overall = AdvancedScoring.overall(_advanced.values, _format);
       if (overall > 0) _score = overall;
     });
   }
@@ -161,29 +206,44 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
   }
 
   Future<void> _save() async {
+    final sheet = widget;
     final navigator = Navigator.of(context);
     setState(() {
       _isSaving = true;
       _error = null;
     });
-    final milestoneWatch = ListMilestoneWatch(
-      widget.myListViewModel,
-      widget.media.type,
-    );
     try {
-      await widget.myListViewModel.saveEntry(
-        entryId: widget.existingEntry?.id,
-        mediaId: widget.media.id,
+      // Never a score in the wrong scale; closing the sheet doesn't stop it.
+      await _scoring;
+      if (!_isFresh) {
+        final known = await sheet.myListViewModel.entryOnList(
+          sheet.media,
+          fresh: true,
+        );
+        _isFresh = true;
+        if (known != null && known.updatedAt != _entry?.updatedAt) {
+          // What the list has now shows before any of it is replaced.
+          if (mounted) _fill(known);
+          throw const AniListException(AniListErrorCode.entryChanged);
+        }
+      }
+      final milestoneWatch = ListMilestoneWatch(
+        sheet.myListViewModel,
+        sheet.media.type,
+      );
+      await sheet.myListViewModel.saveEntry(
+        entryId: _entry?.id,
+        mediaId: sheet.media.id,
         status: _status,
         progress: _progress,
-        progressVolumes: widget.media.type == MediaType.manga ? _volumes : null,
+        progressVolumes: sheet.media.type == MediaType.manga ? _volumes : null,
         score: _score,
         repeat: _repeat,
         notes: _notesController.text.trim(),
         isPrivate: _isPrivate,
-        advancedScores: widget.scoringCategories.isEmpty
+        advancedScores: _categories.isEmpty
             ? null
-            : [for (final c in widget.scoringCategories) _advanced[c] ?? 0],
+            : [for (final c in _categories) _advanced[c] ?? 0],
         startedAt: _startedAt,
         completedAt: _completedAt,
       );
@@ -193,15 +253,15 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
         showAppSnackBar(
           context,
           milestone?.message(context.l10n) ??
-              context.l10n.savedTitle(widget.media.title.userPreferred),
+              context.l10n.savedTitle(sheet.media.title.userPreferred),
           type: AppSnackBarType.success,
           pose: milestone != null
               ? SuriPose.cheering
               : EditEntrySheet.savePose(
-                  before: widget.existingEntry,
+                  before: _entry,
                   status: _status,
                   score: _score,
-                  scoreFormat: widget.scoreFormat,
+                  scoreFormat: _format,
                 ),
         );
       }
@@ -215,7 +275,7 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
   }
 
   Future<void> _delete() async {
-    final entry = widget.existingEntry;
+    final entry = _entry;
     if (entry == null) return;
     final navigator = Navigator.of(context);
     final confirmed = await showDialog<bool>(
@@ -264,7 +324,6 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final media = widget.media;
     final total = media.totalUnits;
     final maxProgress = total ?? 9999;
@@ -340,17 +399,17 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
                           },
                         ),
                         right: EntryScoreEditor(
-                          scoreFormat: widget.scoreFormat,
+                          scoreFormat: _format,
                           score: _score,
                           onChanged: (v) => setState(() => _score = v),
                         ),
                       ),
-                      if (widget.scoringCategories.isNotEmpty) ...[
+                      if (_categories.isNotEmpty) ...[
                         const SizedBox(height: 16),
                         EntryAdvancedScores(
-                          categories: widget.scoringCategories,
+                          categories: _categories,
                           scores: _advanced,
-                          scoreFormat: widget.scoreFormat,
+                          scoreFormat: _format,
                           onChanged: _setAdvanced,
                         ),
                       ],
@@ -422,73 +481,12 @@ class _EditEntrySheetState extends State<EditEntrySheet> {
                 ),
               ),
               const Divider(height: 1),
-              if (_error != null)
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.fromLTRB(18, 10, 18, 0),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.error.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: scheme.error.withValues(alpha: 0.35),
-                    ),
-                  ),
-                  child: Text(
-                    context.l10n.errorText(_error!),
-                    style: TextStyle(fontSize: 12, color: scheme.error),
-                  ),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 14),
-                child: Row(
-                  children: [
-                    if (widget.existingEntry != null) ...[
-                      IconButton.outlined(
-                        onPressed: _isSaving ? null : _delete,
-                        icon: Icon(AppIcons.delete, color: scheme.error),
-                        tooltip: context.l10n.removeFromList,
-                        style: IconButton.styleFrom(
-                          minimumSize: const Size(48, 48),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: _isSaving ? null : _save,
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
-                        child: _isSaving
-                            ? const SizedBox(
-                                height: 18,
-                                width: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : Text(
-                                widget.existingEntry == null
-                                    ? context.l10n.addToList
-                                    : context.l10n.saveChanges,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ],
-                ),
+              EditEntrySheetFooter(
+                isNew: _entry == null,
+                isSaving: _isSaving,
+                error: _error,
+                onDelete: _delete,
+                onSave: _save,
               ),
             ],
           ),

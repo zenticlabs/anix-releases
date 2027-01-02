@@ -12,6 +12,7 @@ class AuthorLine extends StatelessWidget {
     this.onTap,
     this.trailing,
     this.avatarSize = 34,
+    this.dateLines = 1,
   });
 
   final SocialUserSummary user;
@@ -23,6 +24,9 @@ class AuthorLine extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
   final double avatarSize;
+
+  /// How many lines [date] may take.
+  final int dateLines;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +40,7 @@ class AuthorLine extends StatelessWidget {
               constraints: BoxConstraints(minHeight: onTap == null ? 0 : 48),
               child: Row(
                 children: [
-                  ClipOval(
-                    child: MediaCover(
-                      imageUrl: user.avatarUrl,
-                      width: avatarSize,
-                      height: avatarSize,
-                    ),
-                  ),
+                  MediaCover.avatar(imageUrl: user.avatarUrl, size: avatarSize),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -62,7 +60,7 @@ class AuthorLine extends StatelessWidget {
                         if (date.isNotEmpty)
                           Text(
                             date,
-                            maxLines: 1,
+                            maxLines: dateLines,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 11.5,

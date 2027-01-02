@@ -1,3 +1,4 @@
+import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -43,6 +44,56 @@ class LabeledField extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A [LabeledField] with the picked [value], which a tap changes.
+class PickField extends StatelessWidget {
+  const PickField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.icon = AppIcons.chevronDown,
+    this.fontFeatures,
+  });
+
+  final String label;
+  final String value;
+  final VoidCallback onTap;
+  final IconData icon;
+  final List<FontFeature>? fontFeatures;
+
+  @override
+  Widget build(BuildContext context) => LabeledField(
+    label: label,
+    child: InkWell(
+      onTap: onTap,
+      child: SizedBox(
+        height: LabeledField.boxHeight,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 14, right: 10),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textPrimary,
+                    fontFeatures: fontFeatures,
+                  ),
+                ),
+              ),
+              Icon(icon, size: 18, color: AppTheme.textSecondary),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Two [LabeledField]s side by side; a null [right] leaves its half empty

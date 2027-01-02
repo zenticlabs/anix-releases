@@ -17,13 +17,12 @@ double veilOf(WidgetTester tester) {
 }
 
 void main() {
-  Widget backdrop({GlobalKey? anchor, bool dimmed = false}) {
+  Widget backdrop({GlobalKey? anchor}) {
     return MaterialApp(
       home: Scaffold(
         body: TabCoverBackdrop(
           picture: const Placeholder(),
           fadeEndAnchor: anchor,
-          dimmed: dimmed,
           child: Column(
             children: [
               const SizedBox(height: 120),
@@ -51,16 +50,6 @@ void main() {
       tester.getSize(find.byType(Placeholder)).height,
       TabCoverBackdrop.height,
     );
-  });
-
-  testWidgets('dimmed covers most of the art', (tester) async {
-    await tester.pumpWidget(backdrop(dimmed: true));
-    await tester.pumpAndSettle();
-    expect(veilOf(tester), closeTo(0.7, 0.01));
-
-    await tester.pumpWidget(backdrop());
-    await tester.pumpAndSettle();
-    expect(veilOf(tester), 0);
   });
 
   testWidgets('the art comes back when a scrolled list is swapped', (

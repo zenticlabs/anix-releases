@@ -18,7 +18,6 @@ void main() {
     expect(group.score, 9);
     expect(group.favorite?.media.id, 2);
     expect(group.lastFinished.mediaId, 3);
-    expect(group.unfinished, (count: 3, total: 4, inSeasons: false));
     expect(group.title.userPreferred, 'The Apothecary Diaries');
   });
 

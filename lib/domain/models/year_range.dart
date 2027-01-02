@@ -14,7 +14,8 @@ class YearRange {
 
   /// The oldest start year on AniList: the first anime is from 1907, the
   /// first manga from 1923. Nothing older is worth offering.
-  static int firstYear(MediaType type) => type == MediaType.manga ? 1923 : 1907;
+  static int firstYear(MediaType? type) =>
+      type == MediaType.manga ? 1923 : 1907;
 
   /// The newest year worth offering: AniList lists titles announced for
   /// next year.

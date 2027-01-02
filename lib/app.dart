@@ -31,7 +31,6 @@ import 'package:anix/ui/core/widgets/keyboard_dismiss_unfocus.dart';
 import 'package:anix/ui/core/widgets/rate_limit_notice.dart';
 import 'package:anix/ui/features/app_update/view_models/app_update_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
-import 'package:anix/ui/features/auth/views/appearance_setup_view.dart';
 import 'package:anix/ui/features/home/views/main_shell_view.dart';
 import 'package:anix/ui/features/home/views/session_scope.dart';
 import 'package:flutter/material.dart';
@@ -181,8 +180,19 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
     _authViewModel.syncLanguage();
   }
 
+  /// Out of sight, the app gives back the memory of the pictures it kept, the
+  /// first thing Android closes an app for. Flutter drops them too, but the
+  /// graphics memory only goes back with the next frame, and none comes
+  /// without asking: some 100 MB stayed.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.paused) return;
+    PaintingBinding.instance.imageCache.clear();
+    WidgetsBinding.instance.scheduleForcedFrame();
+  }
+
   String _rootIdentityFor(AuthSession session) =>
-      '${session.canEnterApp}_${_authViewModel.shouldShowAppearanceSetup}_${session.username}_${session.isAuthenticated}_${session.isGuest}';
+      '${session.canEnterApp}_${session.username}_${session.isAuthenticated}_${session.isGuest}';
 
   void _handleAuthRootChange() {
     if (!_authViewModel.isInitialized) return;
@@ -212,7 +222,6 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
   /// Whether the main tabs are on top (nothing pushed over them).
   bool _isShowingTabs() =>
       _authViewModel.session.canEnterApp &&
-      !_authViewModel.shouldShowAppearanceSetup &&
       !(_navigatorKey.currentState?.canPop() ?? false);
 
   /// Changes whenever the account behind the app changes; re-keys the
@@ -227,7 +236,6 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<AniListGraphqlService>.value(value: _graphqlService),
         Provider<AuthRepository>.value(value: _authRepository),
         Provider<MediaRepository>.value(value: _mediaRepository),
         Provider<UserRepository>.value(value: _userRepository),
@@ -270,7 +278,7 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             locale: session.language.locale,
-            theme: AppTheme.build(preset: session.accentPreset),
+            theme: AppTheme.dark,
             builder: (context, child) => KeyboardDismissUnfocus(
               child: SessionScope(
                 key: ValueKey(_sessionKey),
@@ -286,8 +294,6 @@ class _AniXAppState extends State<AniXApp> with WidgetsBindingObserver {
                 ? const Scaffold(backgroundColor: AppTheme.amoledBlack)
                 : !session.canEnterApp
                 ? AppRoutes.onboarding()
-                : _authViewModel.shouldShowAppearanceSetup
-                ? AppearanceSetupView(authViewModel: _authViewModel)
                 : MainShellView(key: ValueKey(_sessionKey)),
           );
         },

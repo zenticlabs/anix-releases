@@ -340,7 +340,7 @@ void main() {
         );
       }),
     );
-    final budget = AniListRateLimiter().limit - AniListRateLimiter.spareSlots;
+    final budget = AniListRateLimiter().freeSlots;
     final allowed = budget - AniListGraphqlService.optionalReserve;
     for (var i = 0; i < allowed; i++) {
       await service.query('query Q$i { ok }');
@@ -361,6 +361,52 @@ void main() {
     // Regular queries still go out from the reserve.
     await service.query('query R { ok }');
     expect(sent, allowed + 1);
+  });
+
+  test('optional queries skip while AniList asks to wait', () async {
+    var sent = 0;
+    final service = AniListGraphqlService(
+      client: MockClient((_) async {
+        sent++;
+        return http.Response('{}', 429, headers: {'retry-after': '30'});
+      }),
+    );
+    addTearDown(service.close);
+    expect(service.hasSpareCapacity, isTrue);
+    await expectLater(service.query('query A { a }'), throwsA(anything));
+    expect(service.hasSpareCapacity, isFalse);
+    await expectLater(
+      service.query('query B { b }', optional: true),
+      throwsA(anything),
+    );
+    expect(sent, 1);
+  });
+
+  test('a new account setting asks again for everything cached', () async {
+    var sent = 0;
+    final service = AniListGraphqlService(
+      client: MockClient((_) async {
+        sent++;
+        return http.Response(
+          jsonEncode({
+            'data': {'ok': true},
+          }),
+          200,
+        );
+      }),
+    );
+    addTearDown(service.close);
+    Future<void> load() => service.query(
+      'query A { a }',
+      cacheTtl: const Duration(minutes: 5),
+      publicData: true,
+    );
+    await load();
+    await load();
+    expect(sent, 1);
+    service.resetCache();
+    await load();
+    expect(sent, 2);
   });
 
   test('public data stays cached after a mutation', () async {

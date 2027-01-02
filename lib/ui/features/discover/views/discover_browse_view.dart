@@ -69,7 +69,11 @@ class _DiscoverBrowseViewState extends State<DiscoverBrowseView> {
         else if (picked.isNotEmpty)
           picked.join(', ')
         else
-          vm.type == MediaType.anime ? l10n.anime : l10n.manga,
+          switch (vm.type) {
+            MediaType.anime => l10n.anime,
+            MediaType.manga => l10n.manga,
+            null => l10n.all,
+          },
         ?oneSeason,
       ].join(' • ');
     }
@@ -112,8 +116,10 @@ class _DiscoverBrowseViewState extends State<DiscoverBrowseView> {
   Widget build(BuildContext context) {
     final vm = widget.viewModel;
     final l10n = context.l10n;
-    return MangaAccentScope(
-      isManga: vm.type == MediaType.manga,
+    return ListenableBuilder(
+      listenable: vm,
+      builder: (context, child) =>
+          MangaAccentScope(isManga: vm.type == MediaType.manga, child: child!),
       child: ListenableBuilder(
         // The list too: statuses under the covers follow its edits.
         listenable: Listenable.merge([vm, widget.myListViewModel]),

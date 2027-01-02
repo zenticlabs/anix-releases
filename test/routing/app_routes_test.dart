@@ -1,4 +1,3 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/domain/models/account_options.dart';
@@ -67,7 +66,7 @@ void main() {
           myListViewModel: myListVm,
           profileViewModel: profileVm,
           child: MaterialApp(
-            theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+            theme: AppTheme.dark,
             home: Builder(
               builder: (context) => Scaffold(
                 body: TextButton(
@@ -95,8 +94,7 @@ void main() {
   );
 
   testWidgets(
-    'AppRoutes.editEntry loads the profile and account options, then opens '
-    'the editor with the categories',
+    'AppRoutes.editEntry opens at the tap; the categories join when known',
     (tester) async {
       final mediaRepo = RaceFakeMediaRepository();
       final userRepo = RaceFakeUserRepository(mediaRepo);
@@ -145,7 +143,7 @@ void main() {
           profileViewModel: profileVm,
           accountOptionsViewModel: accountVm,
           child: MaterialApp(
-            theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+            theme: AppTheme.dark,
             home: Builder(
               builder: (context) => Scaffold(
                 body: TextButton(
@@ -158,12 +156,12 @@ void main() {
         ),
       );
 
-      expect(profileVm.profile, isNull);
+      expect(accountVm.options, isNull);
       await tester.tap(find.text('open'));
+      await tester.pump();
+      expect(find.byType(EditEntrySheet), findsOneWidget);
       await tester.pumpAndSettle();
 
-      expect(profileVm.profile, isNotNull);
-      expect(find.byType(EditEntrySheet), findsOneWidget);
       expect(find.text('Add to List'), findsOneWidget);
       expect(find.text('SCORE BY CATEGORY'), findsOneWidget);
       expect(find.text('Story'), findsOneWidget);

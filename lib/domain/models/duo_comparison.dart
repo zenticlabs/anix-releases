@@ -87,8 +87,8 @@ class DuoComparison {
     required this.onlyMe,
     required this.onlyFriend,
     required this.compatibilityPercent,
+    required this.affinityBreakdown,
     this.commonGenres = const [],
-    this.affinityBreakdown,
     this.genreShares = const [],
   });
 
@@ -99,7 +99,7 @@ class DuoComparison {
   final List<MediaListEntry> onlyFriend;
   final int compatibilityPercent;
   final List<String> commonGenres;
-  final DuoAffinityBreakdown? affinityBreakdown;
+  final DuoAffinityBreakdown affinityBreakdown;
 
   /// The genres most present in the two lists together, planned titles aside;
   /// empty when one of the lists is too small to tell.
@@ -108,24 +108,6 @@ class DuoComparison {
   int get sharedWatchingCount => shared.where((s) => s.bothWatching).length;
 
   int get bothScoredCount => shared.where((s) => s.bothScored).length;
-
-  /// Percentage agreement (0..100) across shared titles scored by both users.
-  int? get scoreAgreementPercent {
-    var count = 0;
-    var diffSum = 0.0;
-    for (final item in shared) {
-      if (!item.bothScored) continue;
-      final myNorm = normalizeScore(item.myEntry.score, me.scoreFormat);
-      final friendNorm = normalizeScore(
-        item.friendEntry.score,
-        friend.scoreFormat,
-      );
-      diffSum += (myNorm - friendNorm).abs() / 100.0;
-      count++;
-    }
-    if (count == 0) return null;
-    return ((1.0 - (diffSum / count)) * 100).round().clamp(0, 100);
-  }
 
   /// Mean normalized scores (0..10 scale) across shared titles scored by both.
   ({double myMean, double friendMean})? get sharedMeanScoresPer10 {

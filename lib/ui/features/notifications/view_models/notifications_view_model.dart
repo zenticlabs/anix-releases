@@ -164,7 +164,7 @@ class NotificationsViewModel extends ChangeNotifier with SafeChangeNotifier {
     _page = 1;
     _hasNextPage = false;
     notifyListeners();
-    await loadNotifications(force: true);
+    await loadNotifications(force: true, markAsRead: _unreadCount > 0);
   }
 
   Future<void> markAllAsRead() async {
@@ -203,17 +203,26 @@ class NotificationsViewModel extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<void> toggleAiringNotifications(bool enabled) async {
+  Future<void> toggleAiringNotifications(bool enabled) =>
+      updatePreferences(airing: enabled);
+
+  Future<void> toggleNotificationOptions(Map<String, bool> updates) =>
+      updatePreferences(options: updates);
+
+  /// Changes only what it is given, in one request.
+  Future<void> updatePreferences({
+    bool? airing,
+    Map<String, bool> options = const {},
+  }) async {
     final current = _preferences;
     if (current == null || _isSavingPreferences) return;
-    await _savePreferences(current.copyWith(airingNotifications: enabled));
-  }
-
-  Future<void> toggleNotificationOptions(Map<String, bool> updates) async {
-    final current = _preferences;
-    if (current == null || _isSavingPreferences || updates.isEmpty) return;
-    final nextMap = Map<String, bool>.from(current.options)..addAll(updates);
-    await _savePreferences(current.copyWith(options: nextMap));
+    if (airing == null && options.isEmpty) return;
+    await _savePreferences(
+      current.copyWith(
+        airingNotifications: airing,
+        options: {...current.options, ...options},
+      ),
+    );
   }
 
   Future<void> _savePreferences(NotificationPreferences optimistic) async {

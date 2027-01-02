@@ -20,7 +20,8 @@ class EntryDateField extends StatelessWidget {
   final FuzzyDate date;
   final ValueChanged<FuzzyDate> onChanged;
 
-  String _format(BuildContext context) {
+  /// [date] with the parts it has.
+  static String format(BuildContext context, FuzzyDate date) {
     final locale = Localizations.localeOf(context).toString();
     final value = date.toDateTime()!;
     if (date.month == null) return '${date.year}';
@@ -28,7 +29,8 @@ class EntryDateField extends StatelessWidget {
     return DateFormat.yMMMd(locale).format(value);
   }
 
-  Future<void> _pick(BuildContext context) async {
+  /// Asks for a day, from [date] on; null when none was picked.
+  static Future<FuzzyDate?> pick(BuildContext context, FuzzyDate date) async {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
@@ -36,7 +38,12 @@ class EntryDateField extends StatelessWidget {
       firstDate: DateTime(1940),
       lastDate: DateTime(now.year + 1, 12, 31),
     );
-    if (picked != null) onChanged(FuzzyDate.fromDateTime(picked));
+    return picked == null ? null : FuzzyDate.fromDateTime(picked);
+  }
+
+  Future<void> _pick(BuildContext context) async {
+    final picked = await pick(context, date);
+    if (picked != null) onChanged(picked);
   }
 
   @override
@@ -63,7 +70,7 @@ class EntryDateField extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      empty ? '—' : _format(context),
+                      empty ? '—' : format(context, date),
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,

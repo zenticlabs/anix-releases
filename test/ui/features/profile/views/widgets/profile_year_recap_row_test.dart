@@ -1,4 +1,3 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
@@ -34,7 +33,7 @@ void main() {
 
     Future<void> pumpAt(DateTime now) => tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         home: MediaQuery.withClampedTextScaling(
           minScaleFactor: 1.6,
           child: Scaffold(

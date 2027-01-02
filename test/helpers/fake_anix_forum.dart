@@ -173,6 +173,17 @@ Map<String, Object?> queueJson(
   ...more,
 };
 
+Map<String, Object?> announcementJson(int id, {Map<String, Object?>? texts}) =>
+    {
+      'id': id,
+      'created_at': 1700000000,
+      'texts':
+          texts ??
+          {
+            'en': {'title': 'News $id', 'text': 'The __text__ of $id'},
+          },
+    };
+
 Map<String, Object?> threadJson(
   int id, {
   String type = 'suggestion',

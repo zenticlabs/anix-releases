@@ -61,7 +61,7 @@ class _ImportMalSheetState extends State<ImportMalSheet> {
     if (widget.pickXmlOverride != null) {
       final picked = await widget.pickXmlOverride!();
       if (picked == null || !mounted) return;
-      _viewModel.loadXmlBytes(picked.bytes, picked.name);
+      await _viewModel.loadXmlBytes(picked.bytes, picked.name);
       return;
     }
     final files = await FilePicker.pickFiles();
@@ -69,14 +69,14 @@ class _ImportMalSheetState extends State<ImportMalSheet> {
     final picked = files.first;
     final bytes = await picked.readAsBytes();
     if (!mounted) return;
-    _viewModel.loadXmlBytes(bytes, picked.name);
+    await _viewModel.loadXmlBytes(bytes, picked.name);
   }
 
   Future<void> _saveSiteXml(MediaType type) async {
-    final file = _viewModel.siteExportFile(type);
-    if (file == null) return;
     bool saved;
     try {
+      final file = await _viewModel.siteExportFile(type);
+      if (file == null || !mounted) return;
       final override = widget.saveXmlOverride;
       saved = override != null
           ? await override(file.fileName, file.bytes)
@@ -140,7 +140,11 @@ class _ImportMalSheetState extends State<ImportMalSheet> {
         final bottomBar = _bottomBar(vm, preview != null);
 
         return PopScope(
-          canPop: !vm.isImporting,
+          // Going back or tapping outside tells of an import too.
+          canPop: false,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && !vm.isImporting) _close();
+          },
           child: AnimatedPadding(
             duration: const Duration(milliseconds: 140),
             curve: Curves.easeOut,

@@ -22,6 +22,11 @@ class AppTheme {
 
   /// The outline of a switch that is off (`AppSwitch`).
   static const Color switchOffOutline = Color(0xFF52525B);
+
+  /// The theme's primary color, and its secondary one: manga.
+  static const Color accent = Color(0xFF3DB4F2);
+  static const Color mangaAccent = Color(0xFFF5A623);
+
   static const Color scoreAmber = Color(0xFFF5A623);
 
   /// Score tiers (see `AppScoreBadge.semanticColor`): 8+, 6.5+, 5+, below 5.
@@ -30,8 +35,13 @@ class AppTheme {
   static const Color scoreFair = Color(0xFFFB923C);
   static const Color scorePoor = Color(0xFFF87171);
 
-  /// Airing: a title releasing, an episode out today.
-  static const Color airingGreen = Color(0xFF4ADE80);
+  /// Fills with dark text on them: a score's seal, a rank's letter.
+  static const Color sealGold = Color(0xFFFFC02E);
+  static const Color sealGreen = Color(0xFF7FD49B);
+  static const Color sealBlue = Color(0xFF7FB2E5);
+  static const Color sealYellow = Color(0xFFE6C667);
+  static const Color sealOrange = Color(0xFFE3A06A);
+  static const Color sealRed = Color(0xFFDD8585);
 
   /// Soft colors for the dot of a state.
   static const Color softBlue = Color(0xFF7FB2E5);
@@ -55,18 +65,21 @@ class AppTheme {
   static const Color skeletonBase = Color(0x1AFFFFFF);
   static const Color skeletonHighlight = Color(0x2EFFFFFF);
 
-  /// Bottom sheets, dialogs and menus.
+  /// Bottom sheets and dialogs.
   static const Color sheetSurface = Color(0xFF121215);
 
-  /// The brand's own colors (public page, shared images), away from the
-  /// accent the user picked.
+  /// The brand's own colors (public page, shared images).
   static const Color brandInk = Color(0xFF0D1526);
   static const Color brandSun = Color(0xFFFFC02E);
   static const Color brandSky = Color(0xFF3DB4F2);
+  static const Color brandDeepSky = Color(0xFF173A50);
   static const Color brandCream = Color(0xFFFFF6EA);
   static const Color brandMist = Color(0xFFC7D0E2);
 
   static const double cardRadius = 18;
+
+  /// The bottom bar, without the room under it.
+  static const double navBarHeight = 56;
 
   /// A card built around a cover (list, feed, spotlight): one solid color and
   /// a hairline edge. No gradient, translucency or shadow.
@@ -116,15 +129,12 @@ class AppTheme {
     color: textPrimary,
   );
 
-  static final Map<AppAccentPreset, ThemeData> _presetCache = {};
+  /// The app's only theme.
+  static final ThemeData dark = _createTheme();
 
-  static ThemeData build({required AppAccentPreset preset}) {
-    return _presetCache.putIfAbsent(preset, () => _createTheme(preset: preset));
-  }
-
-  static ThemeData _createTheme({required AppAccentPreset preset}) {
-    final primary = preset.primary;
-    final secondary = preset.secondary;
+  static ThemeData _createTheme() {
+    const primary = accent;
+    const secondary = mangaAccent;
 
     final colorScheme = ColorScheme.dark(
       primary: primary,
@@ -186,37 +196,6 @@ class AppTheme {
           systemNavigationBarIconBrightness: Brightness.light,
         ),
       ),
-      cardTheme: CardThemeData(
-        color: surfaceBase,
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(cardRadius),
-          side: const BorderSide(color: borderSubtle),
-        ),
-      ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: const Color(0xFF0D0D0F),
-        indicatorColor: primary.withValues(alpha: 0.14),
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        height: 68,
-        labelTextStyle: WidgetStateProperty.resolveWith((states) {
-          final isSelected = states.contains(WidgetState.selected);
-          return TextStyle(
-            fontSize: 11.5,
-            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            color: isSelected ? primary : textSecondary,
-          );
-        }),
-        iconTheme: WidgetStateProperty.resolveWith((states) {
-          final isSelected = states.contains(WidgetState.selected);
-          return IconThemeData(
-            color: isSelected ? primary : textSecondary,
-            size: 23,
-          );
-        }),
-      ),
       chipTheme: ChipThemeData(
         backgroundColor: surfaceElevated,
         selectedColor: primary,
@@ -261,23 +240,6 @@ class AppTheme {
           borderSide: BorderSide(color: primary, width: 1.5),
         ),
       ),
-      snackBarTheme: SnackBarThemeData(
-        backgroundColor: surfaceElevated,
-        contentTextStyle: TextStyle(
-          fontFamily: fontFamily,
-          color: textPrimary,
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-        actionTextColor: primary,
-        elevation: 6,
-        behavior: SnackBarBehavior.floating,
-        insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: borderSubtle),
-        ),
-      ),
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: sheetSurface,
         surfaceTintColor: Colors.transparent,
@@ -287,51 +249,6 @@ class AppTheme {
         ),
       ),
       dividerTheme: const DividerThemeData(color: borderSubtle, thickness: 1),
-      switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return textMuted.withValues(alpha: 0.45);
-          }
-          if (states.contains(WidgetState.selected)) {
-            return DynamicColorUtils.contrastText(primary);
-          }
-          return const Color(0xFFD4D4D8);
-        }),
-        trackColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return surfaceCard.withValues(alpha: 0.45);
-          }
-          if (states.contains(WidgetState.selected)) {
-            return primary;
-          }
-          return borderSubtle;
-        }),
-        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.disabled)) {
-            return borderSubtle.withValues(alpha: 0.5);
-          }
-          if (states.contains(WidgetState.selected)) {
-            return Colors.transparent;
-          }
-          return const Color(0xFF52525B);
-        }),
-        trackOutlineWidth: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return 0.0;
-          }
-          return 1.5;
-        }),
-      ),
-      popupMenuTheme: PopupMenuThemeData(
-        color: sheetSurface,
-        surfaceTintColor: Colors.transparent,
-        elevation: 8,
-        menuPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: borderSubtle),
-        ),
-      ),
       dialogTheme: DialogThemeData(
         backgroundColor: sheetSurface,
         surfaceTintColor: Colors.transparent,

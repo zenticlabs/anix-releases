@@ -7,13 +7,11 @@ import 'package:anix/ui/core/tabs/tab_picture.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
 import 'package:anix/ui/core/widgets/star_score.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-/// Explore's top: [items] take turns in front of the pile of
-/// covers, with their picture behind and their name and score under [title].
-/// The next one comes by itself, except while touched, out of sight or with
-/// reduced motion; a sideways swipe brings it (or the one before) at once.
+/// Explore's top: one of [items] in front of the pile of covers, with its
+/// picture behind and its name and score under [title]. It stays until a
+/// sideways swipe brings the next one, or the one before.
 class ExploreHero extends StatefulWidget {
   const ExploreHero({
     super.key,
@@ -23,11 +21,8 @@ class ExploreHero extends StatefulWidget {
     required this.onTapMedia,
   });
 
-  /// How many titles take turns.
+  /// How many titles there are.
   static const int count = 5;
-
-  /// How long each title stays before the next comes by itself.
-  static const Duration autoAdvance = Duration(seconds: 6);
 
   /// Which list [items] are from; another one starts at its first title.
   final Object? group;
@@ -48,8 +43,6 @@ class _ExploreHeroState extends State<ExploreHero>
   );
   int _index = 0;
   int _previous = 0;
-  Timer? _timer;
-  ValueListenable<TickerModeData>? _tickerMode;
   double _dragged = 0;
 
   @override
@@ -66,23 +59,11 @@ class _ExploreHeroState extends State<ExploreHero>
   int get _count => widget.items.length;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final tickerMode = TickerMode.getValuesNotifier(context);
-    if (tickerMode != _tickerMode) {
-      _tickerMode?.removeListener(_restartTimer);
-      _tickerMode = tickerMode..addListener(_restartTimer);
-    }
-    _restartTimer();
-  }
-
-  @override
   void didUpdateWidget(ExploreHero oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.group != widget.group) {
       _index = _previous = 0;
       _blend.value = 1;
-      _restartTimer();
     }
     if (_index >= _count) _index = 0;
     if (_previous >= _count) _previous = _index;
@@ -90,33 +71,11 @@ class _ExploreHeroState extends State<ExploreHero>
 
   @override
   void dispose() {
-    _timer?.cancel();
-    _tickerMode?.removeListener(_restartTimer);
     _blend.dispose();
     super.dispose();
   }
 
   bool get _isStill => MediaQuery.disableAnimationsOf(context);
-
-  void _restartTimer() {
-    _timer?.cancel();
-    if (!mounted ||
-        _count < 2 ||
-        !(_tickerMode?.value.enabled ?? true) ||
-        _isStill) {
-      return;
-    }
-    _timer = Timer(ExploreHero.autoAdvance, () {
-      if (!mounted) return;
-      // Scrolled past it: the one shown stays for when it comes back.
-      final offset = Scrollable.maybeOf(context)?.position.pixels ?? 0;
-      if (offset < 120) {
-        _show(_index + 1);
-      } else {
-        _restartTimer();
-      }
-    });
-  }
 
   void _show(int index) {
     setState(() {
@@ -128,15 +87,12 @@ class _ExploreHeroState extends State<ExploreHero>
     } else {
       unawaited(_blend.forward(from: 0));
     }
-    _restartTimer();
   }
 
   void _endDrag(DragEndDetails details) {
     final speed = details.primaryVelocity ?? 0;
     if (_count > 1 && (_dragged.abs() > 40 || speed.abs() > 300)) {
       _show(_index + ((speed == 0 ? _dragged : speed) < 0 ? 1 : -1));
-    } else {
-      _restartTimer();
     }
   }
 
@@ -181,13 +137,9 @@ class _ExploreHeroState extends State<ExploreHero>
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => widget.onTapMedia(media),
-        onHorizontalDragStart: (_) {
-          _dragged = 0;
-          _timer?.cancel();
-        },
+        onHorizontalDragStart: (_) => _dragged = 0,
         onHorizontalDragUpdate: (details) => _dragged += details.delta.dx,
         onHorizontalDragEnd: _endDrag,
-        onHorizontalDragCancel: _restartTimer,
         child: TabHero(
           picture: PictureBlend(
             id: widget.group,

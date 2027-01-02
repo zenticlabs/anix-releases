@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:anix/data/repositories/notification_repository.dart';
 import 'package:anix/domain/models/account_options.dart';
+import 'package:anix/domain/models/anix_announcement.dart';
 import 'package:anix/domain/models/anix_thread.dart';
 import 'package:anix/domain/models/duo_comparison.dart';
+import 'package:anix/domain/models/entry_edit.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/forum_thread.dart';
 import 'package:anix/domain/models/media.dart';
@@ -16,15 +18,22 @@ import 'package:anix/domain/utils/year_recap.dart';
 import 'package:anix/routing/link_routes.dart';
 import 'package:anix/routing/route_view_model.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
+import 'package:anix/ui/core/theme/app_motion.dart';
+import 'package:anix/ui/core/theme/horizon_colors.dart';
 import 'package:anix/ui/core/utils/open_external_link.dart';
+import 'package:anix/ui/core/utils/score_scale.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/cover_hero.dart';
 import 'package:anix/ui/core/widgets/suri_illustration.dart';
+import 'package:anix/ui/features/anix_forum/view_models/anix_announcements_view_model.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_forum_view_model.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_mine_view_model.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_moderation_view_model.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_thread_view_model.dart';
 import 'package:anix/ui/features/anix_forum/view_models/anix_threads_view_model.dart';
+import 'package:anix/ui/features/anix_forum/views/anix_announce_sheet.dart';
+import 'package:anix/ui/features/anix_forum/views/anix_announcements_view.dart';
+import 'package:anix/ui/features/anix_forum/views/anix_guide_sheet.dart';
 import 'package:anix/ui/features/anix_forum/views/anix_mine_view.dart';
 import 'package:anix/ui/features/anix_forum/views/anix_moderation_view.dart';
 import 'package:anix/ui/features/anix_forum/views/anix_thread_view.dart';
@@ -37,6 +46,7 @@ import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/auth/view_models/onboarding_view_model.dart';
 import 'package:anix/ui/features/auth/views/onboarding_view.dart';
 import 'package:anix/ui/features/discover/view_models/discover_browse_view_model.dart';
+import 'package:anix/ui/features/discover/view_models/discover_view_model.dart';
 import 'package:anix/ui/features/discover/view_models/studio_titles_view_model.dart';
 import 'package:anix/ui/features/discover/views/airing_calendar_view.dart';
 import 'package:anix/ui/features/discover/views/discover_browse_view.dart';
@@ -49,11 +59,13 @@ import 'package:anix/ui/features/feed/view_models/activity_replies_view_model.da
 import 'package:anix/ui/features/feed/view_models/friends_view_model.dart';
 import 'package:anix/ui/features/feed/view_models/user_search_view_model.dart';
 import 'package:anix/ui/features/feed/views/activity_replies_sheet.dart';
+import 'package:anix/ui/features/feed/views/friends_lists_sheet.dart';
 import 'package:anix/ui/features/feed/views/friends_sheet.dart';
 import 'package:anix/ui/features/feed/views/linked_activity_sheet.dart';
 import 'package:anix/ui/features/feed/views/user_search_sheet.dart';
 import 'package:anix/ui/features/forum/view_models/forum_thread_view_model.dart';
 import 'package:anix/ui/features/forum/view_models/forum_threads_view_model.dart';
+import 'package:anix/ui/features/forum/views/forum_episodes_view.dart';
 import 'package:anix/ui/features/forum/views/forum_thread_view.dart';
 import 'package:anix/ui/features/forum/views/forum_threads_view.dart';
 import 'package:anix/ui/features/legal/views/legal_view.dart';
@@ -64,13 +76,20 @@ import 'package:anix/ui/features/media_detail/view_models/media_staff_view_model
 import 'package:anix/ui/features/media_detail/views/media_characters_view.dart';
 import 'package:anix/ui/features/media_detail/views/media_detail_view.dart';
 import 'package:anix/ui/features/media_detail/views/media_staff_view.dart';
+import 'package:anix/ui/features/my_list/view_models/list_moves.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/title_sheet_view_model.dart';
 import 'package:anix/ui/features/my_list/views/edit_entry_sheet.dart';
+import 'package:anix/ui/features/my_list/views/entry_score_sheet.dart';
+import 'package:anix/ui/features/my_list/views/entry_status_sheet.dart';
 import 'package:anix/ui/features/my_list/views/series_page_route.dart';
 import 'package:anix/ui/features/my_list/views/series_view.dart';
+import 'package:anix/ui/features/my_list/views/title_sheet.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_sheet_frame.dart';
 import 'package:anix/ui/features/my_list/views/widgets/series_flight_shared.dart';
 import 'package:anix/ui/features/my_list/views/widgets/series_pace.dart';
+import 'package:anix/ui/features/news/views/news_view.dart';
 import 'package:anix/ui/features/notifications/views/notification_settings_view.dart';
 import 'package:anix/ui/features/notifications/views/notifications_view.dart';
 import 'package:anix/ui/features/people/view_models/character_detail_view_model.dart';
@@ -79,7 +98,7 @@ import 'package:anix/ui/features/people/views/character_detail_sheet.dart';
 import 'package:anix/ui/features/people/views/staff_detail_sheet.dart';
 import 'package:anix/ui/features/profile/view_models/account_options_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/import_mal_view_model.dart';
-import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
+import 'package:anix/ui/features/profile/view_models/person_list_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/user_connections_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/user_profile_view_model.dart';
 import 'package:anix/ui/features/profile/views/about_settings_view.dart';
@@ -88,6 +107,7 @@ import 'package:anix/ui/features/profile/views/appearance_settings_view.dart';
 import 'package:anix/ui/features/profile/views/default_order_settings_view.dart';
 import 'package:anix/ui/features/profile/views/import_mal_sheet.dart';
 import 'package:anix/ui/features/profile/views/lists_settings_view.dart';
+import 'package:anix/ui/features/profile/views/person_list_view.dart';
 import 'package:anix/ui/features/profile/views/settings_view.dart';
 import 'package:anix/ui/features/profile/views/user_connections_sheet.dart';
 import 'package:anix/ui/features/profile/views/user_profile_view.dart';
@@ -118,6 +138,26 @@ abstract final class AppRoutes {
     builder: (context, viewModel) =>
         OnboardingView(viewModel: viewModel, authViewModel: context.read()),
   );
+
+  /// What is new in this version, over the app, which loads meanwhile. It is
+  /// there from the first frame, and leaves down the screen.
+  static Future<void> news(BuildContext context) => Navigator.of(context).push(
+    PageRouteBuilder<void>(
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: AppMotion.of(
+        context,
+        const Duration(milliseconds: 260),
+      ),
+      pageBuilder: (_, _, _) => const NewsView(),
+      transitionsBuilder: (_, animation, _, child) =>
+          SlideTransition(position: animation.drive(_fromBelow), child: child),
+    ),
+  );
+
+  static final _fromBelow = Tween(
+    begin: const Offset(0, 1),
+    end: Offset.zero,
+  ).chain(CurveTween(curve: Curves.easeOutCubic));
 
   static Future<void> mediaDetail(BuildContext context, Media media) {
     final coverHeroTag = CoverHero.tagFor(media.bestCover);
@@ -192,6 +232,14 @@ abstract final class AppRoutes {
         builder: (context, viewModel) => ForumThreadsView(viewModel: viewModel),
       );
 
+  /// The discussions of every episode and chapter.
+  static Future<void> forumEpisodes(BuildContext context) => _pushWithViewModel(
+    context,
+    create: (context) =>
+        ForumThreadsViewModel(repository: context.read())..load(),
+    builder: (context, viewModel) => ForumEpisodesView(viewModel: viewModel),
+  );
+
   /// [thread] to read, with its comments. One without a title is loaded by
   /// its id; [commentId] shows only the conversation it is in, at first.
   static Future<void> forumThread(
@@ -254,6 +302,48 @@ abstract final class AppRoutes {
             AniXModerationViewModel(repository: context.read())..load(),
         builder: (context, viewModel) =>
             AniXModerationView(viewModel: viewModel),
+      );
+
+  /// What AniX announced in its own forum.
+  static Future<void> aniXAnnouncements(BuildContext context) =>
+      _pushWithViewModel(
+        context,
+        create: (context) =>
+            AniXAnnouncementsViewModel(repository: context.read())..load(),
+        builder: (context, viewModel) => AniXAnnouncementsView(
+          viewModel: viewModel,
+          forumViewModel: context.read(),
+        ),
+      );
+
+  /// Writes an announcement on a phone that speaks for AniX, or [corrects]
+  /// one.
+  static Future<void> announceAsAniX(
+    BuildContext context, {
+    AniXAnnouncement? corrects,
+  }) async {
+    final published = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) =>
+          AniXAnnounceSheet(viewModel: context.read(), corrects: corrects),
+    );
+    if (published != true || !context.mounted) return;
+    showAppSnackBar(
+      context,
+      corrects == null ? context.l10n.aniXAnnounced : context.l10n.aniXSaved,
+      type: AppSnackBarType.success,
+    );
+  }
+
+  /// What AniX's own forum is for.
+  static Future<void> aniXGuide(BuildContext context) =>
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => const AniXGuideSheet(),
       );
 
   /// Writes a new thread in AniX's own forum, about [type] when the place it
@@ -351,7 +441,7 @@ abstract final class AppRoutes {
       );
 
   /// The list-entry editor for [media] (add when [existingEntry] is null).
-  /// Loads the viewer's profile first so the score uses their format;
+  /// Opens at once: the parts the viewer scores by come in when known;
   /// [onOpenDetails] adds the "Open page" button.
   static Future<void> editEntry(
     BuildContext context, {
@@ -359,26 +449,8 @@ abstract final class AppRoutes {
     MediaListEntry? existingEntry,
     VoidCallback? onOpenDetails,
   }) async {
-    final ProfileViewModel profileViewModel = context.read();
     final MyListViewModel myListViewModel = context.read();
-    final AuthViewModel authViewModel = context.read();
-    final AccountOptionsViewModel accountOptions = context.read();
-    if (authViewModel.session.isAuthenticated) {
-      // Both read once a session (score format; advanced scoring).
-      await Future.wait([
-        if (profileViewModel.profile == null) profileViewModel.loadViewer(),
-        if (accountOptions.options == null) accountOptions.load(),
-      ]);
-      if (!context.mounted) return;
-    }
-    final scoreFormat =
-        profileViewModel.profile?.scoreFormat ?? 'POINT_10_DECIMAL';
-    final options = accountOptions.options;
-    final scoring = options == null
-        ? null
-        : media.type == MediaType.manga
-        ? options.mangaScoring
-        : options.animeScoring;
+    final categories = _scoringCategories(context, media.type);
     await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -386,19 +458,137 @@ abstract final class AppRoutes {
         media: media,
         existingEntry: existingEntry,
         myListViewModel: myListViewModel,
-        scoreFormat: scoreFormat,
-        scoringCategories:
-            scoring != null &&
-                scoring.enabled &&
-                AdvancedScoring.supports(scoreFormat)
-            ? scoring.categories
-            : const [],
+        scoreFormat: ScoreScale.format,
+        scoringCategories: categories,
         onOpenDetails: onOpenDetails,
       ),
     );
   }
 
-  static Future<void> userProfile(BuildContext context, String username) {
+  /// The sheet of a title of the viewer's, in the list: what was
+  /// changed there, for the list to save, and how it closed.
+  static Future<
+    ({EntryEdit edit, List<String> categories, TitleSheetExit? exit})
+  >
+  titleSheet(BuildContext context, MediaListEntry entry) async {
+    final categories = _scoringCategories(context, entry.media.type);
+    late final TitleSheetViewModel viewModel;
+    final exit = await showMyListSheet<TitleSheetExit>(
+      context,
+      (_) => RouteViewModel(
+        create: (context) => viewModel = TitleSheetViewModel(
+          entry: entry,
+          list: context.read(),
+          onChanged: context.read<ListMoves>().preview,
+          scoringCategories: categories,
+        ),
+        builder: (_, viewModel) => TitleSheet(viewModel: viewModel),
+      ),
+    );
+    if (viewModel.pending.score != null) await viewModel.ready;
+    return (
+      edit: viewModel.pending,
+      categories: viewModel.categories,
+      exit: exit,
+    );
+  }
+
+  /// What the viewer scores titles of [type] by, when by parts: at once if
+  /// already known, else read once a session.
+  static FutureOr<List<String>> _scoringCategories(
+    BuildContext context,
+    MediaType type,
+  ) {
+    final AuthViewModel authViewModel = context.read();
+    final AccountOptionsViewModel accountOptions = context.read();
+    List<String> known() {
+      final options = accountOptions.options;
+      final scoring = type == MediaType.manga
+          ? options?.mangaScoring
+          : options?.animeScoring;
+      return scoring != null &&
+              scoring.enabled &&
+              AdvancedScoring.supports(ScoreScale.format)
+          ? scoring.categories
+          : const [];
+    }
+
+    if (accountOptions.options != null ||
+        !authViewModel.session.isAuthenticated) {
+      return known();
+    }
+    return accountOptions.load().then((_) => known());
+  }
+
+  /// The list picked for [media]; null when none was, or when the whole form
+  /// was opened from there instead.
+  static Future<MediaListStatus?> entryStatus(
+    BuildContext context, {
+    required Media media,
+    MediaListEntry? entry,
+  }) async {
+    final choice = await showEntryStatusSheet(
+      context,
+      type: media.type,
+      current: entry?.status,
+    );
+    if (choice == null) return null;
+    if (choice.status == null && context.mounted) {
+      await editEntry(context, media: media, existingEntry: entry);
+    }
+    return choice.status;
+  }
+
+  /// The new score of [entry]; null when it stays. Who scores by parts gets
+  /// the whole form, which has them.
+  static Future<double?> entryScore(
+    BuildContext context,
+    MediaListEntry entry,
+  ) async {
+    final categories = await _scoringCategories(context, entry.media.type);
+    if (!context.mounted) return null;
+    if (categories.isNotEmpty) {
+      await editEntry(context, media: entry.media, existingEntry: entry);
+      return null;
+    }
+    return showEntryScoreSheet(
+      context,
+      title: entry.media.title.userPreferred,
+      scoreFormat: ScoreScale.format,
+      score: entry.score,
+    );
+  }
+
+  /// Someone's list, on a page of its own. From their profile
+  /// ([isOverProfile]), their picture goes back to it.
+  static Future<void> personList(
+    BuildContext context,
+    String username, {
+    String? avatarUrl,
+    bool isOverProfile = false,
+  }) => _pushWithViewModel(
+    context,
+    create: (context) => PersonListViewModel(
+      username: username,
+      userRepository: context.read(),
+      mediaRepository: context.read(),
+      authViewModel: context.read(),
+      myList: context.read(),
+    ),
+    builder: (context, viewModel) => PersonListView(
+      viewModel: viewModel,
+      avatarUrl: avatarUrl,
+      onOpenProfile: isOverProfile
+          ? () => Navigator.of(context).pop()
+          : () => userProfile(context, username, isOverList: true),
+    ),
+  );
+
+  static Future<void> userProfile(
+    BuildContext context,
+    String username, {
+    bool isOverList = false,
+  }) {
     return _pushWithViewModel(
       context,
       create: (context) => UserProfileViewModel(
@@ -412,6 +602,7 @@ abstract final class AppRoutes {
         authViewModel: context.read(),
         myListViewModel: context.read(),
         profileViewModel: context.read(),
+        isOverList: isOverList,
       ),
     );
   }
@@ -505,10 +696,14 @@ abstract final class AppRoutes {
   }
 
   static Future<void> airingCalendar(BuildContext context) {
+    // Asked for before the screen is built: Explore listens to it too, and
+    // cannot be told while widgets are being built.
+    final discoverViewModel = context.read<DiscoverViewModel>();
+    unawaited(discoverViewModel.loadAiringSchedule());
     return _push(
       context,
       (context) => AiringCalendarView(
-        discoverViewModel: context.read(),
+        discoverViewModel: discoverViewModel,
         authViewModel: context.read(),
         myListViewModel: context.read(),
       ),
@@ -540,7 +735,7 @@ abstract final class AppRoutes {
   static Future<void> discoverBrowse(
     BuildContext context, {
     required DiscoverBrowseKind kind,
-    required MediaType type,
+    required MediaType? type,
     String name = '',
     List<Media> initialItems = const [],
   }) {
@@ -643,9 +838,9 @@ abstract final class AppRoutes {
       ),
     );
     unawaited(Navigator.of(context).push(route));
-    // Once its closing animation is over, nothing uses the old data.
+    // Not under its closing animation: what shows the old data starts over.
     await route.completed;
-    if (accountOptions.takeNeedsReload()) await auth.reloadAccountData();
+    if (await accountOptions.takeNeedsReload()) await auth.reloadAccountData();
   }
 
   static Future<void> animeMangaSettings(BuildContext context) {
@@ -725,7 +920,10 @@ abstract final class AppRoutes {
   static Future<void> appearanceSettings(BuildContext context) {
     return _push(
       context,
-      (context) => AppearanceSettingsView(authViewModel: context.read()),
+      (context) => AppearanceSettingsView(
+        authViewModel: context.read(),
+        myListViewModel: context.read(),
+      ),
     );
   }
 
@@ -802,6 +1000,36 @@ abstract final class AppRoutes {
           viewModel: viewModel,
           onSelectProfile: onSelectProfile,
           onSelectCompare: onSelectCompare,
+        ),
+      ),
+    );
+  }
+
+  /// Whose list to open, out of who the viewer follows; it takes the sheet's
+  /// place.
+  static Future<void> friendsLists(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: HorizonColors.menu,
+      builder: (sheet) => RouteViewModel(
+        create: (context) => FriendsViewModel(
+          userRepository: context.read(),
+          authViewModel: context.read(),
+          titleIds: () => const [],
+        ),
+        builder: (_, viewModel) => FriendsListsSheet(
+          viewModel: viewModel,
+          feedViewModel: context.read(),
+          onOpen: (friend) {
+            Navigator.of(sheet).pop();
+            personList(context, friend.name, avatarUrl: friend.avatarUrl);
+          },
+          onFindPeople: () {
+            Navigator.of(sheet).pop();
+            friends(context, startsAtDiscover: true);
+          },
         ),
       ),
     );

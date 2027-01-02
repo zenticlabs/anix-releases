@@ -32,45 +32,37 @@ String formatActivityRelativeTime(
 Future<bool> confirmDeleteActivityDialog(
   BuildContext context, {
   int count = 1,
-}) async {
-  final isPlural = count > 1;
-  final confirmed = await showDialog<bool>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(
-        isPlural
-            ? context.l10n.deleteActivitiesQuestion(count)
-            : context.l10n.deleteActivityQuestion,
-      ),
-      content: Text(
-        isPlural
-            ? context.l10n.deleteActivitiesExplanation
-            : context.l10n.deleteActivityExplanation,
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(context.l10n.cancel),
-        ),
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(
-            context.l10n.delete,
-            style: TextStyle(color: Theme.of(dialogContext).colorScheme.error),
-          ),
-        ),
-      ],
-    ),
-  );
-  return confirmed == true;
+}) {
+  final l10n = context.l10n;
+  return count > 1
+      ? _confirmDelete(
+          context,
+          l10n.deleteActivitiesQuestion(count),
+          l10n.deleteActivitiesExplanation,
+        )
+      : _confirmDelete(
+          context,
+          l10n.deleteActivityQuestion,
+          l10n.deleteActivityExplanation,
+        );
 }
 
-Future<bool> confirmDeleteCommentDialog(BuildContext context) async {
+Future<bool> confirmDeleteCommentDialog(BuildContext context) => _confirmDelete(
+  context,
+  context.l10n.deleteCommentQuestion,
+  context.l10n.deleteCommentExplanation,
+);
+
+Future<bool> _confirmDelete(
+  BuildContext context,
+  String question,
+  String explanation,
+) async {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => AlertDialog(
-      title: Text(context.l10n.deleteCommentQuestion),
-      content: Text(context.l10n.deleteCommentExplanation),
+      title: Text(question),
+      content: Text(explanation),
       actions: [
         TextButton(
           onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -158,7 +150,7 @@ class _ActivityRepliesSheetState extends State<ActivityRepliesSheet> {
 
   Future<void> _toggleSubscription() async {
     unawaited(HapticFeedback.lightImpact());
-    await _vm.toggleSubscription();
+    await _vm.toggleActivitySubscription();
   }
 
   Future<void> _toggleReplyLike(ActivityReplyItem reply) async {

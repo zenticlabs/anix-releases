@@ -22,8 +22,8 @@ class DuoViewModel extends ChangeNotifier with SafeChangeNotifier {
     required this._userRepository,
     required this._mediaRepository,
     required this._authViewModel,
-    required String targetUsername,
-  }) : _targetUsername = targetUsername.trim().replaceFirst(RegExp(r'^@+'), '');
+    required this._targetUsername,
+  });
 
   final UserRepository _userRepository;
   final MediaRepository _mediaRepository;
@@ -101,6 +101,8 @@ class DuoViewModel extends ChangeNotifier with SafeChangeNotifier {
       type: _selectedType,
     );
     _tagsByMedia = {..._tagsByMedia, ...tags};
+    _filteredShared = null;
+    _filteredExclusive = null;
   }
 
   /// Tags of the titles both have, with how many have each.
@@ -122,7 +124,23 @@ class DuoViewModel extends ChangeNotifier with SafeChangeNotifier {
 
   Object? get error => _errors[_selectedType];
 
-  List<DuoSharedItem> get filteredShared {
+  // What the filters leave, kept until the next [notifyListeners].
+  List<DuoSharedItem>? _filteredShared;
+  List<MediaListEntry>? _filteredExclusive;
+
+  @override
+  void notifyListeners() {
+    _filteredShared = null;
+    _filteredExclusive = null;
+    super.notifyListeners();
+  }
+
+  List<DuoSharedItem> get filteredShared => _filteredShared ??= _filterShared();
+
+  List<MediaListEntry> get filteredExclusive =>
+      _filteredExclusive ??= _filterExclusive();
+
+  List<DuoSharedItem> _filterShared() {
     final comp = currentComparison;
     if (comp == null) return const [];
 
@@ -193,7 +211,7 @@ class DuoViewModel extends ChangeNotifier with SafeChangeNotifier {
     return list;
   }
 
-  List<MediaListEntry> get filteredExclusive {
+  List<MediaListEntry> _filterExclusive() {
     final comp = currentComparison;
     if (comp == null) return const [];
 
@@ -314,18 +332,18 @@ class DuoViewModel extends ChangeNotifier with SafeChangeNotifier {
   }
 
   void setTargetUsername(String username) {
-    final cleaned = username.trim().replaceFirst(RegExp(r'^@+'), '');
-    if (cleaned.isEmpty || cleaned == _targetUsername) return;
-    _targetUsername = cleaned;
+    if (username.isEmpty || username == _targetUsername) return;
+    _targetUsername = username;
     _sharedQuery = '';
     _exclusiveQuery = '';
     _sharedFilter = DuoSharedFilter.all;
     _sharedAttributes = AttributeFilter.none;
     _exclusiveAttributes = AttributeFilter.none;
     clear();
-    loadComparison(force: true);
+    loadComparison();
   }
 
+  /// [force] asks AniList again even for what is still fresh.
   Future<void> loadComparison({bool force = false}) async {
     final session = _authViewModel.session;
     if (!session.hasUser || _targetUsername.isEmpty) return;
@@ -347,6 +365,7 @@ class DuoViewModel extends ChangeNotifier with SafeChangeNotifier {
         myUsername: session.username,
         friendUsername: _targetUsername,
         mediaType: targetType,
+        forceRefresh: force,
       );
       if (requestId != _requestId) return;
       _comparisons[targetType] = comparison;

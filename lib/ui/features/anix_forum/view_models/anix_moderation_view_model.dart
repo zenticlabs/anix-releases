@@ -33,9 +33,6 @@ class AniXModerationViewModel extends ChangeNotifier with SafeChangeNotifier {
 
   AniXQueueItem? get current => _items?.firstOrNull;
 
-  bool _isLoading = false;
-  bool get isLoading => _isLoading;
-
   bool _isActing = false;
   bool get isActing => _isActing;
 
@@ -46,7 +43,6 @@ class AniXModerationViewModel extends ChangeNotifier with SafeChangeNotifier {
 
   Future<void> load() async {
     final id = ++_requestId;
-    _isLoading = true;
     _error = null;
     notifyListeners();
     try {
@@ -57,7 +53,6 @@ class AniXModerationViewModel extends ChangeNotifier with SafeChangeNotifier {
       if (id != _requestId) return;
       _error = e;
     }
-    _isLoading = false;
     notifyListeners();
   }
 
@@ -103,7 +98,6 @@ class AniXModerationViewModel extends ChangeNotifier with SafeChangeNotifier {
       final result = await action();
       // A list asked for before this would bring it back.
       _requestId++;
-      _isLoading = false;
       _items = [
         for (final other in _items ?? const <AniXQueueItem>[])
           if (other.key != item.key) other,

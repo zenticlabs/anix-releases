@@ -27,8 +27,6 @@ class ReviewAuthor extends StatelessWidget {
           ? AppScoreBadge(
               score100: score,
               displayText: AppScoreBadge.communityText(score),
-              contextType: AppScoreContext.table,
-              fontSize: 14,
             )
           : null,
     );

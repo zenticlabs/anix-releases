@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 
 /// AniList's own mark in one [color].
 class AniListMark extends StatelessWidget {
-  const AniListMark({super.key, required this.color, this.size = 22});
+  const AniListMark({super.key, required this.color});
 
   final Color color;
-  final double size;
 
   @override
   Widget build(BuildContext context) =>
-      CustomPaint(size: Size.square(size), painter: _MarkPainter(color));
+      CustomPaint(size: const Size.square(22), painter: _MarkPainter(color));
 }
 
 class _MarkPainter extends CustomPainter {

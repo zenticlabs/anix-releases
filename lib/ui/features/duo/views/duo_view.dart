@@ -1,5 +1,4 @@
 import 'package:anix/domain/models/media.dart';
-import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
@@ -124,12 +123,8 @@ class _DuoViewState extends State<DuoView> {
     if (_addingPlanMediaIds.contains(media.id)) return;
     setState(() => _addingPlanMediaIds.add(media.id));
     try {
-      await widget.myListViewModel.saveEntry(
-        mediaId: media.id,
-        status: MediaListStatus.planning,
-        progress: 0,
-      );
-      if (!mounted) return;
+      final saved = await widget.myListViewModel.plan(media);
+      if (!mounted || saved == null) return;
       showAppSnackBar(
         context,
         context.l10n.savedToYourList(media.title.userPreferred),
@@ -180,7 +175,7 @@ class _DuoViewState extends State<DuoView> {
           return Scaffold(
             backgroundColor: AppTheme.amoledBlack,
             appBar: _appBar(vm),
-            body: const MyListSkeleton(itemCount: 5),
+            body: const CoverCardListSkeleton(itemCount: 5),
           );
         }
         if (vm.error != null && comp == null) {
@@ -192,7 +187,7 @@ class _DuoViewState extends State<DuoView> {
               title: context.l10n.duoLoadError,
               message: context.l10n.errorText(vm.error!),
               actionLabel: context.l10n.tryAgain,
-              onAction: () => vm.loadComparison(force: true),
+              onAction: vm.loadComparison,
             ),
           );
         }

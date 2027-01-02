@@ -27,12 +27,9 @@ class AniXQueueRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
-              ClipOval(
-                child: MediaCover(
-                  imageUrl: item.author.avatarUrl,
-                  width: _picture,
-                  height: _picture,
-                ),
+              MediaCover.avatar(
+                imageUrl: item.author.avatarUrl,
+                size: _picture,
               ),
               const SizedBox(width: 12),
               Expanded(

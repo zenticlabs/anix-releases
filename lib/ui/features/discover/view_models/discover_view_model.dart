@@ -4,6 +4,7 @@ import 'package:anix/data/repositories/media_repository.dart';
 import 'package:anix/data/repositories/search_history_repository.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/media.dart';
+import 'package:anix/domain/models/year_range.dart';
 import 'package:anix/domain/utils/one_per_series.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
 import 'package:anix/ui/features/discover/view_models/discover_filter.dart';
@@ -22,14 +23,11 @@ class DiscoverViewModel extends ChangeNotifier
   final MediaRepository _mediaRepository;
   final SearchHistoryRepository _searchHistoryRepository;
 
-  /// Shortest text that asks AniList for suggestions.
-  static const int minSuggestionLength = minSuggestionTextLength;
-
   @override
   MediaRepository get suggestionsRepository => _mediaRepository;
 
   @override
-  MediaType get suggestionsType => _filter.type;
+  MediaType? get suggestionsType => _filter.type;
 
   List<String> _recentSearches = const [];
 
@@ -99,15 +97,16 @@ class DiscoverViewModel extends ChangeNotifier
   MediaSeason get currentSeason => MediaSeason.fromMonth(DateTime.now().month);
   int get currentYear => DateTime.now().year;
 
-  /// How long a type's showcase is reused before it's reloaded (quietly,
+  /// How long the showcase is reused before it's reloaded (quietly,
   /// over the shown lists).
   static const Duration showcaseMaxAge = Duration(minutes: 30);
 
-  final Map<MediaType, _Showcase> _showcases = {};
+  _Showcase? _showcase;
 
+  /// Anime and manga together: AniList mixes them when no type is asked for,
+  /// so the lists cost one request each.
   Future<void> loadShowcase({bool force = false}) async {
-    final targetType = _filter.type;
-    final saved = _showcases[targetType];
+    final saved = _showcase;
     if (!force &&
         saved != null &&
         DateTime.now().difference(saved.loadedAt) < showcaseMaxAge) {
@@ -118,42 +117,38 @@ class DiscoverViewModel extends ChangeNotifier
     _isLoadingHome = true;
     _showcaseError = null;
     notifyListeners();
-    if (saved == null) unawaited(_showSavedShowcase(targetType, requestId));
+    if (saved == null) unawaited(_showSavedShowcase(requestId));
 
     try {
-      // The season spotlight is anime-only.
-      final withSeason = targetType == MediaType.anime;
       final results = await Future.wait([
         _mediaRepository.discoverMedia(
           perPage: 15,
-          type: targetType,
           sort: const ['TRENDING_DESC'],
           forceRefresh: force,
         ),
         _mediaRepository.discoverMedia(
           perPage: 15,
-          type: targetType,
           sort: const ['SCORE_DESC'],
           forceRefresh: force,
         ),
-        if (withSeason)
-          _mediaRepository.discoverMedia(
-            perPage: 15,
-            season: currentSeason,
-            seasonYear: currentYear,
-            sort: const ['POPULARITY_DESC'],
-            forceRefresh: force,
-          ),
+        // Only anime have a season.
+        _mediaRepository.discoverMedia(
+          perPage: 15,
+          season: currentSeason,
+          years: YearRange.single(currentYear),
+          sort: const ['POPULARITY_DESC'],
+          forceRefresh: force,
+        ),
       ]);
 
       if (requestId != _showcaseRequestId) return;
       final showcase = _Showcase(
         trending: results[0].items,
         topRated: results[1].items,
-        seasonal: withSeason ? results[2].items : const [],
+        seasonal: results[2].items,
         loadedAt: DateTime.now(),
       );
-      _showcases[targetType] = showcase;
+      _showcase = showcase;
       _show(showcase);
     } catch (e) {
       if (requestId != _showcaseRequestId) return;
@@ -166,82 +161,49 @@ class DiscoverViewModel extends ChangeNotifier
     }
   }
 
-  /// Shows what [type] showed in an earlier launch until the fresh lists
+  /// Shows what Explore showed in an earlier launch until the fresh lists
   /// arrive.
-  Future<void> _showSavedShowcase(MediaType type, int requestId) async {
-    final saved = await _savedShowcase(type);
-    if (requestId != _showcaseRequestId ||
-        _showcases[type] != null ||
-        saved == null) {
+  Future<void> _showSavedShowcase(int requestId) async {
+    final saved = await _savedShowcase();
+    if (requestId != _showcaseRequestId || _showcase != null || saved == null) {
       return;
     }
     _show(saved);
     notifyListeners();
   }
 
-  Future<_Showcase?> _savedShowcase(MediaType type) async {
+  Future<_Showcase?> _savedShowcase() async {
     Future<MediaPageResult?> saved(String sort, {bool inSeason = false}) =>
         _mediaRepository.savedDiscoverMedia(
           perPage: 15,
-          type: type,
+          type: null,
           season: inSeason ? currentSeason : null,
-          seasonYear: inSeason ? currentYear : null,
+          years: inSeason ? YearRange.single(currentYear) : null,
           sort: [sort],
         );
     final results = await Future.wait([
       saved('TRENDING_DESC'),
       saved('SCORE_DESC'),
-      if (type == MediaType.anime) saved('POPULARITY_DESC', inSeason: true),
+      saved('POPULARITY_DESC', inSeason: true),
     ]);
     if (results.contains(null)) return null;
     return _Showcase(
       trending: results[0]!.items,
       topRated: results[1]!.items,
-      seasonal: results.length > 2 ? results[2]!.items : const [],
+      seasonal: results[2]!.items,
       loadedAt: DateTime.now(),
     );
   }
 
-  void _show(_Showcase? showcase) {
-    _trending = showcase?.trending ?? const [];
-    _seasonal = showcase?.seasonal ?? const [];
-    _topRated = showcase?.topRated ?? const [];
-  }
-
-  /// Switches anime/manga. A showcase already loaded for the type comes
-  /// back at once, without a request (or a skeleton).
-  Future<void> setMediaType(MediaType type) async {
-    if (_filter.type == type) return;
-    final requestId = ++_showcaseRequestId;
-    _isLoadingHome = false;
-    final isSearching =
-        _filter.hasActiveFilters || _filter.sort != const DiscoverFilter().sort;
-    var showcase = _showcases[type];
-    if (showcase == null && !isSearching) {
-      // What is on screen stays while the saved one is read: no skeleton for
-      // a blink.
-      showcase = await _savedShowcase(type);
-      if (requestId != _showcaseRequestId) return;
-    }
-    _filter = _filter.copyWith(type: type, formats: const []);
-    cancelSuggestions();
-    _show(showcase);
-    _searchResults = const [];
-    _searchPage = 1;
-    _hasNextSearchPage = false;
-    _searchError = null;
-    _showcaseError = null;
-    notifyListeners();
-    if (_filter.hasActiveFilters || _filter.sort != 'TRENDING_DESC') {
-      await runSearch();
-    } else {
-      await loadShowcase();
-    }
+  void _show(_Showcase showcase) {
+    _trending = showcase.trending;
+    _seasonal = showcase.seasonal;
+    _topRated = showcase.topRated;
   }
 
   Future<void> updateFilter(DiscoverFilter newFilter) async {
     _filter = newFilter;
-    if (_filter.hasActiveFilters || _filter.sort != 'TRENDING_DESC') {
+    if (_filter.isSearch) {
       notifyListeners();
       await runSearch();
     } else {
@@ -254,18 +216,6 @@ class DiscoverViewModel extends ChangeNotifier
       notifyListeners();
       await loadShowcase();
     }
-  }
-
-  Future<void> clearFilters() async {
-    _searchRequestId++;
-    _filter = DiscoverFilter(type: _filter.type);
-    _searchResults = const [];
-    _searchPage = 1;
-    _hasNextSearchPage = false;
-    _isSearching = false;
-    _searchError = null;
-    notifyListeners();
-    await loadShowcase();
   }
 
   /// Runs the search for [filter]; `resetPage: false` loads the next page,
@@ -365,20 +315,42 @@ class DiscoverViewModel extends ChangeNotifier
     } catch (_) {}
   }
 
-  /// Runs the full search for [text] and remembers it in the history.
+  String? _askedSearch;
+
+  /// Another page sends its search for titles of [type] here: Explore opens on
+  /// it, with no filter left from before.
+  void askSearch(String text, MediaType type) {
+    _askedSearch = text.trim();
+    _filter = DiscoverFilter(type: type);
+    _searchResults = const [];
+    notifyListeners();
+  }
+
+  /// The search asked for, once.
+  String? takeAskedSearch() {
+    final asked = _askedSearch;
+    _askedSearch = null;
+    return asked;
+  }
+
+  /// Runs the full search for [text] and remembers it in the history. The
+  /// search doesn't wait for the history: closed meanwhile, it would come back.
   Future<void> submitSearch(String text) async {
     final query = text.trim();
     cancelSuggestions();
-    if (query.isNotEmpty) {
-      try {
-        _recentSearches = await _searchHistoryRepository.add(query);
-      } catch (_) {}
-    }
-    if (query == _filter.search.trim() && _searchResults.isNotEmpty) {
+    final isShown = query == _filter.search.trim() && _searchResults.isNotEmpty;
+    if (isShown) notifyListeners();
+    await Future.wait([
+      if (query.isNotEmpty) _remember(query),
+      if (!isShown) updateFilter(_filter.copyWith(search: query)),
+    ]);
+  }
+
+  Future<void> _remember(String query) async {
+    try {
+      _recentSearches = await _searchHistoryRepository.add(query);
       notifyListeners();
-      return;
-    }
-    await updateFilter(_filter.copyWith(search: query));
+    } catch (_) {}
   }
 
   DateTime? _likedFailedAt;

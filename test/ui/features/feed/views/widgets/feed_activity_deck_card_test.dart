@@ -1,4 +1,3 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/domain/models/feed_activity_deck_group.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
@@ -68,7 +67,7 @@ Widget _wrapTest({
   double textScale = 1.0,
 }) {
   return MaterialApp(
-    theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+    theme: AppTheme.dark,
     home: MediaQuery(
       data: MediaQueryData(
         size: Size(width, 800),
@@ -341,7 +340,6 @@ void main() {
               onTapMedia: (_) {},
               onToggleLike: onLike ?? (_) {},
               onTapCard: onOpen ?? (_) {},
-              onTapComment: onOpen ?? (_) {},
             ),
           ),
         ),
@@ -350,14 +348,14 @@ void main() {
     }
 
     testWidgets(
-      'closed deck shows the +N hint, summary, time range and totals at 1.6x',
+      'closed deck shows the +N hint, summary, last time and totals at 1.6x',
       (tester) async {
         await pumpDeck(tester);
 
         expect(tester.takeException(), isNull);
         expect(find.text('+3'), findsOneWidget);
         expect(find.text('Watched eps. 23 – 26 of Gintama'), findsOneWidget);
-        expect(find.text('12–14d ago'), findsOneWidget);
+        expect(find.text('12d ago'), findsOneWidget);
         expect(find.text('2'), findsOneWidget);
         expect(find.text('3'), findsOneWidget);
         expect(find.byType(FeedDeckActivityRow), findsNothing);

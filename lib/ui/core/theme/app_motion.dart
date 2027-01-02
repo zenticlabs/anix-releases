@@ -3,14 +3,22 @@ import 'package:flutter/widgets.dart';
 /// Durations of the app's tab changes, so they feel like one gesture. Each
 /// is zero when the system asks for reduced motion.
 abstract final class AppMotion {
+  /// One main tab melting over another: almost a cut, as it happens all the
+  /// time.
+  static const Duration tab = Duration(milliseconds: 60);
+
   /// One section of a page dissolving into another.
   static const Duration section = Duration(milliseconds: 180);
 
   /// The picture on top turning into another.
   static const Duration picture = Duration(milliseconds: 320);
 
-  /// A main tab blending into another: barely slower than a cut.
-  static const Duration tab = Duration(milliseconds: 100);
+  /// The bottom bar's pill running to another tab, whose name opens.
+  static const Duration navBar = Duration(milliseconds: 180);
+
+  /// Since the tap on a tab, when all has been at rest for some frames: what
+  /// its page has to do waits until then, not to take the movement's frames.
+  static const Duration tabAtRest = Duration(milliseconds: 250);
 
   /// A pill changing color.
   static const Duration pill = Duration(milliseconds: 150);

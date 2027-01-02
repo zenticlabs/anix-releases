@@ -83,15 +83,7 @@ class _Faces extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: AppTheme.surfaceBase,
                 ),
-                child: ClipOval(
-                  child: MediaCover(
-                    imageUrl: url,
-                    width: _size,
-                    height: _size,
-                    borderRadius: _size / 2,
-                    hero: false,
-                  ),
-                ),
+                child: MediaCover.avatar(imageUrl: url, size: _size),
               ),
             ),
         ],

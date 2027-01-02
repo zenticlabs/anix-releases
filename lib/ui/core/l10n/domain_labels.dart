@@ -1,5 +1,5 @@
 import 'package:anix/core/config/app_language.dart';
-import 'package:anix/core/theme/app_accent_preset.dart';
+import 'package:anix/core/theme/app_nav_style.dart';
 import 'package:anix/core/theme/app_score_style.dart';
 import 'package:anix/domain/models/duo_comparison.dart';
 import 'package:anix/domain/models/feed_activity_deck_group.dart';
@@ -190,6 +190,40 @@ extension ListSortOptionLabel on ListSortOption {
     ListSortOption.remaining => l10n.sortRemaining,
     ListSortOption.communityScore => l10n.sortAniListScore,
     ListSortOption.title => l10n.sortTitle,
+    ListSortOption.nextEpisode => l10n.sortNextEpisode,
+    ListSortOption.length => l10n.sortLength,
+    ListSortOption.added => l10n.sortAdded,
+    ListSortOption.release => l10n.sortReleaseDate,
+    ListSortOption.popularity => l10n.sortByPopularity,
+  };
+
+  /// Its name in the list, short enough to share a line with the
+  /// words of both ends.
+  String shortLabel(AppLocalizations l10n) => switch (this) {
+    ListSortOption.completion => l10n.sortFinishDate,
+    ListSortOption.communityScore => l10n.sortAniListScoreShort,
+    _ => label(l10n),
+  };
+
+  /// What comes first, in this order's own words.
+  String firstLabel(
+    AppLocalizations l10n, {
+    required bool isAscending,
+  }) => switch (this) {
+    ListSortOption.updated ||
+    ListSortOption.completion ||
+    ListSortOption.added ||
+    ListSortOption.release => isAscending ? l10n.sortOldest : l10n.sortLatest,
+    ListSortOption.recommended =>
+      isAscending ? l10n.sortBestLast : l10n.sortBestFirst,
+    ListSortOption.score || ListSortOption.communityScore =>
+      isAscending ? l10n.sortLowest : l10n.sortHighest,
+    ListSortOption.remaining => isAscending ? l10n.sortFewest : l10n.sortMost,
+    ListSortOption.title => isAscending ? l10n.sortAToZ : l10n.sortZToA,
+    ListSortOption.nextEpisode =>
+      isAscending ? l10n.sortSooner : l10n.sortLater,
+    ListSortOption.length => isAscending ? l10n.sortShortest : l10n.sortLongest,
+    ListSortOption.popularity => isAscending ? l10n.sortLeast : l10n.sortMost,
   };
 }
 
@@ -206,24 +240,16 @@ extension ListQuickFilterLabel on ListQuickFilter {
 
 extension ListViewModeLabel on ListViewMode {
   String label(AppLocalizations l10n) => switch (this) {
-    ListViewMode.list => l10n.viewModeList,
+    ListViewMode.list => l10n.viewModeDetailed,
+    ListViewMode.compact => l10n.viewModeCompact,
     ListViewMode.grid => l10n.viewModeGrid,
   };
 }
 
-extension AppAccentPresetLabel on AppAccentPreset {
+extension AppNavStyleLabel on AppNavStyle {
   String label(AppLocalizations l10n) => switch (this) {
-    AppAccentPreset.anilistCrisp => l10n.accentBlue,
-    AppAccentPreset.editorialMono => l10n.accentWhite,
-    AppAccentPreset.crimsonCinema => l10n.accentRed,
-    AppAccentPreset.tactileAmber => l10n.accentAmber,
-  };
-
-  String subtitle(AppLocalizations l10n) => switch (this) {
-    AppAccentPreset.anilistCrisp => l10n.accentBlueSubtitle,
-    AppAccentPreset.editorialMono => l10n.accentWhiteSubtitle,
-    AppAccentPreset.crimsonCinema => l10n.accentRedSubtitle,
-    AppAccentPreset.tactileAmber => l10n.accentAmberSubtitle,
+    AppNavStyle.floating => l10n.navStyleFloating,
+    AppNavStyle.fixed => l10n.navStyleFixed,
   };
 }
 
@@ -231,7 +257,6 @@ extension AppScoreStyleLabel on AppScoreStyle {
   String label(AppLocalizations l10n) => switch (this) {
     AppScoreStyle.minimal => l10n.scoreStyleMinimal,
     AppScoreStyle.compact => l10n.scoreStyleCompact,
-    AppScoreStyle.fraction => l10n.scoreStyleFraction,
     AppScoreStyle.rank => l10n.scoreStyleRank,
   };
 }

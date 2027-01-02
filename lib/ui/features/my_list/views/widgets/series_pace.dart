@@ -16,7 +16,7 @@ enum SeriesPace {
     flightCurve: Cubic(0.45, 0, 0.12, 1),
     grow: Interval(0, 0.6, curve: Cubic(0.3, 0, 0.1, 1)),
     picture: Interval(0.06, 0.5, curve: Curves.easeOut),
-    page: Interval(0, 0.14),
+    page: Interval(0, 0.4),
   ),
 
   /// Every other time: almost together, straight
@@ -30,7 +30,7 @@ enum SeriesPace {
     flightCurve: Cubic(0.3, 0, 0.1, 1),
     grow: Interval(0, 0.85, curve: Cubic(0.3, 0, 0.1, 1)),
     picture: Interval(0, 0.5, curve: Curves.easeOut),
-    page: Interval(0, 0.14),
+    page: Interval(0, 0.6),
   ),
 
   /// The way back. It isn't an opening run backwards, which would creep first
@@ -76,7 +76,7 @@ enum SeriesPace {
   final Curve picture;
 
   /// The page's black over the list: how soon the card under it is gone, or
-  /// seen again.
+  /// seen again. Slow enough that the page's text is there before it is black.
   final Curve page;
 
   /// Later covers leave together with this one.
@@ -100,7 +100,7 @@ enum SeriesPace {
       math.min(landing(order) + 0.1, 1),
       curve: Curves.easeOutCubic,
     ),
-    brief => const Interval(0.2, 0.7, curve: Curves.easeOut),
+    brief => const Interval(0.1, 0.55, curve: Curves.easeOut),
     leaving => const Interval(0.6, 1),
   };
 }

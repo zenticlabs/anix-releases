@@ -111,7 +111,7 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await settleForum(tester);
 
-    await tapIt(tester, find.byIcon(AppIcons.more));
+    await tapIt(tester, find.byIcon(AppIcons.more).last);
     await tapIt(tester, find.text('Fechar para respostas'));
     expect(world.server.calls.lastWhere((c) => c.method == 'PATCH').body, {
       'locked': true,
@@ -161,7 +161,7 @@ void main() {
   testWidgets('stops moderating after asking', (tester) async {
     final world = await _team([]);
     await openForumScreen(tester, world, AppRoutes.aniXModeration);
-    await tapIt(tester, find.byIcon(AppIcons.more));
+    await tapIt(tester, find.byIcon(AppIcons.more).last);
     await tapIt(tester, find.text('Parar de moderar neste celular'));
     await tapIt(tester, find.text('Parar'));
     expect(world.server.asked, contains('DELETE me'));

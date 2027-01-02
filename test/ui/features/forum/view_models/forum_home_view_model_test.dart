@@ -14,7 +14,7 @@ import '../../../../helpers/fake_forum_repository.dart';
 void main() {
   final title = Media.fromJson(const {
     'id': 7,
-    'bannerImage': 'https://i.example/b.png',
+    'coverImage': {'large': 'https://i.example/b.png'},
   });
 
   test('coming back soon asks nothing again', () async {
@@ -28,11 +28,11 @@ void main() {
 
   test('the top stays while the list is filtered', () async {
     final repository = FakeForumRepository()
-      ..threads = [listedThread(1, media: title)];
+      ..threads = [releaseThread(1, media: title)];
     final viewModel = ForumHomeViewModel(repository: repository);
     addTearDown(viewModel.dispose);
     await viewModel.load();
-    expect(viewModel.front.busiest.single.id, 1);
+    expect(viewModel.front.episodes.single.id, 1);
 
     repository.threads = [listedThread(2)];
     await viewModel.show(
@@ -50,7 +50,18 @@ void main() {
       ),
     ]);
     expect(viewModel.items.single.id, 2);
-    expect(viewModel.front.busiest.single.id, 1);
+    expect(viewModel.front.episodes.single.id, 1);
+  });
+
+  test('the episodes leave the list, but not what is searched', () async {
+    final repository = FakeForumRepository()
+      ..threads = [releaseThread(1, media: title), listedThread(2)];
+    final viewModel = ForumHomeViewModel(repository: repository);
+    addTearDown(viewModel.dispose);
+    await viewModel.load();
+    expect(viewModel.threads.single.id, 2);
+    await viewModel.searchFor('work');
+    expect([for (final thread in viewModel.threads) thread.id], [1, 2]);
   });
 
   test('opens with what it showed last time, offline too', () async {
@@ -63,6 +74,50 @@ void main() {
     await pumpEventQueue();
     expect(viewModel.items.single.id, 3);
     expect(viewModel.error, isNotNull);
+  });
+
+  test(
+    'has the last visit ready before the first one, asking nothing',
+    () async {
+      final repository = FakeForumRepository()..saved = [listedThread(3)];
+      final viewModel = ForumHomeViewModel(repository: repository);
+      addTearDown(viewModel.dispose);
+      await viewModel.showSaved();
+      expect(viewModel.items.single.id, 3);
+      expect(repository.searched, isEmpty);
+    },
+  );
+
+  test('what is on screen stays in place until asked or left', () async {
+    final repository = FakeForumRepository()
+      ..saved = [
+        releaseThread(1, media: title),
+        listedThread(2),
+        listedThread(3),
+      ]
+      ..threads = [
+        listedThread(4),
+        listedThread(3, title: 'Renamed'),
+        listedThread(2),
+      ];
+    final viewModel = ForumHomeViewModel(repository: repository);
+    addTearDown(viewModel.dispose);
+    await viewModel.refreshIfStale();
+    expect(viewModel.items.map((t) => t.id), [1, 2, 3, 4]);
+    expect(viewModel.items[2].title, 'Renamed');
+    expect(viewModel.front.episodes.single.id, 1);
+    expect(viewModel.hasNews, isTrue);
+
+    viewModel.showNews();
+    expect(viewModel.items.map((t) => t.id), [4, 3, 2, 1]);
+    expect(viewModel.front.episodes, isEmpty);
+    expect(viewModel.hasNews, isFalse);
+
+    // A pull brings the new ones at once.
+    repository.threads = [listedThread(5)];
+    await viewModel.load(forceRefresh: true);
+    expect(viewModel.items.single.id, 5);
+    expect(viewModel.hasNews, isFalse);
   });
 
   test('remembers which page the tab was on', () async {
@@ -100,5 +155,29 @@ void main() {
     final third = create();
     await third.restore(hasAniXForum: true);
     expect(third.isOpen, isFalse);
+  });
+
+  test('shows only what is followed, without what no longer is', () async {
+    final repository = FakeForumRepository()
+      ..threads = [listedThread(1), listedThread(2)];
+    final viewModel = ForumHomeViewModel(repository: repository);
+    addTearDown(viewModel.dispose);
+    await viewModel.show(
+      sort: ForumThreadSort.recent,
+      category: null,
+      onlyFollowed: true,
+    );
+    expect(repository.askedFollowed, [true]);
+    expect((viewModel.isFiltered, viewModel.filterCount), (true, 1));
+
+    await repository.setFollowed(1, isFollowed: false);
+    await pumpEventQueue();
+    expect(viewModel.items.single.id, 2);
+
+    // A new one may be missing: it is asked for when the list comes back.
+    await repository.setFollowed(3, isFollowed: true);
+    await pumpEventQueue();
+    await viewModel.refreshIfStale();
+    expect(repository.askedFollowed, [true, true]);
   });
 }

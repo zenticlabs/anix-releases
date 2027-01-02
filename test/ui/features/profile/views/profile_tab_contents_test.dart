@@ -2,13 +2,13 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/features/profile/views/widgets/profile_stats_tab_content.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../helpers/pump.dart';
+import '../../../../helpers/sample_entries.dart';
 
 void main() {
   testWidgets(
@@ -184,7 +184,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: Scaffold(
             body: Builder(
               builder: (context) => CustomScrollView(
@@ -205,4 +205,20 @@ void main() {
       expect(find.text('List Status'), findsOneWidget);
     },
   );
+
+  testWidgets('a list of planned titles only still shows its statuses', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapScrollableCard(
+        profileStatsCards(
+          profile: const UserProfile(id: 1, name: 'animefan'),
+          statsType: MediaType.anime,
+          entries: [sampleEntry(status: MediaListStatus.planning)],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('List Status'), findsOneWidget);
+  });
 }

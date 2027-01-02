@@ -28,20 +28,24 @@ class AccountOptionsViewModel extends ChangeNotifier with SafeChangeNotifier {
   /// What AniList last confirmed.
   AccountOptions? _confirmed;
 
-  bool _isLoading = false;
-
   Object? _error;
   Object? get error => _error;
 
-  bool _isSaving = false;
+  Future<void>? _loading;
+  Future<void>? _saving;
   bool _needsReload = false;
   int _requestId = 0;
 
+  /// Joins the load already running, if any: whoever waits for this one
+  /// needs its answer.
   Future<void> load({bool force = false}) async {
     if (!_auth.session.isAuthenticated) return;
-    if (_isLoading || _isSaving || (_options != null && !force)) return;
+    if (_saving != null || (_options != null && !force)) return;
+    await (_loading ??= _load(force));
+  }
+
+  Future<void> _load(bool force) async {
     final id = ++_requestId;
-    _isLoading = true;
     _error = null;
     notifyListeners();
     try {
@@ -53,10 +57,8 @@ class AccountOptionsViewModel extends ChangeNotifier with SafeChangeNotifier {
       if (id != _requestId) return;
       _error = e;
     } finally {
-      if (id == _requestId) {
-        _isLoading = false;
-        notifyListeners();
-      }
+      _loading = null;
+      notifyListeners();
     }
   }
 
@@ -70,9 +72,12 @@ class AccountOptionsViewModel extends ChangeNotifier with SafeChangeNotifier {
     if (next == current) return;
     _options = next;
     notifyListeners();
-    if (_isSaving) return;
-    _isSaving = true;
+    if (_saving != null) return;
     ++_requestId;
+    await (_saving = _save());
+  }
+
+  Future<void> _save() async {
     try {
       while (_options != _confirmed) {
         final target = _options!;
@@ -86,15 +91,20 @@ class AccountOptionsViewModel extends ChangeNotifier with SafeChangeNotifier {
       _options = _confirmed;
       rethrow;
     } finally {
-      _isSaving = false;
+      _saving = null;
       notifyListeners();
     }
   }
 
-  /// Whether a change was saved since the last call: the app's data still
-  /// uses the old titles, names or scores.
-  bool takeNeedsReload() {
-    final needed = _needsReload;
+  /// Whether a change was saved since the last call, once a save on its way
+  /// has ended: the app's data still uses the old titles, names or scores.
+  Future<bool> takeNeedsReload() async {
+    try {
+      await _saving;
+    } catch (_) {
+      // Whoever asked for the change is told.
+    }
+    final needed = _needsReload && !isDisposed;
     _needsReload = false;
     return needed;
   }

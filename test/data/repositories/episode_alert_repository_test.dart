@@ -103,6 +103,54 @@ void main() {
     expect(service.scheduled, hasLength(2));
   });
 
+  test('titles whose request failed are asked for again', () async {
+    service.enabled = true;
+    await repo.syncWatching(watching.take(1).toList());
+    graphql.meanwhile = () => throw Exception('offline');
+    await expectLater(repo.syncWatching(watching), throwsException);
+
+    graphql.meanwhile = null;
+    await repo.syncWatching(watching);
+    expect(service.scheduled.map((a) => a.id), [501005, 502005]);
+  });
+
+  test('the background check also makes up for one that failed', () async {
+    service.enabled = true;
+    await repo.syncWatching(watching.take(1).toList());
+    graphql.meanwhile = () => throw Exception('offline');
+    await expectLater(repo.syncWatching(watching), throwsException);
+
+    graphql.meanwhile = null;
+    await repo.syncStored();
+    expect(service.scheduled, hasLength(2));
+  });
+
+  for (final (name, change) in [
+    (
+      'signing out',
+      () async {
+        service.enabled = false;
+        await repo.clear();
+      },
+    ),
+    ('turning them off', () => repo.setAiringEnabled(false)),
+    (
+      'changing accounts',
+      () async {
+        await repo.clear();
+        await service.saveWatchedTitles({7: 'Theirs'});
+      },
+    ),
+  ]) {
+    test('$name during the request schedules nothing', () async {
+      service.enabled = true;
+      graphql.meanwhile = change;
+      await repo.syncWatching(watching);
+      expect(service.scheduled, isEmpty);
+      expect(service.syncedAt, isNull);
+    });
+  }
+
   test('clear cancels everything', () async {
     service.enabled = true;
     await repo.syncWatching(watching);

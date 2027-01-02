@@ -1,3 +1,4 @@
+import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/year_range.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/widgets/active_filter_row.dart';
@@ -32,14 +33,19 @@ class DiscoverActiveFilters extends StatelessWidget {
     ActiveFilter pill(String label, Color color, DiscoverFilter next) =>
         (label: label, color: color, onRemove: () => onChanged(next));
     return ActiveFilterRow(
-      onClear: () =>
-          onChanged(DiscoverFilter(type: filter.type, search: filter.search)),
+      onClear: () => onChanged(DiscoverFilter(search: filter.search)),
       filters: [
         if (filter.sort != const DiscoverFilter().sort)
           pill(
             discoverSortLabels(l10n)[filter.sort] ?? filter.sort,
             primary,
             filter.copyWith(sort: const DiscoverFilter().sort),
+          ),
+        if (filter.type case final type?)
+          pill(
+            type == MediaType.anime ? l10n.anime : l10n.manga,
+            primary,
+            filter.copyWith(clearType: true),
           ),
         if (filter.status case final status?)
           pill(
@@ -53,7 +59,11 @@ class DiscoverActiveFilters extends StatelessWidget {
           pill(_years(years), primary, filter.copyWith(clearYears: true)),
         for (final format in filter.formats)
           pill(
-            mediaFormatLabel(l10n, format, fallbackType: filter.type),
+            mediaFormatLabel(
+              l10n,
+              format,
+              fallbackType: filter.type ?? MediaType.anime,
+            ),
             primary,
             filter.copyWith(formats: without(filter.formats, format)),
           ),

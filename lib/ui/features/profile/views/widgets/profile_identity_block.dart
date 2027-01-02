@@ -1,6 +1,5 @@
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/tabs/tab_part.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/media_cover.dart';
@@ -19,7 +18,6 @@ class ProfileIdentityBlock extends StatelessWidget {
     this.onToggleFollow,
     this.onTapCompare,
     this.onTapAvatar,
-    this.centered = false,
   });
 
   final FullUserProfileData data;
@@ -35,9 +33,6 @@ class ProfileIdentityBlock extends StatelessWidget {
   /// Makes the avatar a button with an edit badge (own profile only).
   final VoidCallback? onTapAvatar;
 
-  /// Avatar above a centered name (the profile tab's hero header).
-  final bool centered;
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -46,7 +41,7 @@ class ProfileIdentityBlock extends StatelessWidget {
         (!isOwnProfile && (data.isFollower || data.isBlocked)) ||
         (data.donatorBadge != null && data.donatorBadge!.trim().isNotEmpty) ||
         data.createdDate != null;
-    final avatarSize = centered ? 92.0 : 68.0;
+    const avatarSize = 92.0;
     final Widget avatarImage = Container(
       padding: const EdgeInsets.all(2.5),
       decoration: BoxDecoration(
@@ -54,14 +49,7 @@ class ProfileIdentityBlock extends StatelessWidget {
         color: AppTheme.amoledBlack,
         border: Border.all(color: scheme.primary, width: 2),
       ),
-      child: ClipOval(
-        child: MediaCover(
-          imageUrl: profile.avatarUrl,
-          width: avatarSize,
-          height: avatarSize,
-          borderRadius: avatarSize / 2,
-        ),
-      ),
+      child: MediaCover.avatar(imageUrl: profile.avatarUrl, size: avatarSize),
     );
     final Widget avatar = onTapAvatar == null
         ? avatarImage
@@ -103,13 +91,10 @@ class ProfileIdentityBlock extends StatelessWidget {
             ),
           );
     final Widget identity = Column(
-      crossAxisAlignment: centered
-          ? CrossAxisAlignment.center
-          : CrossAxisAlignment.start,
       children: [
         Text(
           profile.name,
-          textAlign: centered ? TextAlign.center : TextAlign.start,
+          textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
@@ -121,7 +106,7 @@ class ProfileIdentityBlock extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Wrap(
-          alignment: centered ? WrapAlignment.center : WrapAlignment.start,
+          alignment: WrapAlignment.center,
           crossAxisAlignment: WrapCrossAlignment.center,
           spacing: 4,
           runSpacing: 4,
@@ -147,7 +132,7 @@ class ProfileIdentityBlock extends StatelessWidget {
         if (hasBadges) ...[
           const SizedBox(height: 6),
           Wrap(
-            alignment: centered ? WrapAlignment.center : WrapAlignment.start,
+            alignment: WrapAlignment.center,
             spacing: 6,
             runSpacing: 4,
             children: [
@@ -176,22 +161,13 @@ class ProfileIdentityBlock extends StatelessWidget {
     );
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, centered ? 0 : 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (centered) ...[
-            Center(child: TabPart(TabPartKind.cover, child: avatar)),
-            const SizedBox(height: 12),
-            Center(child: TabPart(TabPartKind.text, child: identity)),
-          ] else
-            Row(
-              children: [
-                avatar,
-                const SizedBox(width: 14),
-                Expanded(child: identity),
-              ],
-            ),
+          Center(child: avatar),
+          const SizedBox(height: 12),
+          Center(child: identity),
           if (!isOwnProfile &&
               (onToggleFollow != null || onTapCompare != null)) ...[
             const SizedBox(height: 12),
@@ -228,47 +204,44 @@ class ProfileIdentityBlock extends StatelessWidget {
           ],
           if (data.cleanAbout.isNotEmpty) ...[
             const SizedBox(height: 12),
-            TabPart(
-              TabPartKind.rest,
-              child: GestureDetector(
-                onTap: onToggleAbout,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: AppTheme.solidBlockDecoration(radius: 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+            GestureDetector(
+              onTap: onToggleAbout,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: AppTheme.solidBlockDecoration(radius: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      data.cleanAbout,
+                      maxLines: aboutExpanded ? null : 3,
+                      overflow: aboutExpanded
+                          ? TextOverflow.visible
+                          : TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppTheme.textSecondary,
+                        height: 1.45,
+                      ),
+                    ),
+                    if (data.cleanAbout.length > 110) ...[
+                      const SizedBox(height: 4),
                       Text(
-                        data.cleanAbout,
-                        maxLines: aboutExpanded ? null : 3,
-                        overflow: aboutExpanded
-                            ? TextOverflow.visible
-                            : TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          color: AppTheme.textSecondary,
-                          height: 1.45,
+                        aboutExpanded
+                            ? context.l10n.showLess
+                            : context.l10n.readFullBio,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          color: scheme.primary,
                         ),
                       ),
-                      if (data.cleanAbout.length > 110) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          aboutExpanded
-                              ? context.l10n.showLess
-                              : context.l10n.readFullBio,
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w700,
-                            color: scheme.primary,
-                          ),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),

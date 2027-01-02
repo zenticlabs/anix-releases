@@ -36,6 +36,7 @@ class MediaListEntry {
     this.startedAt = FuzzyDate.empty,
     this.completedAt = FuzzyDate.empty,
     this.updatedAt = 0,
+    this.createdAt = 0,
     required this.media,
     this.customLists = const [],
     this.advancedScores = const {},
@@ -53,6 +54,9 @@ class MediaListEntry {
   final FuzzyDate startedAt;
   final FuzzyDate completedAt;
   final int updatedAt;
+
+  /// When it was put on the list; zero when it wasn't asked.
+  final int createdAt;
   final Media media;
 
   /// The lists of their own the user put this title in on AniList.
@@ -89,6 +93,18 @@ class MediaListEntry {
     _ => false,
   };
 
+  /// Every episode or chapter is marked, yet the title is still among those
+  /// being watched. Marking the last one in the app completes it; AniList's
+  /// site and other apps may not, nor a total known only later.
+  bool get isLeftFinished {
+    final total = media.totalUnits;
+    return status == MediaListStatus.current &&
+        media.isReleased &&
+        total != null &&
+        total > 0 &&
+        progress >= total;
+  }
+
   /// Whether one more episode or chapter can be marked now.
   bool get canStep {
     final total = media.totalUnits;
@@ -112,6 +128,7 @@ class MediaListEntry {
     FuzzyDate? startedAt,
     FuzzyDate? completedAt,
     int? updatedAt,
+    int? createdAt,
     Media? media,
     List<String>? customLists,
     Map<String, double>? advancedScores,
@@ -129,6 +146,7 @@ class MediaListEntry {
       startedAt: startedAt ?? this.startedAt,
       completedAt: completedAt ?? this.completedAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      createdAt: createdAt ?? this.createdAt,
       media: media ?? this.media,
       customLists: customLists ?? this.customLists,
       advancedScores: advancedScores ?? this.advancedScores,
@@ -150,6 +168,7 @@ class MediaListEntry {
       startedAt: FuzzyDate.fromJson(json['startedAt']),
       completedAt: FuzzyDate.fromJson(json['completedAt']),
       updatedAt: json.integer('updatedAt'),
+      createdAt: json.integer('createdAt'),
       media: media,
       advancedScores: _parseAdvancedScores(json['advancedScores']),
     );

@@ -3,7 +3,6 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
-import 'package:anix/ui/core/theme/dynamic_color_utils.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/duo/view_models/duo_view_model.dart';
 import 'package:anix/ui/features/duo/views/duo_view.dart';
@@ -116,7 +115,7 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+          theme: AppTheme.dark,
           home: DuoView(
             viewModel: duoVm,
             authViewModel: authVm,
@@ -179,4 +178,42 @@ void main() {
       expect(find.text('Monster'), findsNothing);
     },
   );
+
+  testWidgets('pulling down reads the comparison again', (tester) async {
+    final authVm = AuthViewModel(
+      authRepository: FakeAuthRepository(),
+      enableDeepLinks: false,
+    );
+    await authVm.signInWithToken(token: 'tok');
+    final mediaRepo = FakeMediaRepository();
+    final userRepo = FakeUserRepository(mediaRepo);
+    final duoVm = DuoViewModel(
+      userRepository: userRepo,
+      mediaRepository: mediaRepo,
+      authViewModel: authVm,
+      targetUsername: 'rafa',
+    );
+    addTearDown(duoVm.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: DuoView(
+          viewModel: duoVm,
+          authViewModel: authVm,
+          myListViewModel: MyListViewModel(
+            mediaRepository: mediaRepo,
+            authViewModel: authVm,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.fling(
+      find.byType(CustomScrollView),
+      const Offset(0, 400),
+      900,
+    );
+    await tester.pumpAndSettle();
+    expect(userRepo.comparisonsForced, [false, true]);
+  });
 }

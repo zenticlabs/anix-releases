@@ -1,6 +1,5 @@
 import 'package:anix/domain/models/year_range.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/widgets/labeled_field.dart';
 import 'package:anix/ui/core/widgets/pill_tab.dart';
@@ -8,7 +7,7 @@ import 'package:anix/ui/core/widgets/sheet_drag_handle.dart';
 import 'package:anix/ui/core/widgets/year_wheel.dart';
 import 'package:flutter/material.dart';
 
-/// A year filter as a [LabeledField]: any year, one year, since a year or
+/// A year filter as a [PickField]: any year, one year, since a year or
 /// between two ("2015 – 2017"), picked on whole-year wheels ([YearWheel]).
 class YearRangeField extends StatelessWidget {
   const YearRangeField({
@@ -42,43 +41,15 @@ class YearRangeField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final years = value;
-    return LabeledField(
+    return PickField(
       label: label,
-      child: InkWell(
-        onTap: () => _open(context),
-        child: SizedBox(
-          height: LabeledField.boxHeight,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 14, right: 10),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    years == null
-                        ? context.l10n.anyYear
-                        : years.isSingle
-                        ? '${years.from}'
-                        : '${years.from} – ${years.to}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.textPrimary,
-                      fontFeatures: AppTheme.tabularFigures,
-                    ),
-                  ),
-                ),
-                const Icon(
-                  AppIcons.chevronDown,
-                  size: 18,
-                  color: AppTheme.textSecondary,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+      value: years == null
+          ? context.l10n.anyYear
+          : years.isSingle
+          ? '${years.from}'
+          : '${years.from} – ${years.to}',
+      onTap: () => _open(context),
+      fontFeatures: AppTheme.tabularFigures,
     );
   }
 }

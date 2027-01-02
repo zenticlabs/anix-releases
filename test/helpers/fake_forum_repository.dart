@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:anix/data/repositories/forum_repository.dart';
 import 'package:anix/data/services/anilist_graphql_service.dart';
 import 'package:anix/domain/models/forum_category.dart';
@@ -17,9 +19,16 @@ ForumThread sampleThread(int id, {String body = '<p>The post.</p>'}) =>
       repliedAt: 1550850597,
     );
 
-/// One as the list of the whole forum gives it: without its post.
+/// One as the list of the whole forum gives it: with its post still to read.
 ForumThread listedThread(
   int id, {
+  String? title,
+  List<ForumCategory> categories = const [
+    ForumCategory.anime,
+    ForumCategory.news,
+  ],
+  String? html,
+  String excerpt = '',
   Media? media,
   int replies = 7,
   Duration age = const Duration(days: 1),
@@ -27,15 +36,17 @@ ForumThread listedThread(
   final created = DateTime.now().subtract(age).millisecondsSinceEpoch ~/ 1000;
   return ForumThread(
     id: id,
-    title: 'Thread $id',
+    title: title ?? 'Thread $id',
     user: SocialUserSummary(id: 40 + id, name: 'author$id'),
     replyCount: replies,
     createdAt: created,
     repliedAt: created + 60,
-    categories: const [ForumCategory.anime, ForumCategory.news],
+    categories: categories,
     media: media,
     lastReplier: SocialUserSummary(id: 70 + id, name: 'replier$id'),
     hasBody: false,
+    html: html,
+    excerpt: excerpt,
   );
 }
 
@@ -50,6 +61,22 @@ ForumComment sampleComment(
   likeCount: 3,
   createdAt: 1550850597,
   replies: replies,
+);
+
+/// The discussion AniList opens for an episode of [media].
+ForumThread releaseThread(
+  int id, {
+  Media? media,
+  int episode = 3,
+  int replies = 7,
+  Duration age = const Duration(days: 1),
+}) => listedThread(
+  id,
+  title: '[Spoilers] Work $id - Episode $episode Discussion',
+  categories: const [ForumCategory.anime, ForumCategory.releases],
+  media: media,
+  replies: replies,
+  age: age,
 );
 
 /// Answers from memory, two pages of one thread each.
@@ -68,16 +95,33 @@ class FakeForumRepository extends ForumRepository {
   final List<({ForumThreadSort sort, ForumCategory? category, String search})>
   searched = [];
 
+  /// For each search, whether only what the viewer follows was asked for.
+  final List<bool> askedFollowed = [];
+
+  final _follows = StreamController<ForumFollow>.broadcast();
+
+  @override
+  Stream<ForumFollow> get follows => _follows.stream;
+
+  @override
+  Future<bool> setFollowed(int id, {required bool isFollowed}) async {
+    if (error case final error?) throw error;
+    _follows.add((threadId: id, isFollowed: isFollowed));
+    return isFollowed;
+  }
+
   @override
   Future<ForumThreadPage> getThreads({
     ForumThreadSort sort = ForumThreadSort.recent,
     ForumCategory? category,
     String search = '',
+    bool onlyFollowed = false,
     int page = 1,
     bool forceRefresh = false,
     bool optional = false,
   }) async {
     searched.add((sort: sort, category: category, search: search));
+    askedFollowed.add(onlyFollowed);
     if (error case final error?) throw error;
     return ForumThreadPage(
       items: page == 1 ? threads : secondPage,
@@ -138,7 +182,7 @@ class FakeForumRepository extends ForumRepository {
 
   @override
   Future<ForumComment?> getConversation(int id) async =>
-      comments.where((comment) => comment.id == id).firstOrNull;
+      comments.where((comment) => comment.holds(id)).firstOrNull;
 
   /// The comments whose like was sent.
   final List<int> liked = [];
@@ -171,6 +215,7 @@ class FakeForumRepository extends ForumRepository {
   @override
   Future<ForumCommentPage> getComments(
     int threadId, {
+    ForumCommentSort sort = ForumCommentSort.oldest,
     int page = 1,
     int perPage = 25,
     bool forceRefresh = false,
@@ -178,7 +223,9 @@ class FakeForumRepository extends ForumRepository {
   }) async {
     if (error case final error?) throw error;
     return ForumCommentPage(
-      items: comments,
+      items: sort == ForumCommentSort.oldest
+          ? comments
+          : comments.reversed.toList(),
       hasNextPage: false,
       currentPage: page,
     );

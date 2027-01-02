@@ -1,3 +1,4 @@
+import 'package:anix/domain/models/duo_comparison.dart';
 import 'package:flutter/foundation.dart';
 
 /// The signed-in user's AniList scoring system, which every score in the
@@ -24,11 +25,21 @@ abstract final class ScoreScale {
     _ => 10,
   };
 
-  /// "/100", "/10", "/5" or "/3".
-  static String get denominator => '/${max.round()}';
-
   /// [score100] (0–100) on the user's scale.
   static double fromHundred(num score100) => score100 * max / 100;
+
+  /// Someone's own [score], given in the system [from], on the user's scale;
+  /// as it was given when both use the same one: "8", not "8.0".
+  static String convert(double score, String from) {
+    if (from != format) return text(DuoComparison.normalizeScore(score, from));
+    return score % 1 == 0 ? score.toInt().toString() : score.toStringAsFixed(1);
+  }
+
+  /// Someone's own [score], given in the system [from], as a number on the
+  /// user's scale.
+  static double own(double score, String from) => from.isEmpty || from == format
+      ? score
+      : fromHundred(DuoComparison.normalizeScore(score, from));
 
   /// An average or a gap on AniList's 0–100 scale, written in the user's
   /// system: 84 → "84", "8.4", "4.2" or "2.5".

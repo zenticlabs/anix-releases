@@ -9,12 +9,12 @@ class ListPreferencesRepository {
 
   final AuthStorageService _storage;
 
-  /// The saved layout, or null when none was chosen yet. The compact
-  /// layouts are gone: they open as their full size.
+  /// The saved layout, or null when none was chosen yet. The names of older
+  /// versions still count; the compact grid is gone, so it opens as the grid.
   Future<ListViewMode?> loadViewMode() async {
     final saved = await _storage.getListViewMode();
     return ListViewMode.values.asNameMap()[switch (saved) {
-      'listCompact' => 'list',
+      'listCompact' => 'compact',
       'gridCompact' => 'grid',
       _ => saved,
     }];
@@ -58,10 +58,18 @@ class ListPreferencesRepository {
   Future<void> saveOpenedSeries(Set<int> mediaIds) =>
       _storage.saveOpenedSeries([for (final id in mediaIds) '$id']);
 
-  /// The user knows that Suri's suggestion card can be thrown aside.
-  Future<bool> loadSuggestionSwipeLearned() =>
-      _storage.getSuggestionSwipeLearned();
+  /// List entries with every episode marked that the user chose to leave in
+  /// Watching.
+  Future<Set<int>> loadKeptWatching() async => {
+    for (final id in await _storage.getKeptWatching()) ?int.tryParse(id),
+  };
 
-  Future<void> saveSuggestionSwipeLearned() =>
-      _storage.saveSuggestionSwipeLearned();
+  Future<void> saveKeptWatching(Set<int> entryIds) =>
+      _storage.saveKeptWatching([for (final id in entryIds) '$id']);
+
+  /// What the messages over the list already said (`ListMomentMemory`).
+  Future<List<String>> loadListMoments() => _storage.getListMoments();
+
+  Future<void> saveListMoments(List<String> pairs) =>
+      _storage.saveListMoments(pairs);
 }

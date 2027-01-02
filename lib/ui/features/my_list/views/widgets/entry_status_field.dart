@@ -13,7 +13,7 @@ class EntryStatusField extends StatelessWidget {
     required this.onChanged,
   });
 
-  static const _order = [
+  static const order = [
     MediaListStatus.current,
     MediaListStatus.planning,
     MediaListStatus.completed,
@@ -33,7 +33,7 @@ class EntryStatusField extends StatelessWidget {
       label: l10n.status,
       value: status,
       options: [
-        for (final s in _order) (value: s, label: s.labelFor(l10n, mediaType)),
+        for (final s in order) (value: s, label: s.labelFor(l10n, mediaType)),
       ],
       onChanged: onChanged,
     );

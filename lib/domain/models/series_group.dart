@@ -82,20 +82,6 @@ class SeriesGroup {
   /// isn't a numbered season (a film, an arc with its own name).
   int? get seasonCount => _seasonsIn(completed);
 
-  /// How much of what is out was completed, in seasons or, when that can't
-  /// tell, in titles; null once there is nothing left.
-  ({int count, int total, bool inSeasons})? get unfinished {
-    final out = [
-      for (final part in parts)
-        if (part.isCompleted || part.media.isReleased) part,
-    ];
-    if (out.length == completed.length) return null;
-    final count = seasonCount, total = _seasonsIn(out);
-    return count != null && total != null && total > count
-        ? (count: count, total: total, inSeasons: true)
-        : (count: completed.length, total: out.length, inSeasons: false);
-  }
-
   static int? _seasonsIn(List<SeriesPart> parts) {
     final seasons = <int>{};
     for (final part in parts) {
@@ -139,10 +125,14 @@ class SeriesGroup {
 
   /// The series as a single title of the list, only for putting it in order:
   /// the name and mean its card shows, the mean of AniList's scores, the last
-  /// season finished and the last change made to any of them.
-  MediaListEntry get asEntry {
+  /// season finished, the last change made to any of them and when the first
+  /// one came out.
+  late final MediaListEntry asEntry = _asEntry();
+
+  MediaListEntry _asEntry() {
     final entries = [for (final part in completed) part.entry!];
     final averages = [for (final entry in entries) ?entry.media.averageScore];
+    final first = entries.first.media;
     return MediaListEntry(
       id: entries.first.id,
       mediaId: id,
@@ -153,8 +143,11 @@ class SeriesGroup {
       updatedAt: entries.map((e) => e.updatedAt).reduce(math.max),
       media: Media(
         id: id,
-        type: entries.first.media.type,
+        type: first.type,
         title: title,
+        startYear: first.startYear,
+        startMonth: first.startMonth,
+        startDay: first.startDay,
         averageScore: averages.isEmpty
             ? null
             : (averages.reduce((a, b) => a + b) / averages.length).round(),

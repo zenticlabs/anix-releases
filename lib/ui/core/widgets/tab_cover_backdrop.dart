@@ -5,14 +5,13 @@ import 'package:flutter/material.dart';
 /// to `anchorOverlap` past [fadeEndAnchor]. Purely decorative; [child] draws
 /// on top. The art fades into the black page over the first [fadeDistance] of
 /// vertical scroll in [child], so the header settles on plain black while
-/// reading, and mostly while [dimmed].
+/// reading.
 class TabCoverBackdrop extends StatefulWidget {
   const TabCoverBackdrop({
     super.key,
     this.fadeEndAnchor,
     this.anchorOverlap = 56,
     required this.picture,
-    this.dimmed = false,
     required this.child,
   });
 
@@ -24,9 +23,6 @@ class TabCoverBackdrop extends StatefulWidget {
 
   /// Fades to the page color at its own bottom, such as a `TopPicture`.
   final Widget picture;
-
-  /// Fades most of the art out (e.g. while the user types a search).
-  final bool dimmed;
 
   final Widget child;
 
@@ -101,19 +97,11 @@ class _TabCoverBackdropState extends State<TabCoverBackdrop> {
           height: TabCoverBackdrop.height,
           child: IgnorePointer(
             child: ExcludeSemantics(
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(end: widget.dimmed ? 0.7 : 0),
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOut,
-                builder: (context, dim, art) => ValueListenableBuilder<double>(
-                  valueListenable: _offset,
-                  builder: (context, offset, _) => _Veiled(
-                    veil:
-                        1 -
-                        (1 - dim) *
-                            (1 - offset / TabCoverBackdrop.fadeDistance),
-                    child: art!,
-                  ),
+              child: ValueListenableBuilder<double>(
+                valueListenable: _offset,
+                builder: (context, offset, art) => _Veiled(
+                  veil: offset / TabCoverBackdrop.fadeDistance,
+                  child: art!,
                 ),
                 child: RepaintBoundary(
                   child: ClipRect(

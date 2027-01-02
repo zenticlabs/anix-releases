@@ -5,11 +5,11 @@ import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/social_change.dart';
 import 'package:anix/domain/models/user_profile_data.dart';
-import 'package:anix/ui/core/utils/list_filtering.dart';
 import 'package:anix/ui/features/profile/view_models/profile_data_view_model.dart';
+import 'package:flutter/foundation.dart';
 
 /// Another user's profile and lists.
-class UserProfileViewModel extends ProfileDataViewModel with ListFiltering {
+class UserProfileViewModel extends ProfileDataViewModel {
   UserProfileViewModel({
     required this.username,
     required super.userRepository,
@@ -23,9 +23,6 @@ class UserProfileViewModel extends ProfileDataViewModel with ListFiltering {
   bool _isTogglingFollow = false;
   bool get isTogglingFollow => _isTogglingFollow;
 
-  MediaType _listType = MediaType.anime;
-  MediaType get listType => _listType;
-
   final Map<MediaType, List<MediaListEntry>> _lists = {};
   final Map<MediaType, bool> _loadingLists = {};
   final Map<MediaType, Object?> _listErrors = {};
@@ -35,27 +32,21 @@ class UserProfileViewModel extends ProfileDataViewModel with ListFiltering {
   bool isLoadingList(MediaType type) => _loadingLists[type] ?? false;
   Object? listError(MediaType type) => _listErrors[type];
 
-  @override
-  List<MediaListEntry> get allEntries => listFor(_listType);
-
-  @override
-  Future<Map<int, Set<String>>> readListTags() => _mediaRepository.getListTags(
-    userName: data?.profile.name ?? username,
-    type: _listType,
-  );
-
   Future<void> loadProfile({bool force = false}) async {
     if (!force && (isLoading || data != null)) return;
     await fetchProfile(username, force: force);
   }
 
-  void setListType(MediaType type) {
-    if (_listType == type) return;
-    _listType = type;
-    resetFilters();
-    notifyListeners();
-    loadUserList(type);
-  }
+  @protected
+  Future<List<MediaListEntry>> readList(
+    String userName,
+    MediaType type, {
+    required bool force,
+  }) => _mediaRepository.getVisibleUserList(
+    userName: userName,
+    type: type,
+    forceRefresh: force,
+  );
 
   Future<void> loadUserList(MediaType type, {bool force = false}) async {
     if (!force && (_loadingLists[type] == true || _lists.containsKey(type))) {
@@ -69,11 +60,7 @@ class UserProfileViewModel extends ProfileDataViewModel with ListFiltering {
 
     try {
       final canonicalName = data?.profile.name ?? username;
-      final entries = await _mediaRepository.getVisibleUserList(
-        userName: canonicalName,
-        type: type,
-        forceRefresh: force,
-      );
+      final entries = await readList(canonicalName, type, force: force);
       if (_listRequestIds[type] != reqId) return;
       _lists[type] = entries;
     } catch (e) {
@@ -127,10 +114,10 @@ class UserProfileViewModel extends ProfileDataViewModel with ListFiltering {
       final serverFollowing = await userRepository.toggleFollow(
         current.profile.id,
       );
-      data = data?.copyWith(isFollowing: serverFollowing);
+      data = _following(data!, serverFollowing);
       return serverFollowing;
     } catch (_) {
-      data = current;
+      data = _following(data!, current.isFollowing);
       rethrow;
     } finally {
       _isTogglingFollow = false;

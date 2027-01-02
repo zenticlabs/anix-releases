@@ -4,12 +4,13 @@ import 'dart:math';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/domain/models/feed_models.dart';
 import 'package:anix/domain/models/media.dart';
-import 'package:anix/domain/models/media_list_entry.dart';
+import 'package:anix/domain/models/user_profile.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
 import 'package:anix/ui/core/theme/app_icons.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/core/utils/open_external_link.dart';
+import 'package:anix/ui/core/utils/selected_value.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
 import 'package:anix/ui/core/widgets/error_empty_state.dart';
 import 'package:anix/ui/core/widgets/inline_error_banner.dart';
@@ -27,7 +28,7 @@ import 'package:anix/ui/features/profile/views/widgets/profile_hero_header.dart'
 import 'package:anix/ui/features/profile/views/widgets/profile_identity_block.dart';
 import 'package:anix/ui/features/profile/views/widgets/profile_stats_tab_content.dart';
 import 'package:anix/ui/features/profile/views/widgets/profile_sticky_tab_bar_delegate.dart';
-import 'package:anix/ui/features/profile/views/widgets/user_profile_lists_section.dart';
+import 'package:anix/ui/features/profile/views/widgets/user_profile_lists_block.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -39,6 +40,7 @@ class UserProfileView extends StatefulWidget {
     required this.authViewModel,
     required this.myListViewModel,
     required this.profileViewModel,
+    this.isOverList = false,
   });
 
   /// Owned by the route (`AppRoutes.userProfile`), not disposed here.
@@ -46,6 +48,9 @@ class UserProfileView extends StatefulWidget {
   final AuthViewModel authViewModel;
   final MyListViewModel myListViewModel;
   final ProfileViewModel profileViewModel;
+
+  /// Opened from this person's list, which is right under it.
+  final bool isOverList;
 
   @override
   State<UserProfileView> createState() => _UserProfileViewState();
@@ -56,14 +61,21 @@ class _UserProfileViewState extends State<UserProfileView> {
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _headerKey = GlobalKey();
   final ValueNotifier<bool> _tabBarPinned = ValueNotifier(false);
-  int _heroPick = Random().nextInt(1 << 16);
-  final TextEditingController _listSearchController = TextEditingController();
 
-  /// 0 overview, 1 activity, 2 lists, 3 stats, 4 favorites.
+  /// What the page shows of My List: which titles are on it.
+  late final _myLists = SelectedValue(
+    widget.myListViewModel,
+    () => (
+      widget.myListViewModel.entriesFor(MediaType.anime),
+      widget.myListViewModel.entriesFor(MediaType.manga),
+    ),
+  );
+  int _heroPick = Random().nextInt(1 << 16);
+
+  /// 0 overview, 1 activity, 2 stats.
   int _tab = 0;
   MediaType _statsType = MediaType.anime;
   bool _aboutExpanded = false;
-  final Set<int> _addingPlanMediaIds = <int>{};
 
   @override
   void initState() {
@@ -90,13 +102,25 @@ class _UserProfileViewState extends State<UserProfileView> {
   void dispose() {
     _scrollController.removeListener(_updateTabBarPinned);
     _tabBarPinned.dispose();
+    _myLists.dispose();
     _scrollController.dispose();
-    _listSearchController.dispose();
     super.dispose();
   }
 
   void _openDetails(Media media) {
     AppRoutes.mediaDetail(context, media);
+  }
+
+  void _openLists(UserProfile profile) {
+    if (widget.isOverList) return Navigator.of(context).pop();
+    unawaited(
+      AppRoutes.personList(
+        context,
+        profile.name,
+        avatarUrl: profile.avatarUrl,
+        isOverProfile: true,
+      ),
+    );
   }
 
   void _openCompare(String name) {
@@ -136,43 +160,12 @@ class _UserProfileViewState extends State<UserProfileView> {
     }
   }
 
-  Future<void> _quickAddToPlanning(Media media) async {
-    if (_addingPlanMediaIds.contains(media.id)) return;
-    _addingPlanMediaIds.add(media.id);
-    unawaited(HapticFeedback.lightImpact());
-    try {
-      await widget.myListViewModel.saveEntry(
-        mediaId: media.id,
-        status: MediaListStatus.planning,
-        progress: 0,
-      );
-      if (mounted) {
-        showAppSnackBar(
-          context,
-          context.l10n.savedToYourList(media.title.userPreferred),
-          type: AppSnackBarType.success,
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        showAppSnackBar(
-          context,
-          context.l10n.errorText(e),
-          type: AppSnackBarType.error,
-        );
-      }
-    } finally {
-      _addingPlanMediaIds.remove(media.id);
-    }
-  }
-
   void _openUserProfile(String username) {
-    final cleaned = username.trim().replaceFirst(RegExp(r'^@+'), '');
-    if (cleaned.isEmpty ||
-        cleaned.toLowerCase() == _viewModel.username.trim().toLowerCase()) {
+    if (username.isEmpty ||
+        username.toLowerCase() == _viewModel.username.toLowerCase()) {
       return;
     }
-    AppRoutes.userProfile(context, cleaned);
+    AppRoutes.userProfile(context, username);
   }
 
   Future<void> _openActivityReplies(FeedActivityItem item) async {
@@ -187,9 +180,7 @@ class _UserProfileViewState extends State<UserProfileView> {
   void _selectTab(int next) {
     if (_tab == next) return;
     setState(() => _tab = next);
-    if (next == 2) {
-      _viewModel.loadUserList(_viewModel.listType);
-    } else if (next == 3 && _viewModel.listFor(_statsType).isEmpty) {
+    if (next == 2 && _viewModel.listFor(_statsType).isEmpty) {
       _viewModel.loadUserList(_statsType);
     }
     // Keep the tab bar pinned at the top when switching from deep down.
@@ -207,7 +198,7 @@ class _UserProfileViewState extends State<UserProfileView> {
     return ListenableBuilder(
       listenable: Listenable.merge([
         _viewModel,
-        widget.myListViewModel,
+        _myLists,
         widget.profileViewModel,
       ]),
       builder: (context, _) {
@@ -265,8 +256,6 @@ class _UserProfileViewState extends State<UserProfileView> {
               setState(() => _heroPick++);
               await _viewModel.loadProfile(force: true);
               if (_tab == 2) {
-                await _viewModel.loadUserList(_viewModel.listType, force: true);
-              } else if (_tab == 3) {
                 await _viewModel.loadUserList(_statsType, force: true);
               }
             },
@@ -320,7 +309,6 @@ class _UserProfileViewState extends State<UserProfileView> {
                               ),
                             ),
                           ProfileIdentityBlock(
-                            centered: true,
                             data: data,
                             isOwnProfile: isOwnProfile,
                             aboutExpanded: _aboutExpanded,
@@ -367,10 +355,9 @@ class _UserProfileViewState extends State<UserProfileView> {
                       tabs: [
                         context.l10n.overview,
                         context.l10n.activity,
-                        context.l10n.lists,
                         context.l10n.stats,
                       ],
-                      selectedIndex: _tab.clamp(0, 3),
+                      selectedIndex: _tab,
                       onSelect: _selectTab,
                       solidBackground: _tabBarPinned,
                       topInset: MediaQuery.paddingOf(context).top,
@@ -390,6 +377,10 @@ class _UserProfileViewState extends State<UserProfileView> {
                             child: ProfileOverviewTabContent(
                               data: data,
                               isOwnProfile: isOwnProfile,
+                              header: UserProfileListsBlock(
+                                data: data,
+                                onTap: () => _openLists(profile),
+                              ),
                               myFavAnimeIds: myFavAnimeIds,
                               myFavMangaIds: myFavMangaIds,
                               myFavCharIds: myFavCharIds,
@@ -403,7 +394,7 @@ class _UserProfileViewState extends State<UserProfileView> {
                               ),
                               onTapStaff: (person) =>
                                   AppRoutes.staff(context, person),
-                              onTapSeeStats: () => _selectTab(3),
+                              onTapSeeStats: () => _selectTab(2),
                               onOpenUrl: _openExternalUrl,
                               animeEntries: _viewModel.listFor(MediaType.anime),
                               mangaEntries: _viewModel.listFor(MediaType.manga),
@@ -428,20 +419,6 @@ class _UserProfileViewState extends State<UserProfileView> {
                           activityError: context.l10n.errorTextOrNull(
                             _viewModel.activityError,
                           ),
-                        )
-                      else if (_tab == 2)
-                        UserProfileListsSection(
-                          viewModel: _viewModel,
-                          data: data,
-                          searchController: _listSearchController,
-                          myListViewModel: widget.myListViewModel,
-                          canQuickAdd: session.isAuthenticated && !isOwnProfile,
-                          myScoreFormat:
-                              widget.profileViewModel.profile?.scoreFormat ??
-                              'POINT_10_DECIMAL',
-                          useDynamicCoverTheme: session.useDynamicCoverTheme,
-                          onOpenMedia: _openDetails,
-                          onQuickAdd: _quickAddToPlanning,
                         )
                       else
                         ...buildProfileStatsSlivers(

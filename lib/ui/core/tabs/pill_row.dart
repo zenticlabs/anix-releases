@@ -20,14 +20,12 @@ class PillRow extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
     child: Row(
       children: [
-        for (final (i, label) in labels.indexed) ...[
-          if (i > 0) const SizedBox(width: 8),
+        for (final (i, label) in labels.indexed)
           PillTab(
             label: label,
             active: i == selected,
             onTap: () => onSelect(i),
           ),
-        ],
       ],
     ),
   );

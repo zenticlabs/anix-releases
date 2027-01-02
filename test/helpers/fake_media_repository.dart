@@ -26,10 +26,15 @@ class FakeMediaRepository extends MediaRepository {
   List<MediaListEntry> Function(String userName, MediaType type)?
   userListBuilder;
   int saveCalls = 0;
+
+  /// The titles [saveEntry] answers with, by id; "Frieren" for the others.
+  Map<int, Media> savedMedia = const {};
   bool failNextSave = false;
   bool failNextDiscover = false;
   int lastDiscoverPage = 0;
   int discoverCalls = 0;
+  int forcedDiscoverCalls = 0;
+  final List<MediaType?> discoverTypes = [];
 
   @override
   Future<List<MediaListEntry>> getUserList({
@@ -44,6 +49,19 @@ class FakeMediaRepository extends MediaRepository {
     }
     return Future.value(const []);
   }
+
+  /// The system the owner of a list from [getPersonList] scores in.
+  String personScoreFormat = 'POINT_10_DECIMAL';
+
+  @override
+  Future<({List<MediaListEntry> entries, String scoreFormat})> getPersonList({
+    required String userName,
+    required MediaType type,
+    bool forceRefresh = false,
+  }) async => (
+    entries: await getVisibleUserList(userName: userName, type: type),
+    scoreFormat: personScoreFormat,
+  );
 
   /// What [getListTags] answers; null fails.
   Map<int, Set<String>>? listTags = const {};
@@ -95,16 +113,55 @@ class FakeMediaRepository extends MediaRepository {
     return MediaListEntry(
       id: entryId ?? 99,
       mediaId: mediaId,
+      updatedAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       status: status,
       score: score ?? 0,
       progress: progress,
-      media: const Media(
-        id: 1,
-        type: MediaType.anime,
-        title: MediaTitle(userPreferred: 'Frieren'),
-        episodes: 28,
-      ),
+      media:
+          savedMedia[mediaId] ??
+          const Media(
+            id: 1,
+            type: MediaType.anime,
+            title: MediaTitle(userPreferred: 'Frieren'),
+            episodes: 28,
+          ),
     );
+  }
+
+  /// The ids [deleteEntry] was asked to take out.
+  final List<int> deletedEntries = [];
+
+  @override
+  Future<void> deleteEntry({required int entryId}) async =>
+      deletedEntries.add(entryId);
+
+  /// What each [moveEntries] asked for.
+  final List<({List<int> ids, MediaListStatus status, FuzzyDate? completedAt})>
+  moves = [];
+
+  /// The [moveEntries] call that fails, counting from 1.
+  int? failingMove;
+
+  @override
+  Future<List<MediaListEntry>> moveEntries(
+    List<int> entryIds, {
+    required MediaListStatus status,
+    FuzzyDate? completedAt,
+  }) async {
+    moves.add((ids: entryIds, status: status, completedAt: completedAt));
+    if (moves.length == failingMove) {
+      throw const AniListException(AniListErrorCode.saveEntryFailed);
+    }
+    final all = [
+      for (final type in MediaType.values)
+        ...?userListBuilder?.call('haruo', type),
+    ];
+    return [
+      for (final id in entryIds)
+        all
+            .firstWhere((entry) => entry.id == id)
+            .copyWith(status: status, completedAt: completedAt),
+    ];
   }
 
   /// Fails as [discoverMedia] does.
@@ -118,7 +175,7 @@ class FakeMediaRepository extends MediaRepository {
   Future<MediaPageResult> discoverMedia({
     int page = 1,
     int perPage = 20,
-    MediaType type = MediaType.anime,
+    MediaType? type,
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
@@ -126,13 +183,14 @@ class FakeMediaRepository extends MediaRepository {
     List<String>? formats,
     String? status,
     MediaSeason? season,
-    int? seasonYear,
     YearRange? years,
     List<String> sort = const ['TRENDING_DESC', 'POPULARITY_DESC'],
     bool forceRefresh = false,
     bool optional = false,
   }) async {
     discoverCalls++;
+    if (forceRefresh) forcedDiscoverCalls++;
+    discoverTypes.add(type);
     lastDiscoverPage = page;
     if (failNextDiscover) {
       failNextDiscover = false;
@@ -142,7 +200,7 @@ class FakeMediaRepository extends MediaRepository {
       items: [
         Media(
           id: page * 100 + 1,
-          type: type,
+          type: type ?? MediaType.anime,
           title: MediaTitle(userPreferred: 'Title $page'),
         ),
       ],
@@ -219,7 +277,7 @@ class RaceFakeMediaRepository extends MediaRepository {
   Future<MediaPageResult> discoverMedia({
     int page = 1,
     int perPage = 20,
-    MediaType type = MediaType.anime,
+    MediaType? type,
     String? search,
     List<String>? genres,
     List<String>? excludedGenres,
@@ -227,7 +285,6 @@ class RaceFakeMediaRepository extends MediaRepository {
     List<String>? formats,
     String? status,
     MediaSeason? season,
-    int? seasonYear,
     YearRange? years,
     List<String> sort = const ['TRENDING_DESC', 'POPULARITY_DESC'],
     bool forceRefresh = false,
@@ -241,8 +298,8 @@ class RaceFakeMediaRepository extends MediaRepository {
         items: [
           Media(
             id: type == MediaType.anime ? 1 : 2,
-            type: type,
-            title: MediaTitle(userPreferred: type.name),
+            type: type ?? MediaType.anime,
+            title: MediaTitle(userPreferred: type?.name ?? 'both'),
           ),
         ],
         hasNextPage: false,

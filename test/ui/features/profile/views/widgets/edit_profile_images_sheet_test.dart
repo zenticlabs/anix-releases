@@ -1,4 +1,3 @@
-import 'package:anix/core/theme/app_accent_preset.dart';
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:anix/ui/features/profile/views/widgets/edit_profile_images_sheet.dart';
 import 'package:flutter/material.dart';
@@ -11,7 +10,7 @@ void main() {
     bool? result;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(preset: AppAccentPreset.anilistCrisp),
+        theme: AppTheme.dark,
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(

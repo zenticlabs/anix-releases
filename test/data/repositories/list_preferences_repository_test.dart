@@ -24,12 +24,14 @@ void main() {
     expect(await repo.loadViewMode(), isNull);
   });
 
-  test('the gone compact layouts open as their full size', () async {
+  test('the names of older versions still count', () async {
     SharedPreferences.setMockInitialValues({
       'anix_list_view_mode': 'gridCompact',
     });
     final repo = ListPreferencesRepository(storage: AuthStorageService());
     expect(await repo.loadViewMode(), ListViewMode.grid);
+    await AuthStorageService().saveListViewMode('listCompact');
+    expect(await repo.loadViewMode(), ListViewMode.compact);
   });
 
   test('keeps each list default order, All included', () async {
@@ -43,5 +45,13 @@ void main() {
       null: ListSortOption.title,
       MediaListStatus.paused: ListSortOption.updated,
     });
+  });
+
+  test('remembers the finished titles left in Watching', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repo = ListPreferencesRepository(storage: AuthStorageService());
+    expect(await repo.loadKeptWatching(), isEmpty);
+    await repo.saveKeptWatching({3, 8});
+    expect(await repo.loadKeptWatching(), {3, 8});
   });
 }

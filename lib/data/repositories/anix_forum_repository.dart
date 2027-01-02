@@ -6,6 +6,7 @@ import 'package:anix/data/services/anix_forum_service.dart';
 import 'package:anix/data/services/auth_storage_service.dart';
 import 'package:anix/data/services/pairing_link_service.dart';
 import 'package:anix/domain/models/anilist_page.dart';
+import 'package:anix/domain/models/anix_announcement.dart';
 import 'package:anix/domain/models/anix_forum_exception.dart';
 import 'package:anix/domain/models/anix_queue_item.dart';
 import 'package:anix/domain/models/anix_thread.dart';
@@ -161,16 +162,61 @@ class AniXForumRepository {
     return aniXThreads(await _service.send('GET', 'mine', key: key), 'items');
   }
 
-  /// What is new for the viewer. Asks nothing on a phone that never wrote.
-  Future<AniXForumNews> getNews() async {
-    final key = await _key();
-    if (key == null) return const (threads: <AniXThread>[], waiting: 0);
-    final json = await _service.send('GET', 'news', key: key);
+  /// What is new for the viewer, and the announcements after the one numbered
+  /// [after]; without it, only the newest.
+  Future<AniXForumNews> getNews({int? after}) async {
+    final json = await _read(after == null ? 'news' : 'news?after=$after');
     return (
       threads: aniXThreads(json, 'items'),
+      announcements: aniXAnnouncements(json, 'announcements'),
       waiting: json.integer('waiting'),
     );
   }
+
+  Future<AniListPage<AniXAnnouncement>> getAnnouncements({int page = 1}) async {
+    final json = await _read('announcements?page=$page');
+    return AniListPage(
+      items: aniXAnnouncements(json, 'items'),
+      hasNextPage: json.flag('hasNextPage'),
+      currentPage: page,
+    );
+  }
+
+  /// Tells everyone as AniX or, with the [id] of one, corrects it.
+  Future<void> announce(
+    Map<String, AniXAnnouncementText> texts, {
+    int? id,
+  }) async {
+    await _write(
+      id == null ? 'POST' : 'PUT',
+      id == null ? 'announcements' : 'announcements/$id',
+      {
+        'texts': {
+          for (final MapEntry(key: language, value: one) in texts.entries)
+            language: {'title': one.title, 'text': one.text},
+        },
+      },
+    );
+    _changes.add(AniXForumChange.threads);
+  }
+
+  Future<void> deleteAnnouncement(int id) async {
+    await _write('DELETE', 'announcements/$id');
+    _changes.add(AniXForumChange.threads);
+  }
+
+  /// The newest announcement seen in the app.
+  Future<int> getSeenAnnouncement() => _storage.getSeenAnnouncement();
+
+  Future<void> markAnnouncementSeen(int id) async {
+    if (id > await getSeenAnnouncement()) {
+      await _storage.saveSeenAnnouncement(id);
+    }
+  }
+
+  Future<bool> isGuideSeen() => _storage.getForumGuideSeen();
+
+  Future<void> markGuideSeen() => _storage.saveForumGuideSeen();
 
   /// Sends [draft] and answers the new thread's id.
   Future<int> startThread(AniXDraft draft, {String? avatarUrl}) async {

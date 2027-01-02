@@ -14,30 +14,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/fake_auth.dart';
 import '../../../../helpers/fake_media_repository.dart';
+import '../../../../helpers/my_list_samples.dart';
 import '../../../../helpers/sample_entries.dart';
 
 /// Has a list saved from an earlier launch, one episode behind.
-class _SavedMediaRepository extends FakeMediaRepository {
-  static MediaListEntry entry(int progress) => MediaListEntry(
-    id: 10,
-    mediaId: 100,
-    status: MediaListStatus.current,
-    score: 0,
-    progress: progress,
-    media: const Media(
-      id: 100,
-      type: MediaType.anime,
-      episodes: 24,
-      title: MediaTitle(userPreferred: 'Frieren'),
-    ),
-  );
-
-  @override
-  Future<List<MediaListEntry>?> savedUserList({
-    required String userName,
-    required MediaType type,
-  }) async => type == MediaType.anime ? [entry(3)] : null;
-}
+MediaListEntry _frieren(int progress) => MediaListEntry(
+  id: 10,
+  mediaId: 100,
+  status: MediaListStatus.current,
+  score: 0,
+  progress: progress,
+  media: const Media(
+    id: 100,
+    type: MediaType.anime,
+    episodes: 24,
+    title: MediaTitle(userPreferred: 'Frieren'),
+  ),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -47,27 +40,18 @@ void main() {
   });
 
   group('saved list', () {
-    late _SavedMediaRepository repo;
+    late FakeMediaRepository repo;
     late Completer<List<MediaListEntry>> fresh;
     late MyListViewModel vm;
 
     setUp(() async {
-      final authVm = AuthViewModel(
-        authRepository: FakeAuthRepository(),
-        enableDeepLinks: false,
-      );
-      await authVm.signInWithToken(token: 'tok');
-      fresh = Completer();
-      repo = _SavedMediaRepository()..pendingLists[MediaType.anime] = fresh;
-      vm = MyListViewModel(mediaRepository: repo, authViewModel: authVm);
-      unawaited(vm.loadLists(both: true));
-      await pumpEventQueue();
+      (:vm, :repo, :fresh) = await savedListOf(_frieren(3));
     });
 
     test('shows until the fresh one arrives', () async {
       expect(vm.allEntries.single.progress, 3);
       expect(vm.hasLoaded, isFalse);
-      fresh.complete([_SavedMediaRepository.entry(5)]);
+      fresh.complete([_frieren(5)]);
       await pumpEventQueue();
       expect(vm.allEntries.single.progress, 5);
       expect(vm.hasLoaded, isTrue);
@@ -77,15 +61,16 @@ void main() {
       final tap = vm.incrementProgress(vm.allEntries.single);
       await pumpEventQueue();
       expect(repo.saveCalls, 0);
-      fresh.complete([_SavedMediaRepository.entry(3)]);
-      expect((await tap).progress, 4);
+      fresh.complete([_frieren(3)]);
+      expect((await tap)!.after.progress, 4);
       expect(repo.saveCalls, 1);
     });
 
     test('+1 on an old number saves nothing and shows the real one', () async {
       final tap = vm.incrementProgress(vm.allEntries.single);
-      fresh.complete([_SavedMediaRepository.entry(5)]);
-      expect((await tap).progress, 5);
+      fresh.complete([_frieren(5)]);
+      expect(await tap, isNull);
+      expect(vm.allEntries.single.progress, 5);
       expect(repo.saveCalls, 0);
     });
 
@@ -95,9 +80,38 @@ void main() {
       fresh.completeError(const AniListException(AniListErrorCode.offline));
       await expectLater(tap, throwsA(isA<AniListException>()));
       repo.pendingLists.remove(MediaType.anime);
-      repo.userListBuilder = (_, _) => [_SavedMediaRepository.entry(3)];
+      repo.userListBuilder = (_, _) => [_frieren(3)];
       await vm.loadLists(both: true);
-      expect((await vm.incrementProgress(entry)).progress, 4);
+      expect((await vm.incrementProgress(entry))!.after.progress, 4);
+    });
+
+    test('a load that another replaced is made again', () async {
+      final tap = vm.incrementProgress(vm.allEntries.single);
+      const unseen = Media(
+        id: 7,
+        type: MediaType.anime,
+        title: MediaTitle(userPreferred: 'Monster'),
+      );
+      final planning = vm.plan(unseen);
+      // The manga list, pulled to refresh, takes the place of both types' load.
+      vm.setSelectedType(MediaType.manga);
+      await vm.loadLists(forceRefresh: true);
+      fresh.complete([
+        _frieren(9),
+        const MediaListEntry(
+          id: 11,
+          mediaId: 7,
+          status: MediaListStatus.paused,
+          score: 0,
+          progress: 20,
+          media: unseen,
+        ),
+      ]);
+      expect(await tap, isNull);
+      expect(await planning, isNull);
+      expect(vm.findEntry(100)!.progress, 9);
+      expect(vm.findEntry(7)!.progress, 20);
+      expect(repo.saveCalls, 0);
     });
   });
 
@@ -210,7 +224,7 @@ void main() {
       );
       final callsBefore = mediaRepo.saveCalls;
       final result = await vm.incrementProgress(maxedEntry);
-      expect(result.progress, 28);
+      expect(result!.isEmpty, isTrue);
       expect(mediaRepo.saveCalls, callsBefore);
     },
   );
@@ -295,8 +309,6 @@ void main() {
         quickFilter: ListQuickFilter.all,
         formatFilter: 'MOVIE',
         genreFilters: {'Drama'},
-        sortOption: ListSortOption.updated,
-        sortAscending: false,
       );
       expect(vm.hasActiveFilters, isTrue);
       expect(vm.filteredEntries.map((e) => e.mediaId), [101]);
@@ -318,18 +330,18 @@ void main() {
       vm.setSortOption(ListSortOption.communityScore);
       expect(vm.filteredEntries.first.mediaId, 100);
 
-      final started = await vm.startEntry(planningEntry);
-      expect(started.status, MediaListStatus.current);
+      final starting = vm.startEntry(planningEntry);
+      expect((await starting)!.after.status, MediaListStatus.current);
       expect(vm.findEntry(100)?.status, MediaListStatus.current);
 
-      final restored = await vm.restoreEntry(planningEntry);
-      // Finishing a title fills its end date on AniList: undoing clears it.
+      final restored = await vm.takeBack(100, [starting]);
+      // AniList fills in the dates of a title whose status changes.
       expect(mediaRepo.lastCompletedAt, FuzzyDate.empty);
-      expect(restored.status, MediaListStatus.planning);
+      expect(restored!.status, MediaListStatus.planning);
 
       final incremented = await vm.incrementProgress(planningEntry);
-      expect(incremented.status, MediaListStatus.current);
-      expect(incremented.progress, 1);
+      expect(incremented!.after.status, MediaListStatus.current);
+      expect(incremented.after.progress, 1);
     },
   );
 
@@ -488,17 +500,17 @@ void main() {
     first.setDefaultSort(MediaListStatus.current, ListSortOption.title);
     expect(first.sortOption, ListSortOption.title);
     expect(first.sortAscending, isTrue);
-    first.setDefaultSort(MediaListStatus.completed, ListSortOption.completion);
+    first.setDefaultSort(MediaListStatus.completed, ListSortOption.score);
     await pumpEventQueue();
 
     final next = launch();
     await pumpEventQueue();
     expect(next.sortOption, ListSortOption.title);
     next.setSelectedStatus(MediaListStatus.completed);
-    expect(next.sortOption, ListSortOption.completion);
+    expect(next.sortOption, ListSortOption.score);
     next.setSelectedStatus(MediaListStatus.paused);
-    expect(next.sortOption, ListSortOption.remaining);
-    expect(next.sortAscending, isTrue);
+    expect(next.sortOption, ListSortOption.updated);
+    expect(next.sortAscending, isFalse);
   });
 
   test('another list opens in its own default order', () {
@@ -517,41 +529,26 @@ void main() {
     expect(vm.sortOption, ListSortOption.updated);
     expect(vm.sortAscending, isFalse);
     vm.setSelectedStatus(MediaListStatus.completed);
-    expect(vm.sortOption, ListSortOption.score);
+    expect(vm.sortOption, ListSortOption.completion);
+
+    // Only anime have a next episode.
+    vm
+      ..setSelectedStatus(MediaListStatus.current)
+      ..setSortOption(ListSortOption.nextEpisode)
+      ..setSelectedType(MediaType.manga);
+    expect(vm.sortOption, ListSortOption.updated);
 
     vm
       ..setSortOption(ListSortOption.title)
       ..selectCustomList('Favorites');
-    // Custom lists and All mix statuses: best scored first.
+    // Custom lists mix statuses, best scored first; All is in parts.
     expect(vm.sortOption, ListSortOption.score);
     vm.setSelectedStatus(null);
-    expect(vm.sortOption, ListSortOption.score);
+    expect(vm.sortOption, ListSortOption.recommended);
     vm.setDefaultSort(null, ListSortOption.title);
     expect(vm.sortOption, ListSortOption.title);
     expect(vm.sortAscending, isTrue);
     vm.dispose();
-  });
-
-  test('shows the swipe hint until it is learned, then never again', () async {
-    MyListViewModel launch() => MyListViewModel(
-      mediaRepository: FakeMediaRepository(),
-      authViewModel: AuthViewModel(
-        authRepository: FakeAuthRepository(),
-        enableDeepLinks: false,
-      ),
-      preferences: ListPreferencesRepository(storage: AuthStorageService()),
-    );
-    final first = launch();
-    expect(first.showsSuggestionSwipeHint, isFalse);
-    await pumpEventQueue();
-    expect(first.showsSuggestionSwipeHint, isTrue);
-    first.learnSuggestionSwipe();
-    expect(first.showsSuggestionSwipeHint, isFalse);
-    await pumpEventQueue();
-
-    final next = launch();
-    await pumpEventQueue();
-    expect(next.showsSuggestionSwipeHint, isFalse);
   });
 
   test('shows one of their own lists and filters out genres', () async {

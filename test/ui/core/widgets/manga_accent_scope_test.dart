@@ -43,6 +43,23 @@ void main() {
     expect(scheme.primary, Colors.orange);
   });
 
+  testWidgets('what is inside stays as the type changes', (tester) async {
+    Future<void> show({required bool isManga}) => tester.pumpWidget(
+      MaterialApp(
+        home: MangaAccentScope(
+          isManga: isManga,
+          child: const Material(child: TextField()),
+        ),
+      ),
+    );
+    await show(isManga: false);
+    await tester.enterText(find.byType(TextField), 'berserk');
+    for (final isManga in [true, false]) {
+      await show(isManga: isManga);
+      expect(find.text('berserk'), findsOneWidget);
+    }
+  });
+
   testWidgets('anime mode keeps the theme', (tester) async {
     final scheme = await schemeUnder(tester, false);
     expect(scheme.primary, Colors.blue);

@@ -1,407 +1,512 @@
 import 'dart:async';
 
+import 'package:anix/domain/models/list_moment.dart';
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/core/l10n/l10n.dart';
-import 'package:anix/ui/core/search/search_row.dart';
-import 'package:anix/ui/core/theme/app_theme.dart';
+import 'package:anix/ui/core/theme/horizon_colors.dart';
+import 'package:anix/ui/core/utils/score_scale.dart';
 import 'package:anix/ui/core/widgets/app_feedback.dart';
-import 'package:anix/ui/core/widgets/app_tab_header.dart';
-import 'package:anix/ui/core/widgets/error_empty_state.dart';
-import 'package:anix/ui/core/widgets/inline_error_banner.dart';
-import 'package:anix/ui/core/widgets/skeleton_loader.dart';
-import 'package:anix/ui/core/widgets/suri_illustration.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
-import 'package:anix/ui/features/my_list/view_models/list_milestone_watch.dart';
+import 'package:anix/ui/features/my_list/view_models/list_found_elsewhere.dart';
+import 'package:anix/ui/features/my_list/view_models/list_moment_view_model.dart';
+import 'package:anix/ui/features/my_list/view_models/list_moves.dart';
+import 'package:anix/ui/features/my_list/view_models/list_order_keeper.dart';
+import 'package:anix/ui/features/my_list/view_models/list_parts_keeper.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
+import 'package:anix/ui/features/my_list/views/finished_titles_offer.dart';
 import 'package:anix/ui/features/my_list/views/my_list_filter_sheet.dart';
+import 'package:anix/ui/features/my_list/views/my_list_flights.dart';
+import 'package:anix/ui/features/my_list/views/my_list_series.dart';
 import 'package:anix/ui/features/my_list/views/widgets/list_active_filters.dart';
-import 'package:anix/ui/features/my_list/views/widgets/my_list_discover_prompt.dart';
-import 'package:anix/ui/features/my_list/views/widgets/my_list_empty_state.dart';
-import 'package:anix/ui/features/my_list/views/widgets/my_list_entries_body.dart';
-import 'package:anix/ui/features/my_list/views/widgets/my_list_page.dart';
-import 'package:anix/ui/features/my_list/views/widgets/my_list_planned_prompt.dart';
-import 'package:anix/ui/features/my_list/views/widgets/my_list_sections.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_empty.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_failed.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_finished_row.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_follow.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_found.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_frame.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_header.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_moment.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_row.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_rows.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_saved_strip.dart';
 import 'package:anix/ui/features/my_list/views/widgets/my_list_signed_out.dart';
-import 'package:anix/ui/features/my_list/views/widgets/series_card.dart';
-import 'package:anix/ui/features/my_list/views/widgets/series_flight_shared.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_skeleton.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_status_tabs.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_summary_row.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_texts.dart';
+import 'package:anix/ui/features/my_list/views/widgets/my_list_top_line.dart';
 import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
+/// The viewer's list: a tab per status, what is left at a glance and one tap
+/// to mark an episode.
 class MyListView extends StatefulWidget {
   const MyListView({
     super.key,
     required this.viewModel,
+    required this.moves,
+    required this.moments,
     required this.authViewModel,
+    required this.onOpenExplore,
     this.seriesGroups,
-    this.onOpenExplore,
     this.profileViewModel,
+    this.arrives,
   });
 
   final MyListViewModel viewModel;
+  final ListMoves moves;
+  final ListMomentViewModel moments;
   final AuthViewModel authViewModel;
 
-  /// Groups the seasons of a series in one card; null never does.
+  /// Explore, searching for the text when there is one.
+  final ValueChanged<String?> onOpenExplore;
+
+  /// Joins the seasons of a series in one row; null never does.
   final SeriesGroupsViewModel? seriesGroups;
 
-  /// The viewer's picture, for the top of the tab.
+  /// The viewer's picture, for the top.
   final ProfileViewModel? profileViewModel;
 
-  /// Switches the shell to the Explore tab (offered under short lists).
-  final VoidCallback? onOpenExplore;
+  /// Whether the titles come now for the first time of all.
+  final ValueGetter<bool>? arrives;
 
   @override
-  State<MyListView> createState() => _MyListViewState();
+  State<MyListView> createState() => MyListViewState();
 }
 
-class _MyListViewState extends State<MyListView> {
+class MyListViewState extends State<MyListView>
+    with MyListFlights<MyListView>, MyListSeries<MyListView> {
   final _searchController = TextEditingController();
-  final Map<int, MediaListEntry> _undoBaselines = <int, MediaListEntry>{};
-  final Map<int, Timer> _undoTimers = <int, Timer>{};
+  final _searchFocus = FocusNode();
+  bool _isSearching = false;
 
-  static const _undoTime = Duration(milliseconds: 3500);
+  final _order = ListOrderKeeper();
+  final _found = ListFoundElsewhere();
+  final _parts = ListPartsKeeper();
+  bool _isRetrying = false;
+  int _refreshes = 0;
 
-  /// Under an unfiltered list that is short or has nothing to continue: a
-  /// planned title to start; under a short one without any, Explore.
-  Widget? _promptFor(MyListViewModel vm, int entryCount) {
-    final isFiltering = vm.filterQuery.isNotEmpty || vm.hasActiveFilters;
-    final explore = MyListDiscoverPrompt.maybe(
-      onOpenExplore: widget.onOpenExplore,
-      entryCount: entryCount,
-      isFiltering: isFiltering,
-    );
-    final planned = vm.plannedSuggestions;
-    final offersPlanned =
-        explore != null || (!isFiltering && vm.hasNothingToContinue);
-    if (!offersPlanned || planned.isEmpty) return explore;
-    return MyListPlannedPrompt(
-      suggestions: planned,
-      onStart: _quickStart,
-      onOpenDetails: (entry) => _openDetails(entry.media),
-      onOpenPlanned: () => vm.setSelectedStatus(MediaListStatus.planning),
-      showSwipeHint: vm.showsSuggestionSwipeHint,
-      onSwipeLearned: vm.learnSuggestionSwipe,
-    );
+  bool _isOnScreen = true;
+  bool _isOnTop = true;
+
+  MyListViewModel get _vm => widget.viewModel;
+
+  @override
+  MyListViewModel get viewModel => widget.viewModel;
+  @override
+  SeriesGroupsViewModel? get seriesGroups => widget.seriesGroups;
+  @override
+  ListMoves get moves => widget.moves;
+  @override
+  int? get celebrated => switch (widget.moments.current) {
+    RoundNumberMoment(:final goal, isReached: true) => goal,
+    _ => null,
+  };
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isOnScreen = TickerMode.valuesOf(context).enabled;
+    final isOnTop = ModalRoute.isCurrentOf(context) ?? true;
+    // Under a page opened from it the list waits as it was; what changed there
+    // takes its place once back.
+    if (!_isOnTop && isOnTop) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.moves.catchUp();
+      });
+    }
+    _isOnTop = isOnTop;
+    if (!_isOnScreen && isOnScreen) widget.moments.reopen();
+    // Left for another tab: what was marked takes its place meanwhile.
+    if (_isOnScreen && !isOnScreen && isOnTop) {
+      _order.forget();
+      _found.forget();
+      _parts.forget();
+      closeSeries();
+    }
+    _isOnScreen = isOnScreen;
   }
 
   @override
   void dispose() {
-    for (final timer in _undoTimers.values) {
-      timer.cancel();
-    }
-    _undoTimers.clear();
-    _undoBaselines.clear();
     _searchController.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
-  void _openDetails(Media media) {
-    AppRoutes.mediaDetail(context, media);
+  static const _statuses = [
+    MediaListStatus.current,
+    MediaListStatus.planning,
+    MediaListStatus.completed,
+    MediaListStatus.paused,
+    MediaListStatus.dropped,
+    MediaListStatus.repeating,
+    null,
+  ];
+
+  /// Rewatching only when it has titles.
+  @override
+  List<MediaListStatus?> get shownStatuses => [
+    for (final status in _statuses)
+      if (status != MediaListStatus.repeating ||
+          status == _vm.selectedStatus ||
+          _vm.countForStatus(status) > 0)
+        status,
+  ];
+
+  /// Also from a tap on the List's tab, once at the top.
+  void openSearch() {
+    setState(() => _isSearching = true);
+    _searchFocus.requestFocus();
   }
 
-  Future<void> _openEdit(MediaListEntry entry) {
-    return AppRoutes.editEntry(
-      context,
-      media: entry.media,
-      existingEntry: entry,
-      onOpenDetails: () {
-        if (mounted) _openDetails(entry.media);
-      },
-    );
+  void _closeSearch() {
+    _searchFocus.unfocus();
+    _searchController.clear();
+    _vm.setFilterQuery('');
+    setState(() => _isSearching = false);
   }
 
-  Future<void> _undoEntry(MediaListEntry previous) async {
-    try {
-      await widget.viewModel.restoreEntry(previous);
-    } catch (e) {
-      if (mounted) {
-        showAppSnackBar(
-          context,
-          context.l10n.errorText(e),
-          type: AppSnackBarType.error,
-        );
-      }
-    }
+  /// The other type has its own titles: the search does not follow.
+  void _changeType(MediaType type) {
+    if (type == _vm.selectedType) return;
+    if (_isSearching) _closeSearch();
+    _vm.setSelectedType(type);
   }
 
-  void _armInlineUndo(MediaListEntry previous) {
-    final id = previous.mediaId;
-    _undoBaselines.putIfAbsent(id, () => previous);
-    _undoTimers.remove(id)?.cancel();
-    widget.viewModel.hold(id);
-    _expireUndo(id, _undoTime);
-    if (mounted) setState(() {});
+  Future<void> _refresh() async {
+    await _vm.loadLists(forceRefresh: true);
+    if (!mounted) return;
+    widget.moments.reopen();
+    setState(() => _refreshes++);
   }
 
-  void _expireUndo(int mediaId, Duration time) {
-    _undoTimers.remove(mediaId)?.cancel();
-    _undoTimers[mediaId] = Timer(time, () {
-      if (mounted) _clearInlineUndo(mediaId);
-    });
-  }
+  /// Nothing typed nor filtered hides a title.
+  bool get _isWhole => _vm.filterQuery.isEmpty && !_vm.hasActiveFilters;
 
-  void _clearInlineUndo(int mediaId) {
-    _undoTimers.remove(mediaId)?.cancel();
-    final removed = _undoBaselines.remove(mediaId) != null;
-    widget.viewModel.release(mediaId);
-    if (removed && mounted) {
-      setState(() {});
-    }
-  }
+  /// With another one, the titles take their order anew.
+  Object get _orderKey => (
+    _vm.selectedType,
+    _vm.selectedStatus,
+    _vm.customList,
+    (_vm.sortOption, _vm.sortAscending),
+    (_vm.filterQuery, _vm.filterKey),
+    _vm.hasLoadedType(_vm.selectedType),
+    // Series take their places once it is known which titles are one.
+    // What was marked takes its own when it can no longer be undone.
+    (_refreshes, widget.moves.rounds, widget.seriesGroups?.grouping),
+  );
 
-  Future<void> _handleInlineUndo(int mediaId) async {
-    unawaited(HapticFeedback.selectionClick());
-    _undoTimers.remove(mediaId)?.cancel();
-    final baseline = _undoBaselines.remove(mediaId);
-    widget.viewModel.release(mediaId);
-    if (mounted) setState(() {});
-    if (baseline != null) {
-      await _undoEntry(baseline);
-    }
-  }
-
-  Future<void> _quickPlusOne(MediaListEntry entry) async {
-    final total = entry.media.totalUnits;
-    if (total != null && entry.progress >= total) return;
-
-    unawaited(HapticFeedback.lightImpact());
-    final hadBaseline = _undoBaselines.containsKey(entry.mediaId);
-    _armInlineUndo(entry);
-    final milestoneWatch = ListMilestoneWatch(
-      widget.viewModel,
-      entry.media.type,
-    );
-    try {
-      final updated = await widget.viewModel.incrementProgress(entry);
-      if (!mounted) return;
-      final milestone = milestoneWatch.check();
-
-      if (updated.progress == entry.progress &&
-          updated.status == entry.status) {
-        if (!hadBaseline) {
-          _clearInlineUndo(entry.mediaId);
-        }
-        return;
-      }
-
-      if (updated.status != entry.status &&
-          widget.viewModel.selectedStatus != null) {
-        final baseline = _undoBaselines[entry.mediaId] ?? entry;
-        _clearInlineUndo(entry.mediaId);
-        showAppSnackBar(
-          context,
-          milestone?.message(context.l10n) ??
-              context.l10n.movedTo(
-                updated.media.title.userPreferred,
-                updated.status.labelFor(context.l10n, updated.media.type),
-              ),
-          type: AppSnackBarType.success,
-          actionLabel: context.l10n.undo,
-          onAction: () => _undoEntry(baseline),
-          pose: milestone != null || updated.status == MediaListStatus.completed
-              ? SuriPose.cheering
-              : null,
-        );
-      } else if (milestone != null) {
-        showAppSnackBar(
-          context,
-          milestone.message(context.l10n),
-          type: AppSnackBarType.success,
-          pose: SuriPose.cheering,
-        );
-      }
-    } catch (e) {
-      if (!hadBaseline) {
-        _clearInlineUndo(entry.mediaId);
-      }
-      if (mounted) {
-        showAppSnackBar(
-          context,
-          context.l10n.errorText(e),
-          type: AppSnackBarType.error,
-        );
-      }
-    } finally {
-      final id = entry.mediaId;
-      if (mounted &&
-          _undoBaselines.containsKey(id) &&
-          !_undoTimers.containsKey(id)) {
-        _expireUndo(id, _undoTime);
-      }
-    }
-  }
-
-  Future<void> _quickStart(MediaListEntry entry) async {
-    unawaited(HapticFeedback.lightImpact());
-    try {
-      final updated = await widget.viewModel.startEntry(entry);
-      if (!mounted) return;
-      showAppSnackBar(
-        context,
-        context.l10n.movedTo(
-          updated.media.title.userPreferred,
-          updated.status.labelFor(context.l10n, updated.media.type),
-        ),
-        type: AppSnackBarType.success,
-        actionLabel: context.l10n.undo,
-        onAction: () => _undoEntry(entry),
-      );
-    } catch (e) {
-      if (mounted) {
-        showAppSnackBar(
-          context,
-          context.l10n.errorText(e),
-          type: AppSnackBarType.error,
-        );
-      }
-    }
-  }
-
-  Widget? _seriesCardFor(MediaListEntry entry) {
+  /// The titles in the order they had when it was last taken. It opens with the
+  /// one to go on from: the last marked, or today's pick of the planned.
+  List<MediaListEntry> _entries() {
     final series = widget.seriesGroups;
-    final group = series?.cardGroupOf(entry);
-    if (series == null || group == null) return null;
-    return SeriesSpots(
-      key: ValueKey('series_${group.id}'),
-      child: Builder(
-        builder: (context) => SeriesCard(
-          group: group,
-          onTap: () => unawaited(AppRoutes.series(context, group)),
+    MediaListEntry standIn(MediaListEntry entry) =>
+        series?.cardGroupOf(entry)?.asEntry ?? entry;
+    // Marking an episode moves no title: most changes need nothing sorted.
+    final held = _order.refresh(
+      _orderKey,
+      _vm.matchingEntries.map(standIn),
+      leaving: widget.moves.leaving,
+    );
+    if (held != null) return held;
+    final titles = _vm.filteredEntries;
+    final fresh = [
+      for (final entry in series?.collapse(titles) ?? titles) standIn(entry),
+    ];
+    final first = !_isWhole || _vm.customList != null
+        ? null
+        : switch (_vm.selectedStatus) {
+            MediaListStatus.current ||
+            MediaListStatus.repeating => MediaListQuery.latest([
+              for (final entry in fresh)
+                if (entry.canStep) entry,
+            ])?.mediaId,
+            MediaListStatus.planning => _vm.firstPlanned?.mediaId,
+            _ => null,
+          };
+    return _order.arrange(
+      _orderKey,
+      fresh,
+      leaving: widget.moves.leaving,
+      firstId: first,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      _vm,
+      widget.moves,
+      widget.moments,
+      widget.authViewModel,
+      // May come after the list: with the profile.
+      ScoreScale.notifier,
+      ?widget.seriesGroups,
+    ]),
+    builder: (context, _) {
+      if (!widget.authViewModel.session.isAuthenticated) {
+        return MyListSignedOut(
+          onSignIn: widget.authViewModel.launchAniListOAuth,
+        );
+      }
+      return Scaffold(
+        backgroundColor: HorizonColors.page,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _header(context),
+              MyListStatusTabs(
+                tabsKey: tabs,
+                viewModel: _vm,
+                moves: widget.moves,
+                statuses: shownStatuses,
+                isKnown: _isKnown,
+              ),
+              if (_isKnown && (_isRetrying || _vm.error != null))
+                MyListSavedStrip(
+                  error: _isRetrying ? null : _vm.error,
+                  onRetry: _retry,
+                ),
+              Expanded(child: MyListUnderTabs(child: _body(context))),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  Widget _header(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([widget.profileViewModel]),
+    builder: (context, _) => MyListHeader(
+      type: _vm.selectedType,
+      onType: _changeType,
+      avatarUrl: widget.profileViewModel?.profile?.avatarUrl,
+      avatarLabel: context.l10n.friendsLists,
+      onAvatar: () => AppRoutes.friendsLists(context),
+      search: (
+        isOpen: _isSearching,
+        controller: _searchController,
+        focusNode: _searchFocus,
+        onChanged: _vm.setFilterQuery,
+        onOpen: openSearch,
+        onClose: _closeSearch,
+      ),
+      hasFilters: _vm.hasActiveFilters,
+      onFilters: () => showMyListFilterSheet(
+        context: context,
+        list: _vm,
+        type: _vm.selectedType,
+        sorts: _vm.sortOptions,
+        hasLayouts: true,
+      ),
+    ),
+  );
+
+  /// Whether the open type's titles are here, saved ones included.
+  bool get _isKnown =>
+      _vm.allEntries.isNotEmpty || _vm.hasLoadedType(_vm.selectedType);
+
+  Widget _body(BuildContext context) {
+    if (!_isKnown) {
+      final error = _vm.isLoading ? null : _vm.error;
+      return Padding(
+        padding: const EdgeInsets.only(top: MyListUnderTabs.room),
+        child: error == null
+            ? MyListSkeleton(layout: _vm.viewMode)
+            : SingleChildScrollView(
+                primary: true,
+                child: MyListFailed(error: error, onRetry: _refresh),
+              ),
+      );
+    }
+    var entries = _entries();
+    final parts = _vm.isInParts
+        ? _parts.split(_orderKey, entries, partOf: widget.moves.partOf)
+        : null;
+    if (parts != null) entries = [for (final part in parts) ...part.entries];
+    final found = _found.search(_vm, shownStatuses);
+    return RefreshIndicator(
+      onRefresh: _refresh,
+      edgeOffset: MyListUnderTabs.room,
+      child: MyListFadeIn(
+        // Each list comes up whole, at its own top.
+        key: ValueKey((_vm.selectedType, _vm.selectedStatus, _vm.customList)),
+        arrives: widget.arrives?.call() ?? false,
+        child: MyListFollow(
+          list: _vm,
+          moves: _parts.moves + widget.moves.rounds,
+          order: [for (final entry in entries) entry.mediaId],
+          child: found.isNotEmpty
+              ? MyListFound(
+                  groups: found,
+                  viewModel: _vm,
+                  banners: [
+                    _summary(entries, context.l10n.stateNothingIn(_listName)),
+                  ],
+                  rowBuilder: _guestRow,
+                )
+              : entries.isEmpty
+              ? ListView(
+                  primary: true,
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.only(
+                    bottom: 24 + MediaQuery.paddingOf(context).bottom,
+                  ),
+                  children: [
+                    if (_vm.hasActiveFilters)
+                      _summary(entries)
+                    else
+                      const SizedBox(height: MyListUnderTabs.room),
+                    MyListEmpty(
+                      viewModel: _vm,
+                      pickBuilder: (entry) => _guestRow(entry, isPick: true),
+                      onExplore: widget.onOpenExplore,
+                      onImport: _import,
+                    ),
+                  ],
+                )
+              : MyListRows(
+                  entries: entries,
+                  parts: parts,
+                  viewModel: _vm,
+                  moves: widget.moves,
+                  banners: _banners(entries),
+                  seriesFor: seriesFor,
+                  onEdit: edit,
+                  onOpenDetails: _openDetails,
+                  onStep: step,
+                  onStart: start,
+                  onUndo: _undo,
+                ),
         ),
       ),
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final series = widget.seriesGroups;
-    return ListenableBuilder(
-      listenable: Listenable.merge([
-        widget.viewModel,
-        widget.authViewModel,
-        ?series,
-        ?widget.profileViewModel,
-      ]),
-      builder: (context, _) {
-        final vm = widget.viewModel;
-        final filtered = vm.filteredEntries;
-        final entries = series?.collapse(filtered) ?? filtered;
-        final isAuthenticated = widget.authViewModel.session.isAuthenticated;
+  String get _listName =>
+      _vm.customList ??
+      _vm.selectedStatus?.labelFor(context.l10n, _vm.selectedType) ??
+      context.l10n.all;
 
-        if (!isAuthenticated) {
-          return MyListSignedOut(
-            onSignIn: widget.authViewModel.launchAniListOAuth,
-          );
-        }
-
-        final statusLabel =
-            vm.customList ??
-            vm.selectedStatus?.labelFor(context.l10n, vm.selectedType) ??
-            context.l10n.all;
-        final isAllView = vm.selectedStatus == null;
-
-        final tools = SearchRow(
-          controller: _searchController,
-          hintText: vm.selectedType == MediaType.anime
-              ? context.l10n.searchAnimeHint
-              : context.l10n.searchMangaHint,
-          onChanged: vm.setFilterQuery,
-          type: vm.selectedType,
-          onTypeChanged: vm.setSelectedType,
-          filterCount: vm.activeFilterCount,
-          onFilters: () =>
-              showMyListFilterSheet(context: context, viewModel: vm),
-        );
-        Widget body(List<MyListSection> sections) => MyListEntriesBody(
-          // Each list starts at its own top.
-          key: ValueKey((vm.selectedType, vm.selectedStatus)),
-          sections: sections,
-          viewMode: vm.viewMode,
-          isAllView: isAllView,
-          discoverPrompt: _promptFor(vm, entries.length),
-          onEdit: _openEdit,
-          onOpenDetails: (entry) => _openDetails(entry.media),
-          onQuickPlusOne: _quickPlusOne,
-          onStart: _quickStart,
-          seriesCardFor: _seriesCardFor,
-          undoFor: (entry) => _undoBaselines.containsKey(entry.mediaId)
-              ? () => _handleInlineUndo(entry.mediaId)
-              : null,
-        );
-        final emptyState = MyListEmptyState(
-          viewModel: vm,
-          statusLabel: statusLabel,
-          onClearFilters: () {
-            _searchController.clear();
-            vm.setFilterQuery('');
-            vm.clearFilters();
-          },
-        );
-        if (vm.allEntries.isNotEmpty) {
-          return MyListPage(
-            viewModel: vm,
-            entries: entries,
-            avatarUrl: widget.profileViewModel?.profile?.avatarUrl,
-            tools: tools,
-            banners: [
-              if (vm.hasActiveFilters)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: ListActiveFilters(list: vm, type: vm.selectedType),
-                ),
-              if (vm.error != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                  child: InlineErrorBanner(
-                    error: vm.error!,
-                    showsSaved: true,
-                    onRetry: () => vm.loadLists(forceRefresh: true),
-                  ),
-                ),
-            ],
-            bodyFor: body,
-            emptyState: emptyState,
-          );
-        }
-
-        return Scaffold(
-          backgroundColor: AppTheme.amoledBlack,
-          body: SafeArea(
-            child: Column(
-              children: [
-                AppTabHeader(title: context.l10n.myList),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: tools,
-                ),
-                const SizedBox(height: 10),
-                Expanded(child: _withoutTitles(vm, emptyState)),
-              ],
-            ),
-          ),
-        );
-      },
+  /// A title of another list, shown in this one; it goes nowhere from here.
+  Widget _guestRow(MediaListEntry entry, {bool isPick = false}) {
+    final id = entry.mediaId;
+    return MyListRow(
+      key: ValueKey(id),
+      entry: widget.moves.shown(entry),
+      move: widget.moves.moveOf(id),
+      layout: _vm.viewMode.hasCards ? _vm.viewMode : ListViewMode.list,
+      isLarge: isPick,
+      isBestPick: isPick,
+      canUndo: widget.moves.canUndo(id),
+      onTap: (_) => edit(entry),
+      onOpenDetails: () => _openDetails(entry),
+      onStep: (spots) => step(entry, spots, leaves: false),
+      onStart: (spots) => start(entry, spots, leaves: false),
+      onUndo: () => _undo(entry),
     );
   }
 
-  /// Loading, failed, or a list with no titles at all.
-  Widget _withoutTitles(MyListViewModel vm, Widget emptyState) {
-    if (vm.isLoading) return const MyListSkeleton();
-    if (vm.error != null) {
-      return ErrorEmptyState(
-        pose: SuriPose.forError(vm.error!),
-        title: context.l10n.listLoadError,
-        message: context.l10n.errorText(vm.error!),
-        actionLabel: context.l10n.tryAgain,
-        onAction: () => vm.loadLists(forceRefresh: true),
-      );
+  void _undo(MediaListEntry entry) =>
+      unawaited(attempt(widget.moves.undo(entry.mediaId)));
+
+  Future<void> _import() async {
+    if (await AppRoutes.malImport(context) != true || !mounted) return;
+    unawaited(_vm.loadLists(both: true, forceRefresh: true));
+    unawaited(widget.profileViewModel?.loadProfile(force: true));
+    showAppSnackBar(
+      context,
+      context.l10n.malImportSynced,
+      type: AppSnackBarType.success,
+    );
+  }
+
+  /// The strip under the tabs stays while it tries again.
+  Future<void> _retry() async {
+    setState(() => _isRetrying = true);
+    try {
+      await _refresh();
+    } finally {
+      if (mounted) setState(() => _isRetrying = false);
     }
-    return RefreshIndicator(
-      onRefresh: () => vm.loadLists(forceRefresh: true),
-      child: ListView(children: [const SizedBox(height: 90), emptyState]),
-    );
   }
+
+  /// Only over the whole list being watched, and never beside an offer.
+  ListMoment? _moment(List<MediaListEntry> entries) =>
+      entries.isNotEmpty &&
+          _isWhole &&
+          _vm.customList == null &&
+          _vm.selectedStatus == MediaListStatus.current &&
+          _vm.finishedToOffer.isEmpty
+      ? widget.moments.current
+      : null;
+
+  /// To the title [moment] is about, or to the list it tells of.
+  void _follow(
+    BuildContext context,
+    ListMoment moment,
+    List<MediaListEntry> entries,
+  ) {
+    widget.moments.markFollowed(moment);
+    switch (moment) {
+      case NearlyDoneMoment(:final entry) || StoppedMoment(:final entry):
+        final index = entries.indexWhere((e) => e.mediaId == entry.mediaId);
+        if (index < 0) return;
+        unawaited(
+          MyListFollow.maybeOf(
+            context,
+          )?.reveal(ValueKey(entry.mediaId), index / entries.length),
+        );
+      case AnniversaryMoment(:final entry):
+        _openDetails(entry);
+      case LastMonthMoment():
+        _vm.setSelectedStatus(MediaListStatus.completed);
+      case LastTitleMoment():
+        _vm.setSelectedStatus(MediaListStatus.planning);
+      case RoundNumberMoment():
+    }
+  }
+
+  List<Widget> _banners(List<MediaListEntry> entries) => [
+    MyListTopLine(
+      moment: _moment(entries),
+      line: _summary(entries),
+      builder: (moment) => MyListMoment(
+        moment: moment,
+        enters: () => widget.moments.enters(moment),
+        onTap: (context) => _follow(context, moment, entries),
+        onRead: widget.moments.markRead,
+        onLeave: widget.moments.leave,
+      ),
+    ),
+    if (_vm.finishedToOffer case final finished when finished.isNotEmpty)
+      MyListFinishedRow(
+        entries: finished,
+        isBusy: _vm.isCompleting,
+        onComplete: () => completeFinishedTitles(context, _vm, finished),
+        onDismiss: () => _vm.keepWatching(finished),
+      ),
+  ];
+
+  /// [instead] of what the titles say.
+  Widget _summary(List<MediaListEntry> entries, [String? instead]) =>
+      MyListSummaryRow(
+        summary:
+            instead ??
+            (entries.isEmpty
+                ? null
+                : _isWhole
+                ? myListSummary(context.l10n, _vm)
+                : context.l10n.titlesCount(_vm.matchingEntries.length)),
+        filters: listActiveFilters(context.l10n, _vm, _vm.selectedType),
+        onClear: _vm.clearFilters,
+      );
+
+  void _openDetails(MediaListEntry entry) =>
+      AppRoutes.mediaDetail(context, entry.media);
 }

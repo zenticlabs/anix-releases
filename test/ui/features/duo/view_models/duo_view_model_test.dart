@@ -13,6 +13,7 @@ import 'package:anix/ui/features/duo/view_models/duo_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../helpers/duo_samples.dart';
 import '../../../../helpers/fake_auth.dart';
 import '../../../../helpers/fake_media_repository.dart';
 import '../../../../helpers/fake_user_repository.dart';
@@ -52,27 +53,9 @@ void main() {
       vm.setSelectedType(MediaType.manga);
       final f2 = vm.loadComparison();
 
-      mangaCompleter.complete(
-        const DuoComparison(
-          me: UserProfile(id: 1, name: 'Me'),
-          friend: UserProfile(id: 2, name: 'Friend'),
-          shared: [],
-          onlyMe: [],
-          onlyFriend: [],
-          compatibilityPercent: 75,
-        ),
-      );
+      mangaCompleter.complete(duoComparison(const [], percent: 75));
       await f2;
-      animeCompleter.complete(
-        const DuoComparison(
-          me: UserProfile(id: 1, name: 'Me'),
-          friend: UserProfile(id: 2, name: 'Friend'),
-          shared: [],
-          onlyMe: [],
-          onlyFriend: [],
-          compatibilityPercent: 90,
-        ),
-      );
+      animeCompleter.complete(duoComparison(const [], percent: 90));
       await f1;
 
       expect(vm.selectedType, MediaType.manga);
@@ -346,4 +329,33 @@ void main() {
       graphql.close();
     },
   );
+
+  test('the filtered lists are kept until something changes', () async {
+    final auth = AuthViewModel(
+      authRepository: FakeAuthRepository(),
+      enableDeepLinks: false,
+    );
+    await auth.signInWithToken(token: 'tok');
+    final media = FakeMediaRepository()
+      ..listTags = {
+        1: {'Gore'},
+      };
+    final vm = DuoViewModel(
+      userRepository: FakeUserRepository(
+        media,
+      )..customComparison = duoComparison([duoItem(1, 9, 9), duoItem(2, 8, 8)]),
+      mediaRepository: media,
+      authViewModel: auth,
+      targetUsername: 'rafa',
+    );
+    addTearDown(vm.dispose);
+    await vm.loadComparison();
+    vm.setSharedAttributes(
+      const AttributeFilter(tags: TagFilter(excluded: {'Gore'})),
+    );
+    expect(vm.filteredShared, hasLength(2), reason: 'no tags are known yet');
+    expect(vm.filteredShared, same(vm.filteredShared));
+    await vm.loadSharedTagCounts();
+    expect(vm.filteredShared.single.media.id, 2);
+  });
 }

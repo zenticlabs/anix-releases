@@ -90,7 +90,8 @@ class SavedResponseStore {
     }
   }
 
-  /// Replaces what is saved under [key] with what [edit] makes of it.
+  /// Replaces what is saved under [key] with what [edit] makes of it; nothing
+  /// is written when it returns the same object.
   Future<void> update(String key, SavedResponseEdit edit) =>
       _change((folder) async {
         final path = _fileOf(folder, key).path;
@@ -102,8 +103,10 @@ class SavedResponseStore {
     if (!file.existsSync()) return;
     final data = parseJsonObject(file.readAsBytesSync())['data'];
     if (data is! Map<String, dynamic>) return;
+    final edited = edit(data);
+    if (identical(edited, data)) return;
     File('$path.tmp')
-      ..writeAsBytesSync(JsonUtf8Encoder().convert({'data': edit(data)}))
+      ..writeAsBytesSync(JsonUtf8Encoder().convert({'data': edited}))
       ..renameSync(path);
   }
 

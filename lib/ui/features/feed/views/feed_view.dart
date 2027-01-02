@@ -19,12 +19,10 @@ import 'package:anix/ui/features/feed/views/widgets/feed_activities_header.dart'
 import 'package:anix/ui/features/feed/views/widgets/feed_activity_list.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_following_section.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_load_more_footer.dart';
-import 'package:anix/ui/features/feed/views/widgets/feed_notifications_button.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_page.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_selection_bar.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_skeleton.dart';
 import 'package:anix/ui/features/feed/views/widgets/feed_status_composer.dart';
-import 'package:anix/ui/features/notifications/view_models/notifications_view_model.dart';
 import 'package:anix/ui/features/profile/view_models/profile_view_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -35,21 +33,23 @@ class FeedView extends StatefulWidget {
     required this.viewModel,
     required this.authViewModel,
     required this.profileViewModel,
-    this.notificationsViewModel,
     this.scrollController,
     this.titles,
+    this.actions,
   });
 
   final FeedViewModel viewModel;
   final AuthViewModel authViewModel;
   final ProfileViewModel profileViewModel;
-  final NotificationsViewModel? notificationsViewModel;
 
   /// The shell's, to bring the tab back to its top; null: its own.
   final ScrollController? scrollController;
 
   /// The titles of the tab's pages, in place of the Feed's alone.
   final Widget? titles;
+
+  /// At the end of the title row, for who is signed in.
+  final Widget? actions;
 
   @override
   State<FeedView> createState() => _FeedViewState();
@@ -165,12 +165,6 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
     setState(() => _composerExpanded = false);
   }
 
-  void _openNotifications() {
-    final notificationsVm = widget.notificationsViewModel;
-    if (notificationsVm == null) return;
-    AppRoutes.notifications(context);
-  }
-
   Future<void> _submitStatus() async {
     final text = _statusController.text.trim();
     if (text.isEmpty || widget.viewModel.isPostingStatus) return;
@@ -203,9 +197,7 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
   }
 
   void _openUserProfile(String username) {
-    final cleaned = username.trim().replaceFirst(RegExp(r'^@+'), '');
-    if (cleaned.isEmpty) return;
-    AppRoutes.userProfile(context, cleaned);
+    AppRoutes.userProfile(context, username);
   }
 
   void _findPeople() => _showFriends(startsAtDiscover: true);
@@ -284,6 +276,7 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
         child: FeedActivitiesHeader(
           composerExpanded: _composerExpanded,
           onToggleComposer: _toggleComposer,
+          viewerAvatarUrl: widget.profileViewModel.profile?.avatarUrl,
         ),
       ),
       SliverToBoxAdapter(
@@ -355,8 +348,6 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
         widget.viewModel,
         widget.authViewModel,
         widget.profileViewModel,
-        if (widget.notificationsViewModel != null)
-          widget.notificationsViewModel!,
       ]),
       builder: (context, _) {
         final session = widget.authViewModel.session;
@@ -395,12 +386,6 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
           onCancel: vm.clearSelection,
           onDelete: _deleteSelectedActivities,
         );
-        final bell = widget.notificationsViewModel == null
-            ? null
-            : FeedNotificationsButton(
-                unreadCount: widget.notificationsViewModel!.unreadCount,
-                onPressed: _openNotifications,
-              );
         final hasContent =
             vm.activities.isNotEmpty || vm.followingUsers.isNotEmpty;
 
@@ -416,7 +401,7 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
                     viewModel: vm,
                     viewerAvatarUrl: widget.profileViewModel.profile?.avatarUrl,
                     titles: widget.titles,
-                    actions: bell,
+                    actions: widget.actions,
                     selectionBar: inSelectionMode ? selectionBar : null,
                     slivers: _slivers(vm, DateTime.now()),
                     controller: _scrollController,
@@ -433,7 +418,7 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
                         AppTabHeader(
                           title: context.l10n.feedTitle,
                           titles: widget.titles,
-                          trailing: bell,
+                          trailing: widget.actions,
                         ),
                         Expanded(child: _withoutContent(vm)),
                       ],
@@ -447,7 +432,7 @@ class _FeedViewState extends State<FeedView> with WidgetsBindingObserver {
 
   /// Loading, failed, or an account with nothing to show yet.
   Widget _withoutContent(FeedViewModel vm) {
-    if (vm.isLoading) return const FeedSkeleton();
+    if (vm.isLoading || !vm.hasAsked) return const FeedSkeleton();
     if (vm.error != null) {
       return ErrorEmptyState(
         pose: SuriPose.forError(vm.error!),

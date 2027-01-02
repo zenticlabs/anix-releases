@@ -1,3 +1,4 @@
+import 'package:anix/domain/models/forum_category.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/utils/media_list_query.dart';
 import 'package:flutter/widgets.dart';
@@ -10,7 +11,6 @@ abstract final class AppIcons {
   static const IconData add = SolarIconsLinear.add;
   static const IconData anime = SolarIconsLinear.tv;
   static const IconData apps = SolarIconsLinear.widget;
-  static const IconData arrowDown = SolarIconsLinear.arrowDown;
   static const IconData arrowUp = SolarIconsLinear.arrowUp;
   static const IconData battery = SolarIconsLinear.batteryLow;
   static const IconData bell = SolarIconsLinear.bell;
@@ -20,13 +20,16 @@ abstract final class AppIcons {
 
   /// Settings > Anime & manga (titles, names, adult content).
   static const IconData animeMangaSettings = SolarIconsLinear.videoLibrary;
-  static const IconData bookmarkAdd = SolarIconsLinear.bookmark;
   static const IconData bookmarkFilled = SolarIconsBold.bookmark;
   static const IconData bookmarkOutline = SolarIconsLinear.bookmark;
   static const IconData bold = SolarIconsLinear.textBold;
   static const IconData bug = SolarIconsLinear.bug;
   static const IconData brokenImage = SolarIconsLinear.galleryRemove;
   static const IconData calendar = SolarIconsLinear.calendar;
+  static const IconData hourglass = SolarIconsLinear.hourglass;
+  static const IconData addCircleOutline = SolarIconsLinear.addCircle;
+  static const IconData clapperboard = SolarIconsLinear.clapperboard;
+  static const IconData flame = SolarIconsLinear.flame;
   static const IconData criticism = SolarIconsLinear.chatRoundDots;
   static const IconData customList = SolarIconsLinear.list;
   static const IconData cancel = SolarIconsLinear.closeCircle;
@@ -45,7 +48,6 @@ abstract final class AppIcons {
   static const IconData compare = SolarIconsLinear.transferHorizontal;
   static const IconData delete = SolarIconsLinear.trashBinMinimalistic;
   static const IconData download = SolarIconsLinear.download;
-  static const IconData dropDown = SolarIconsLinear.altArrowDown;
   static const IconData edit = SolarIconsLinear.pen2;
   static const IconData editImage = SolarIconsLinear.galleryEdit;
   static const IconData error = SolarIconsLinear.dangerCircle;
@@ -77,6 +79,7 @@ abstract final class AppIcons {
   static const IconData minus = SolarIconsLinear.minus;
   static const IconData minusCircleFilled = SolarIconsBold.minusCircle;
   static const IconData more = SolarIconsLinear.menuDots;
+  static const IconData copy = SolarIconsLinear.copy;
   static const IconData movie = SolarIconsLinear.videoFrame;
   static const IconData navExplore = SolarIconsBold.compass;
   static const IconData navExploreOutline = SolarIconsLinear.compass;
@@ -87,18 +90,16 @@ abstract final class AppIcons {
       SolarIconsLinear.bookmarkSquareMinimalistic;
   static const IconData neutral = SolarIconsLinear.expressionlessCircle;
   static const IconData noImage = SolarIconsLinear.galleryRemove;
-  static const IconData note = SolarIconsLinear.notes;
   static const IconData offline = SolarIconsLinear.wiFiOff;
   static const IconData openExternal = SolarIconsLinear.squareArrowRightUp;
   static const IconData palette = SolarIconsLinear.palette2;
-  static const IconData pause = SolarIconsBold.pause;
   static const IconData pauseCircle = SolarIconsLinear.pauseCircle;
-  static const IconData people = SolarIconsLinear.usersGroupRounded;
   static const IconData pin = SolarIconsLinear.pin;
   static const IconData pinned = SolarIconsBold.pin;
   static const IconData person = SolarIconsLinear.user;
   static const IconData personFilled = SolarIconsBold.user;
   static const IconData play = SolarIconsBold.play;
+  static const IconData playOutline = SolarIconsLinear.play;
   static const IconData playCircle = SolarIconsLinear.playCircle;
   static const IconData privacy = SolarIconsLinear.shieldCheck;
   static const IconData public = SolarIconsLinear.global;
@@ -128,12 +129,15 @@ abstract final class AppIcons {
   static const IconData undo = SolarIconsLinear.undoLeft;
   static const IconData unfollow = SolarIconsLinear.userMinus;
   static const IconData block = SolarIconsLinear.userBlock;
-  static const IconData update = SolarIconsLinear.history;
   static const IconData uploadFile = SolarIconsLinear.fileSend;
   static const IconData xmlFile = SolarIconsLinear.fileText;
-  static const IconData viewCards = SolarIconsLinear.widget4;
-  static const IconData viewGrid = SolarIconsLinear.widget2;
-  static const IconData visible = SolarIconsLinear.eye;
+  static const IconData announcement = SolarIconsLinear.volumeLoud;
+  static const IconData event = SolarIconsLinear.confetti;
+  static const IconData game = SolarIconsLinear.gamepadMinimalistic;
+  static const IconData lightNovel = SolarIconsLinear.bookMinimalistic;
+  static const IconData music = SolarIconsLinear.musicNote;
+  static const IconData news = SolarIconsLinear.notebook;
+  static const IconData app = SolarIconsLinear.smartphone;
 }
 
 /// The icon of each way to order a list.
@@ -145,6 +149,11 @@ IconData listSortIcon(ListSortOption option) => switch (option) {
   ListSortOption.remaining => AppIcons.timelapse,
   ListSortOption.communityScore => AppIcons.public,
   ListSortOption.title => AppIcons.sortAlpha,
+  ListSortOption.nextEpisode => AppIcons.calendar,
+  ListSortOption.length => AppIcons.hourglass,
+  ListSortOption.added => AppIcons.addCircleOutline,
+  ListSortOption.release => AppIcons.clapperboard,
+  ListSortOption.popularity => AppIcons.flame,
 };
 
 /// The icon of each list (All when null).
@@ -156,4 +165,23 @@ IconData listStatusIcon(MediaListStatus? status) => switch (status) {
   MediaListStatus.dropped => AppIcons.cancel,
   MediaListStatus.planning => AppIcons.bookmarkOutline,
   MediaListStatus.repeating => AppIcons.replay,
+};
+
+/// The icon of each category of AniList's forum.
+IconData forumCategoryIcon(ForumCategory category) => switch (category) {
+  ForumCategory.releases || ForumCategory.anime => AppIcons.anime,
+  ForumCategory.news => AppIcons.news,
+  ForumCategory.recommendations => AppIcons.sparkle,
+  ForumCategory.forumGames || ForumCategory.gaming => AppIcons.game,
+  ForumCategory.events => AppIcons.event,
+  ForumCategory.manga => AppIcons.manga,
+  ForumCategory.general => AppIcons.comment,
+  ForumCategory.lightNovels ||
+  ForumCategory.visualNovels => AppIcons.lightNovel,
+  ForumCategory.music => AppIcons.music,
+  ForumCategory.apps => AppIcons.app,
+  ForumCategory.listCustomisation => AppIcons.palette,
+  ForumCategory.siteFeedback => AppIcons.idea,
+  ForumCategory.bugReports => AppIcons.bug,
+  ForumCategory.announcements => AppIcons.announcement,
 };

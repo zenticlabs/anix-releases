@@ -7,6 +7,8 @@ class FakeAppUpdateService extends AppUpdateService {
     versionCode: 1,
     versionName: '1.0.0',
   );
+
+  /// What is published; null while it can't be read.
   AppUpdate? latest;
   ({int versionCode, DateTime at})? postponedValue;
   AppUpdateException? installError;
@@ -16,9 +18,10 @@ class FakeAppUpdateService extends AppUpdateService {
   @override
   Future<InstalledVersion?> installedVersion() async => installed;
   @override
-  Future<AppUpdate?> fetchLatest() async {
+  Future<AppUpdate> fetchLatest() async {
     fetches++;
-    return latest;
+    return latest ??
+        (throw const AppUpdateException(AppUpdateErrorCode.offline));
   }
 
   @override
@@ -31,6 +34,19 @@ class FakeAppUpdateService extends AppUpdateService {
     if (error != null) throw error;
     onProgress(1);
     installed$.add(update);
+  }
+
+  /// What Google Play has, and what the user answers to its screen.
+  int? store;
+  bool acceptsStore = true;
+  int storeOpened = 0;
+
+  @override
+  Future<int?> storeVersion() async => store;
+  @override
+  Future<bool> openStoreUpdate() async {
+    storeOpened++;
+    return acceptsStore;
   }
 
   @override

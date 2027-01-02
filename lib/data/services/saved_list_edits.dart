@@ -75,14 +75,19 @@ Map<String, dynamic> _with(
   ]);
 }
 
-Map<String, dynamic> _without(Map<String, dynamic> data, int entryId) =>
-    _withLists(data, [
-      for (final list in _listsOf(data))
-        {
-          ...list,
-          'entries': [
-            for (final entry in _entriesOf(list))
-              if (entry['id'] != entryId) entry,
-          ],
-        },
-    ]);
+Map<String, dynamic> _without(Map<String, dynamic> data, int entryId) {
+  final lists = _listsOf(data);
+  if (!lists.expand(_entriesOf).any((entry) => entry['id'] == entryId)) {
+    return data;
+  }
+  return _withLists(data, [
+    for (final list in lists)
+      {
+        ...list,
+        'entries': [
+          for (final entry in _entriesOf(list))
+            if (entry['id'] != entryId) entry,
+        ],
+      },
+  ]);
+}

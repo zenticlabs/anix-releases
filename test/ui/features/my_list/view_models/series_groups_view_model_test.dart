@@ -65,7 +65,7 @@ void main() {
     list.setSelectedStatus(MediaListStatus.completed);
     await pumpEventQueue();
     // The mean, 9, goes under Cowboy Bebop's 9.2.
-    expect(list.sortOption, ListSortOption.score);
+    list.setSortOption(ListSortOption.score);
     expect(shown(), [9, 2]);
   });
 
@@ -90,6 +90,7 @@ void main() {
     list.setSelectedStatus(MediaListStatus.completed);
     await pumpEventQueue();
     // First out of the two cards, in the order as it starts.
+    list.setSortOption(ListSortOption.score);
     for (final (option, first) in [
       // Finished last in September, after May.
       (ListSortOption.completion, 1),

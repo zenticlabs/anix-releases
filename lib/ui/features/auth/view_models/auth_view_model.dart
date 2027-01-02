@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:anix/core/config/app_config.dart';
 import 'package:anix/core/config/app_language.dart';
-import 'package:anix/core/theme/app_accent_preset.dart';
+import 'package:anix/core/theme/app_nav_style.dart';
 import 'package:anix/data/repositories/auth_repository.dart';
 import 'package:anix/domain/models/anilist_exception.dart';
 import 'package:anix/ui/core/utils/safe_change_notifier.dart';
@@ -48,12 +48,22 @@ class AuthViewModel extends ChangeNotifier with SafeChangeNotifier {
   Object? _error;
   Object? get error => _error;
 
-  bool get shouldShowAppearanceSetup {
-    if (forceAppearanceSetupOnLaunch && !_appearanceSetupDismissedThisLaunch) {
-      return _session.canEnterApp;
-    }
-    return _session.isAuthenticated && !_session.hasCompletedAppearanceSetup;
+  /// The account has still to answer the card of its first time in the app
+  /// (`WelcomeViewModel`).
+  bool get shouldShowAppearanceSetup =>
+      _session.isAuthenticated &&
+      (forceAppearanceSetupOnLaunch
+          ? !_appearanceSetupDismissedThisLaunch
+          : !_session.hasCompletedAppearanceSetup);
+
+  /// Whether this version's news are still to be shown, asked once per launch.
+  bool takeNews() {
+    final hasNews = _hasNews;
+    _hasNews = false;
+    return hasNews;
   }
+
+  bool _hasNews = false;
 
   /// Goes up when the app's data must be loaded again (an account setting
   /// changed); the app rebuilds the session's screens for it.
@@ -84,6 +94,7 @@ class AuthViewModel extends ChangeNotifier with SafeChangeNotifier {
       ScoreStyleController.set(_session.scoreStyle);
       final scoreFormat = _session.scoreFormat;
       if (scoreFormat != null) ScoreScale.set(scoreFormat);
+      _hasNews = await _authRepository.takeNews(_session);
     } catch (e) {
       _error = e;
     } finally {
@@ -233,14 +244,6 @@ class AuthViewModel extends ChangeNotifier with SafeChangeNotifier {
     }
   }
 
-  Future<void> setAccentPreset(AppAccentPreset preset) async {
-    _session = _session.copyWith(accentPreset: preset);
-    notifyListeners();
-    try {
-      await _authRepository.saveAccentPreset(preset);
-    } catch (_) {}
-  }
-
   Future<void> setUseDynamicCoverTheme(bool value) async {
     _session = _session.copyWith(useDynamicCoverTheme: value);
     notifyListeners();
@@ -275,6 +278,14 @@ class AuthViewModel extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
     try {
       await _authRepository.saveScoreStyle(style);
+    } catch (_) {}
+  }
+
+  Future<void> setNavStyle(AppNavStyle style) async {
+    _session = _session.copyWith(navStyle: style);
+    notifyListeners();
+    try {
+      await _authRepository.saveNavStyle(style);
     } catch (_) {}
   }
 

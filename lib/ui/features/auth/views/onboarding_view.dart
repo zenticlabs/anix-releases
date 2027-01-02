@@ -38,10 +38,20 @@ class _OnboardingViewState extends State<OnboardingView> {
   /// Slides shown so far: every three, each topic takes its next title.
   int _step = 0;
   Timer? _timer;
+  late final AppLifecycleListener _lifecycle;
 
   static final int _count = OnboardingTopic.values.length;
 
   OnboardingTopic get _topic => OnboardingTopic.values[_step % _count];
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onHide: _restartTimer,
+      onShow: _restartTimer,
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -51,6 +61,7 @@ class _OnboardingViewState extends State<OnboardingView> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _timer?.cancel();
     super.dispose();
   }
@@ -58,6 +69,8 @@ class _OnboardingViewState extends State<OnboardingView> {
   void _restartTimer() {
     _timer?.cancel();
     if (MediaQuery.disableAnimationsOf(context)) return;
+    // Out of sight the slides would go on fetching pictures.
+    if (!WidgetsBinding.instance.framesEnabled) return;
     _timer = Timer(_slideTime, () => unawaited(_advance()));
   }
 

@@ -302,9 +302,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get addToList => 'Añadir a la lista';
 
   @override
-  String get watchTrailer => 'Ver tráiler';
-
-  @override
   String get detailLoadError => 'No se pudieron cargar los detalles';
 
   @override
@@ -451,17 +448,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get duoClashes => 'Choques (nota alta vs abandonado)';
 
   @override
-  String get duoTitlesInCommon => 'Títulos en común';
-
-  @override
-  String duoScoreAgreement(int count) {
-    return 'Concordancia de notas ($count calificados)';
-  }
-
-  @override
-  String get duoNoSharedScores => 'Sin notas en común';
-
-  @override
   String get duoSharedMean => 'Media en común (escala 0–10)';
 
   @override
@@ -553,9 +539,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tomorrow => 'Mañana';
 
   @override
-  String get airingDateUnknown => 'Sin fecha';
-
-  @override
   String get weekdayMonShort => 'Lun';
 
   @override
@@ -607,6 +590,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchMangaHint => 'Buscar manga...';
+
+  @override
+  String get searchTitlesHint => 'Buscar anime y manga...';
+
+  @override
+  String get mediaType => 'Tipo';
 
   @override
   String get filters => 'Filtros';
@@ -666,11 +655,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Prueba otros términos de búsqueda o quita algunos filtros.';
 
   @override
-  String episodeShort(int episode) {
-    return 'Ep $episode';
-  }
-
-  @override
   String get sortBy => 'Ordenar por';
 
   @override
@@ -686,22 +670,86 @@ class AppLocalizationsEs extends AppLocalizations {
   String get applyFiltersTitle => 'Aplicar filtros';
 
   @override
-  String appearanceSetupTitle(String appName) {
-    return 'Personaliza $appName';
+  String welcomeHi(String name) {
+    return '¡Hola, $name!';
   }
 
   @override
-  String get appearanceSetupMessage =>
-      'Elige tu tema de colores y el estilo de las notas. Puedes cambiarlos después en Ajustes.';
+  String welcomeList(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Traje tus $count títulos. ¿Cómo quieres verlos?',
+      one: 'Traje tu título. ¿Cómo quieres verlo?',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String get colorThemeHeader => 'TEMA DE COLORES';
+  String get welcomeKeep => 'Me gusta así';
+
+  @override
+  String welcomeNew(String name) {
+    return '¡Te damos la bienvenida, $name!';
+  }
+
+  @override
+  String get welcomeNewMessage =>
+      '¿Encontraste uno que ya viste?\nTócalo y empieza tu lista.';
+
+  @override
+  String get welcomeGotIt => 'Entendido';
+
+  @override
+  String get welcomeFromMal => 'Uso MyAnimeList';
+
+  @override
+  String get welcomeBar => '¿Y la barra de aquí abajo?';
+
+  @override
+  String get welcomeBarMessage => 'Puedes cambiarla después en los ajustes.';
+
+  @override
+  String get welcomeAlerts => '¿Quieres recibir avisos?';
+
+  @override
+  String get welcomeAlertsMessage => 'Desactiva los que no quieras.';
+
+  @override
+  String get welcomeAlertsEpisodes => 'Nuevos episodios';
+
+  @override
+  String get welcomeAlertsSeasons => 'Nuevas temporadas';
+
+  @override
+  String get welcomeAlertsSocial => 'Respuestas y me gusta';
+
+  @override
+  String get welcomeAlertsOn => 'Activar avisos';
+
+  @override
+  String get welcomeAlertsNotNow => 'Ahora no';
+
+  @override
+  String get welcomeAlertsNone => 'Seguir sin avisos';
+
+  @override
+  String get welcomeSkip => 'Omitir';
+
+  @override
+  String get listLayoutHeader => 'MI LISTA';
 
   @override
   String get scoreStyleHeader => 'ESTILO DE NOTAS';
 
   @override
-  String get continueAction => 'Continuar';
+  String get navStyleHeader => 'BARRA INFERIOR';
+
+  @override
+  String get navStyleFloating => 'Flotante';
+
+  @override
+  String get navStyleFixed => 'Fija';
 
   @override
   String get onboardingTrack => 'Seguir';
@@ -1286,16 +1334,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get meanScoreLower => 'nota media';
 
   @override
-  String searchUserAnimeHint(String username) {
-    return 'Buscar animes de @$username...';
-  }
-
-  @override
-  String searchUserMangaHint(String username) {
-    return 'Buscar mangas de @$username...';
-  }
-
-  @override
   String get friendScore => 'Nota del amigo';
 
   @override
@@ -1319,6 +1357,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get clearFilters => 'Limpiar filtros';
+
+  @override
+  String removeFilter(String filter) {
+    return 'Quitar $filter';
+  }
 
   @override
   String get formats => 'Formatos';
@@ -1464,9 +1507,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get descending => 'Descendente';
 
   @override
-  String get showOneTitle => 'Mostrar 1 título';
-
-  @override
   String showTitlesCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1478,40 +1518,92 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String listOfStatus(String status) {
-    return 'Lista de $status';
+  String movedTo(String title, String status) {
+    return '$title movido a $status.';
   }
 
   @override
-  String movedTo(String title, String status) {
-    return '$title movido a $status.';
+  String finishedLeftTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count títulos ya terminados',
+      one: '1 título ya terminado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finishedLeftMessage(int count, String status) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Todavía están en $status',
+      one: 'Todavía está en $status',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finishedLeftAction(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Marcar como completados',
+      one: 'Marcar como completado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get finishedLeftSheetTitle => 'Ya terminados';
+
+  @override
+  String finishedLeftSheetHint(String status) {
+    return 'Toca para dejar alguno en $status.';
+  }
+
+  @override
+  String get finishedLeftSheetNote =>
+      'La fecha de finalización queda vacía: nada contará como terminado hoy.';
+
+  @override
+  String finishedLeftConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Marcar $count como completados',
+      one: 'Marcar 1 como completado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get pickAtLeastOne => 'Elige al menos uno';
+
+  @override
+  String get pickAll => 'Marcar todos';
+
+  @override
+  String get pickNone => 'Desmarcar todos';
+
+  @override
+  String titlesMovedTo(int count, String status) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count títulos movidos a $status.',
+      one: '1 título movido a $status.',
+    );
+    return '$_temp0';
   }
 
   @override
   String get undo => 'Deshacer';
 
   @override
-  String get myListGuestTitle => 'Tus listas';
-
-  @override
-  String get myListGuestMessage =>
-      'Inicia sesión con tu cuenta de AniList para seguir y gestionar tus listas de animes y mangas.';
-
-  @override
-  String get nothingHere => 'No hay títulos aquí';
-
-  @override
   String nothingFoundFor(String query) {
     return 'No se encontró nada para \"$query\".';
-  }
-
-  @override
-  String get noItemsMatchFilters =>
-      'Ningún elemento coincide con los filtros seleccionados.';
-
-  @override
-  String myListEmptyStatus(String status) {
-    return 'Aún no tienes nada en \"$status\". ¡Abre la pestaña Explorar para añadir títulos!';
   }
 
   @override
@@ -1522,9 +1614,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get releasing => 'En emisión';
-
-  @override
-  String get finished => 'Finalizado';
 
   @override
   String get comingSoon => 'Próximamente';
@@ -1722,6 +1811,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorSaveEntry => 'No se pudo guardar la entrada en AniList.';
+
+  @override
+  String get errorEntryChanged =>
+      'Este título ha cambiado en tu lista. Revisa lo que tiene ahora y guarda de nuevo.';
 
   @override
   String get errorRemoveEntry => 'No se pudo quitar este título.';
@@ -2167,7 +2260,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get savedOnDeviceNote => 'Se guarda en este dispositivo.';
 
   @override
-  String get appearanceSubtitle => 'Tema, estilo de las notas';
+  String get appearanceSubtitle => 'Notas, lista, barra inferior';
 
   @override
   String get notificationsSubtitle => 'Episodios, temporadas, social';
@@ -2218,43 +2311,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get filterHiatus => 'En pausa';
 
   @override
-  String get viewModeList => 'Lista';
+  String get viewModeDetailed => 'Detallada';
+
+  @override
+  String get viewModeCompact => 'Compacta';
 
   @override
   String get viewModeGrid => 'Cuadrícula';
-
-  @override
-  String get accentBlue => 'Azul';
-
-  @override
-  String get accentBlueSubtitle => 'Predeterminado';
-
-  @override
-  String get accentWhite => 'Blanco';
-
-  @override
-  String get accentWhiteSubtitle => 'Monocromático';
-
-  @override
-  String get accentRed => 'Rojo';
-
-  @override
-  String get accentRedSubtitle => 'Carmesí';
-
-  @override
-  String get accentAmber => 'Ámbar';
-
-  @override
-  String get accentAmberSubtitle => 'Dorado';
 
   @override
   String get scoreStyleMinimal => 'Minimalista';
 
   @override
   String get scoreStyleCompact => 'Compacto';
-
-  @override
-  String get scoreStyleFraction => 'Fracción';
 
   @override
   String get scoreStyleRank => 'Rango';
@@ -2608,57 +2677,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Obteniendo tu perfil y tus listas de AniList.';
 
   @override
-  String get myListShortTitle => 'Tu lista está cortita';
-
-  @override
-  String get myListShortMessage =>
-      'Encuentra el próximo en lo que está en tendencia.';
-
-  @override
   String get goToExplore => 'Ir a Explorar';
-
-  @override
-  String get suggestFromPlanned => 'De tus planeados';
-
-  @override
-  String suggestTitle(String title) {
-    return '¿Qué tal $title?';
-  }
-
-  @override
-  String get suggestNoneCaught => '¿Ninguna te convence?';
-
-  @override
-  String get suggestSeePlanned => 'Mira todos tus planeados';
-
-  @override
-  String get suggestSee => 'Ver';
-
-  @override
-  String get suggestAnother => 'Otra sugerencia';
-
-  @override
-  String get suggestYourPlanned => 'Tus planeados';
-
-  @override
-  String suggestReadyCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count listos para empezar',
-      one: '1 listo para empezar',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get suggestSeeAllPlanned => 'Ver todos';
-
-  @override
-  String get sectionCaughtUp => 'Al día';
-
-  @override
-  String get sectionUnreleased => 'Aún sin estrenar';
 
   @override
   String nextEpisodeIn(int episode, String countdown) {
@@ -2688,6 +2707,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String chaptersToRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count capítulos por leer',
+      one: '1 capítulo por leer',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String episodeReached(int number) {
     return 'Ep. $number';
   }
@@ -2695,28 +2725,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String chapterReached(int number) {
     return 'Cap. $number';
-  }
-
-  @override
-  String get watchedShort => 'Visto';
-
-  @override
-  String get readShort => 'Leído';
-
-  @override
-  String airsInDays(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'en $days días',
-      one: 'en 1 día',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String airsIn(String countdown) {
-    return 'en $countdown';
   }
 
   @override
@@ -2821,6 +2829,12 @@ class AppLocalizationsEs extends AppLocalizations {
       'La descarga llegó dañada. Inténtalo de nuevo.';
 
   @override
+  String get copyText => 'Copiar texto';
+
+  @override
+  String get textCopied => 'Texto copiado';
+
+  @override
   String get moreOptions => 'Más opciones';
 
   @override
@@ -2846,6 +2860,86 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sortOrder => 'Orden';
+
+  @override
+  String get sortLatest => 'Recientes';
+
+  @override
+  String get sortOldest => 'Antiguos';
+
+  @override
+  String get sortBestFirst => 'Mejores antes';
+
+  @override
+  String get sortBestLast => 'Mejores al final';
+
+  @override
+  String get sortHighest => 'Mayores';
+
+  @override
+  String get sortLowest => 'Menores';
+
+  @override
+  String get sortMost => 'Más';
+
+  @override
+  String get sortFewest => 'Menos';
+
+  @override
+  String get sortAToZ => 'A a Z';
+
+  @override
+  String get sortZToA => 'Z a A';
+
+  @override
+  String get sortNextEpisode => 'Próx. episodio';
+
+  @override
+  String get sortLength => 'Duración';
+
+  @override
+  String get sortAdded => 'Añadido';
+
+  @override
+  String get sortReleaseDate => 'Estreno';
+
+  @override
+  String get sortByPopularity => 'Popularidad';
+
+  @override
+  String get sortFinishDate => 'Final';
+
+  @override
+  String get sortAniListScoreShort => 'Nota AniList';
+
+  @override
+  String get sortSooner => 'Antes';
+
+  @override
+  String get sortLater => 'Después';
+
+  @override
+  String get sortShortest => 'Cortos';
+
+  @override
+  String get sortLongest => 'Largos';
+
+  @override
+  String get sortLeast => 'Menos';
+
+  @override
+  String get pickInclude => 'Incluir';
+
+  @override
+  String get pickExclude => 'Excluir';
+
+  @override
+  String pickedOut(String name) {
+    return 'Sin $name';
+  }
+
+  @override
+  String get pickModeHint => 'Qué hace un toque';
 
   @override
   String get listEndMessage => 'Llegaste al final';
@@ -3168,36 +3262,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get feedDeckRead => 'Leyó capítulos de ';
 
   @override
-  String get highlightContinue => 'Continúa';
-
-  @override
-  String get highlightFinished => 'Completado';
-
-  @override
   String get giveScore => 'Puntuar';
-
-  @override
-  String get highlightCaughtUp => 'Todo al día';
-
-  @override
-  String get highlightPlanned => '¿Qué tal este?';
-
-  @override
-  String get highlightResume => 'Retómalo';
 
   @override
   String countToWatch(int count) {
     return '$count por ver';
-  }
-
-  @override
-  String watchedOn(String date) {
-    return 'Visto en $date';
-  }
-
-  @override
-  String readOn(String date) {
-    return 'Leído en $date';
   }
 
   @override
@@ -3247,9 +3316,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String withoutGenre(String genre) {
     return 'sin $genre';
   }
-
-  @override
-  String get yourLists => 'Tus listas';
 
   @override
   String get yearSingle => 'Un año';
@@ -3574,6 +3640,75 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String mediaYourScore(String score) {
+    return 'Tu nota $score';
+  }
+
+  @override
+  String get mediaNotStarted => 'Aún sin empezar';
+
+  @override
+  String get mediaWatchedAll => 'Lo has visto todo';
+
+  @override
+  String get mediaReadAll => 'Lo has leído todo';
+
+  @override
+  String mediaFinishedOn(String date) {
+    return 'Terminado: $date';
+  }
+
+  @override
+  String premieresInDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se estrena en $count días',
+      one: 'Se estrena mañana',
+      zero: 'Se estrena hoy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String episodesUnit(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'episodios',
+      one: 'episodio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mediaAdd => 'Añadir';
+
+  @override
+  String get mediaWantToWatch => 'Quiero verlo';
+
+  @override
+  String get mediaWantToRead => 'Quiero leerlo';
+
+  @override
+  String get mediaRewatch => 'Volver a ver';
+
+  @override
+  String get mediaReread => 'Releer';
+
+  @override
+  String get mediaStudio => 'Estudio';
+
+  @override
+  String get entryEditAll => 'Editar todo';
+
+  @override
+  String get entryEditAllHint => 'Fechas, notas, privacidad y quitarlo';
+
+  @override
+  String get entryRemoveScore => 'Quitar la nota';
+
+  @override
   String get seriesNotOnList => 'Fuera de tu lista';
 
   @override
@@ -3581,16 +3716,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get seriesExtras => 'Más de esta serie';
-
-  @override
-  String seriesSeasonsOf(int count, int total) {
-    return '$count de $total temporadas';
-  }
-
-  @override
-  String seriesTitlesOf(int count, int total) {
-    return '$count de $total títulos';
-  }
 
   @override
   String get reviews => 'Reseñas';
@@ -3647,7 +3772,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get discussion => 'Discusión';
 
   @override
-  String get threadSortRecent => 'Recientes';
+  String get threadSortRecent => 'Últimas respuestas';
 
   @override
   String get threadSortMostReplied => 'Más comentadas';
@@ -3921,7 +4046,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get forumSearchHint => 'Buscar en el foro';
 
   @override
-  String get forumBusiest => 'Tendencias';
+  String get forumShowNews => 'Ver respuestas nuevas';
+
+  @override
+  String get forumEpisodes => 'Episodios de la semana';
+
+  @override
+  String get forumConversations => 'Conversaciones';
 
   @override
   String forumLastReply(String when) {
@@ -3955,16 +4086,56 @@ class AppLocalizationsEs extends AppLocalizations {
       'Prueba con otras palabras u otra categoría.';
 
   @override
-  String get threadSortNewest => 'Nuevas';
+  String get threadSortNewest => 'Discusiones nuevas';
+
+  @override
+  String get followThread => 'Recibir avisos de nuevos comentarios';
+
+  @override
+  String get unfollowThread => 'Dejar de recibir avisos de esta discusión';
+
+  @override
+  String get threadFollowed => 'Recibirás avisos de nuevos comentarios';
+
+  @override
+  String get threadUnfollowed => 'Ya no recibirás avisos';
+
+  @override
+  String get errorFollowThread =>
+      'No se pudieron cambiar los avisos de esta discusión.';
+
+  @override
+  String get forumResults => 'Resultados';
+
+  @override
+  String forumMoreReplies(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count respuestas más',
+      one: 'Ver 1 respuesta más',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get forumFollowedEmptyTitle => 'No sigues ninguna discusión';
+
+  @override
+  String get forumFollowedEmptyMessage =>
+      'Toca la campana en una discusión para recibir avisos de nuevos comentarios.';
+
+  @override
+  String get commentSortOldest => 'Más antiguos';
+
+  @override
+  String get commentSortNewest => 'Más nuevos';
 
   @override
   String get threadOrder => 'Orden';
 
   @override
   String get threadLocked => 'Cerrada: no admite nuevas respuestas';
-
-  @override
-  String get forumCategory => 'Categoría';
 
   @override
   String get forumCategoryAll => 'Todas';
@@ -4641,4 +4812,733 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aniXAlertsChannelDescription =>
       'Cuando AniX responde lo que escribiste';
+
+  @override
+  String get aniXAnnouncement => 'Anuncio';
+
+  @override
+  String get aniXAnnouncements => 'Anuncios';
+
+  @override
+  String get aniXAnnounceAsk => '¿Una novedad para contar?';
+
+  @override
+  String get aniXAnnounce => 'Anunciar';
+
+  @override
+  String get aniXAnnounceNew => 'Nuevo anuncio';
+
+  @override
+  String get aniXAnnounceCorrect => 'Corregir el anuncio';
+
+  @override
+  String get aniXAnnounceNote =>
+      'Un idioma basta. Quien usa la app recibe una notificación.';
+
+  @override
+  String get aniXAnnounceCorrectNote => 'No se avisa a nadie otra vez.';
+
+  @override
+  String aniXAnnounceMissing(String language) {
+    return 'Falta el título o el texto en $language.';
+  }
+
+  @override
+  String get aniXAnnouncePublish => 'Publicar';
+
+  @override
+  String get aniXAnnounced => 'Anuncio publicado';
+
+  @override
+  String get aniXAnnouncementsEmpty => 'Aún no hay anuncios';
+
+  @override
+  String get aniXAnnouncementsEmptyMessage =>
+      'Las novedades de la app aparecen aquí.';
+
+  @override
+  String get aniXAnnouncementsError => 'No se pudieron cargar los anuncios';
+
+  @override
+  String get aniXDeleteAnnouncement =>
+      'Desaparece para todos y no se puede deshacer.';
+
+  @override
+  String get aniXAnnouncementsChannel => 'Anuncios de AniX';
+
+  @override
+  String get aniXAnnouncementsChannelDescription =>
+      'Novedades de la app, de vez en cuando';
+
+  @override
+  String get notifAnnouncements => 'Anuncios de AniX';
+
+  @override
+  String get notifAnnouncementsSubtitle => 'Novedades de la app';
+
+  @override
+  String get aniXGuideTitle => 'Este foro es sobre la app';
+
+  @override
+  String get aniXGuideMessage =>
+      'El de anime y manga es el de AniList, al lado.';
+
+  @override
+  String get aniXGuideWrite => 'Escribe';
+
+  @override
+  String get aniXGuideWriteMessage =>
+      'Una sugerencia, un problema, una duda o una crítica.';
+
+  @override
+  String get aniXGuideVote => 'Vota';
+
+  @override
+  String get aniXGuideVoteMessage =>
+      'Las sugerencias más votadas aparecen primero.';
+
+  @override
+  String get aniXGuideAnswer => 'Recibe la respuesta';
+
+  @override
+  String get aniXGuideAnswerMessage =>
+      'AniX responde aquí y te avisa en el teléfono.';
+
+  @override
+  String hoursCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString horas',
+      one: '1 hora',
+      zero: '$countString horas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String minutesCount(int count) {
+    return '$count min';
+  }
+
+  @override
+  String chaptersCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString capítulos',
+      one: '1 capítulo',
+      zero: '$countString capítulos',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String daysCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días',
+      one: '1 día',
+      zero: '$count días',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meses',
+      one: '1 mes',
+      zero: '$count meses',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String yearsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count años',
+      one: '1 año',
+      zero: '$count años',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String amountInSpan(String amount, String span) {
+    return '$amount en $span';
+  }
+
+  @override
+  String meanOf(String score) {
+    return 'Media $score';
+  }
+
+  @override
+  String sinceDate(String date) {
+    return 'Desde $date';
+  }
+
+  @override
+  String get noFinishDate => 'Sin fecha';
+
+  @override
+  String listEpisodesRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodios restantes',
+      one: '1 episodio restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listHoursRemaining(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas restantes',
+      one: '1 hora restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listHoursToWatch(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas por ver',
+      one: '1 hora por ver',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listHoursToFinish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas para terminar',
+      one: '1 hora para terminar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listHoursWatched(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas vistas',
+      one: '1 hora vista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listEpisodeOf(String episode, int total) {
+    return 'Episodio $episode de $total';
+  }
+
+  @override
+  String listChapterOf(String chapter, int total) {
+    return 'Capítulo $chapter de $total';
+  }
+
+  @override
+  String listEpisode(String episode) {
+    return 'Episodio $episode';
+  }
+
+  @override
+  String listChapter(String chapter) {
+    return 'Capítulo $chapter';
+  }
+
+  @override
+  String listEpisodesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count episodios',
+      one: 'Queda 1 episodio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listChaptersLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count capítulos',
+      one: 'Queda 1 capítulo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listNextToday(String time) {
+    return 'Próximo hoy a las $time';
+  }
+
+  @override
+  String listNextInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Próximo en $days días',
+      one: 'Próximo mañana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listNextInWeeks(int weeks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: 'Próximo en $weeks semanas',
+      one: 'Próximo en 1 semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listBestPickToday => 'Tu mejor opción de hoy';
+
+  @override
+  String listNumberOf(String number, int total) {
+    return '$number de $total';
+  }
+
+  @override
+  String listEpisodeShort(String number) {
+    return 'Ep $number';
+  }
+
+  @override
+  String listChapterShort(String number) {
+    return 'Cap $number';
+  }
+
+  @override
+  String listEpisodesShort(int count) {
+    return '$count ep';
+  }
+
+  @override
+  String listChaptersShort(int count) {
+    return '$count cap';
+  }
+
+  @override
+  String get listSoon => 'Pronto';
+
+  @override
+  String get listDone => 'Fin';
+
+  @override
+  String listComesToday(String time) {
+    return 'hoy, $time';
+  }
+
+  @override
+  String listComesInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'en $days días',
+      one: 'mañana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String listComesInWeeks(int weeks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: 'en $weeks semanas',
+      one: 'en 1 semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get listStarted => 'Empezado';
+
+  @override
+  String get listYourLists => 'Tus listas';
+
+  @override
+  String get friendsLists => 'Listas de amigos';
+
+  @override
+  String get friendsListsHint => 'Lo que están viendo ahora';
+
+  @override
+  String friendsSearchAniList(String name) {
+    return 'Buscar \"$name\" en AniList';
+  }
+
+  @override
+  String get friendsNoneFound => 'No sigues a nadie con ese nombre.';
+
+  @override
+  String get friendsListsEmptyTitle => 'Todavía no sigues a nadie';
+
+  @override
+  String get friendsListsEmptyMessage =>
+      'Aquí aparecen las listas de quienes sigues.';
+
+  @override
+  String inCommonWith(int count, String name) {
+    return '$count en común con $name';
+  }
+
+  @override
+  String onYourListAs(String status) {
+    return 'En tu lista: $status';
+  }
+
+  @override
+  String listStoppedAt(int number) {
+    return 'Parado en el $number';
+  }
+
+  @override
+  String listStoppedAtOf(int number, int total) {
+    return 'Parado en el $number de $total';
+  }
+
+  @override
+  String addToPlanningHint(String title) {
+    return 'Añadir $title a Planeado';
+  }
+
+  @override
+  String get sheetAllWatched => 'Todo visto';
+
+  @override
+  String get sheetAllRead => 'Todo leído';
+
+  @override
+  String sheetFinishedOn(String date) {
+    return 'Terminado el $date';
+  }
+
+  @override
+  String get sheetDragToScore => 'Desliza para dar una nota';
+
+  @override
+  String sheetSameScoreAs(String title) {
+    return 'Igual que $title';
+  }
+
+  @override
+  String get sheetFirstWithScore => 'La primera con esta nota';
+
+  @override
+  String get sheetFirstScore => 'Tu primera nota';
+
+  @override
+  String get sheetCompare => '¿Dudas? Compara';
+
+  @override
+  String get sheetScoreByCategory => 'Nota por categoría';
+
+  @override
+  String get sheetMore => 'Fechas, apuntes y más';
+
+  @override
+  String get sheetTapToRemove => 'Toca otra vez para quitar';
+
+  @override
+  String get duelQuestion => '¿Cuál te gustó más?';
+
+  @override
+  String get duelSame => 'Más o menos igual';
+
+  @override
+  String duelBetween(String below, String above) {
+    return 'Entre $below y $above';
+  }
+
+  @override
+  String duelLevel(String title) {
+    return 'Al nivel de $title';
+  }
+
+  @override
+  String duelBest(String title) {
+    return 'Por encima de $title, tu mejor hasta ahora';
+  }
+
+  @override
+  String duelLowest(String title) {
+    return 'Por debajo de $title, tu más baja hasta ahora';
+  }
+
+  @override
+  String duelUse(String score) {
+    return 'Usar $score';
+  }
+
+  @override
+  String get duelAgain => 'Jugar otra vez';
+
+  @override
+  String momentToGo(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $amount episodios',
+      one: 'Falta $amount episodio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentChaptersToGo(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $amount capítulos',
+      one: 'Falta $amount capítulo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get momentReached => 'Lo lograste';
+
+  @override
+  String momentToFinish(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Faltan $count episodios para terminar',
+      one: 'Falta 1 episodio para terminar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get momentFinished => 'Terminaste';
+
+  @override
+  String get momentRemember => '¿Te acuerdas de este título?';
+
+  @override
+  String momentStoppedAt(String title, int episode) {
+    return 'Episodio $episode, $title';
+  }
+
+  @override
+  String get momentWelcomeBack => 'De vuelta a';
+
+  @override
+  String momentLastMonth(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Terminaste $count títulos',
+      one: 'Terminaste 1 título',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentInMonth(String month) {
+    return 'en $month';
+  }
+
+  @override
+  String momentHoursInAll(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count horas en total',
+      one: '1 hora en total',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentAnniversary(int years) {
+    String _temp0 = intl.Intl.pluralLogic(
+      years,
+      locale: localeName,
+      other: 'Hace $years años terminaste',
+      one: 'Hace un año terminaste',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get momentLastTitle => 'Casi te quedas sin anime';
+
+  @override
+  String momentPlanned(int count, String list) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count títulos esperan en $list',
+      one: '1 título espera en $list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stateNothingInProgress => 'Nada en curso';
+
+  @override
+  String stateStartPlanned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Empieza uno de los $count títulos que planeaste.',
+      one: 'Empieza el título que planeaste.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String stateSeeAllPlanned(int count) {
+    return 'Ver los $count planeados';
+  }
+
+  @override
+  String get stateFindToWatch => 'Encuentra algo para ver en Explorar.';
+
+  @override
+  String get stateFindToRead => 'Encuentra algo para leer en Explorar.';
+
+  @override
+  String get stateNothingPlanned => 'Nada planeado';
+
+  @override
+  String get stateNothingPlannedBody =>
+      'Guarda títulos en Explorar para empezar después.';
+
+  @override
+  String get stateNothingFinished => 'Nada terminado todavía';
+
+  @override
+  String get stateNothingFinishedBody =>
+      'Lo que termines vendrá aquí, con el tiempo que te llevó.';
+
+  @override
+  String get stateNothingPaused => 'Nada en pausa';
+
+  @override
+  String get stateNothingPausedBody =>
+      'Lo que pauses espera aquí, donde lo dejaste.';
+
+  @override
+  String get stateNothingDropped => 'Nada abandonado';
+
+  @override
+  String get stateNothingDroppedBody => 'Lo que abandones se queda aquí.';
+
+  @override
+  String get stateListEmpty => 'Tu lista está vacía';
+
+  @override
+  String get stateListEmptyBody =>
+      'Encuentra algo en Explorar o trae tu lista de MyAnimeList.';
+
+  @override
+  String get stateNotOnList => 'No está en tu lista';
+
+  @override
+  String get stateSearchInExplore => 'Buscar en Explorar';
+
+  @override
+  String stateNothingIn(String list) {
+    return 'Nada en $list';
+  }
+
+  @override
+  String stateFoundIn(String list) {
+    return 'En $list';
+  }
+
+  @override
+  String get stateNoMatch => 'Ningún título coincide';
+
+  @override
+  String get stateNoMatchBody => 'Quita un filtro para ver más títulos.';
+
+  @override
+  String get stateLoadError => 'No se pudo cargar tu lista';
+
+  @override
+  String get stateOffline =>
+      'No tienes conexión. Revísala e inténtalo de nuevo.';
+
+  @override
+  String get stateAniListDown => 'AniList no responde en este momento.';
+
+  @override
+  String get stateAniListDownMine =>
+      'AniList no responde en este momento. Tu lista está a salvo allí.';
+
+  @override
+  String get stateUpdating => 'Actualizando…';
+
+  @override
+  String get stateSignedOut => 'Aquí viven tus listas';
+
+  @override
+  String get stateSignedOutBody =>
+      'Inicia sesión con AniList para seguir lo que ves y lees.';
+
+  @override
+  String get newsTag => 'AniX actualizado';
+
+  @override
+  String get newsRework => 'Un nuevo AniX';
+
+  @override
+  String get newsReworkMessage =>
+      'Rework hecho en la Lista. Faltan Explorar, Feed y Perfil.';
+
+  @override
+  String get newsList => 'Tu Lista, como nueva';
+
+  @override
+  String get newsListMessage => 'Menos cajas, más portadas.';
+
+  @override
+  String get newsDuel => '¿Dudas con la nota?';
+
+  @override
+  String get newsDuelMessage => 'Compara dos títulos y aparece.';
+
+  @override
+  String get newsAniXForum => 'Habla con AniX';
+
+  @override
+  String get newsAniXForumMessage =>
+      'Sugiere, avisa de problemas, di qué te parece.';
+
+  @override
+  String get newsStart => 'Empezar';
 }

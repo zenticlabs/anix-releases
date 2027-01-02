@@ -1,10 +1,10 @@
 import 'package:anix/domain/models/media.dart';
 import 'package:anix/domain/models/media_list_entry.dart';
 import 'package:anix/domain/models/series_group.dart';
+import 'package:anix/routing/app_routes.dart';
 import 'package:anix/ui/features/auth/view_models/auth_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/my_list_view_model.dart';
 import 'package:anix/ui/features/my_list/view_models/series_groups_view_model.dart';
-import 'package:anix/ui/features/my_list/views/my_list_view.dart';
 import 'package:anix/ui/features/my_list/views/series_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,20 +55,20 @@ void main() {
               maxScaleFactor: 1.6,
               child: child!,
             ),
-            home: MyListView(
-              viewModel: list,
-              authViewModel: auth,
-              seriesGroups: groups,
+            home: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => AppRoutes.series(
+                  context,
+                  groups.groupOf(list.allEntries.first.mediaId)!,
+                ),
+                child: const Text('open'),
+              ),
             ),
           ),
         ),
       ),
     );
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Cowboy Bebop'), findsOneWidget);
-    expect(find.text('The Apothecary Diaries Season 2'), findsNothing);
-
-    await tester.tap(find.text('The Apothecary Diaries'));
+    await tester.tap(find.text('open'));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(SeriesView), findsOneWidget);
@@ -92,7 +92,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a series card opens its page, where the film can be planned', (
+  testWidgets('the film can be planned from the page of the series', (
     tester,
   ) async {
     final repo = await openPage(tester);

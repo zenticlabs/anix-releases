@@ -225,8 +225,6 @@ class _ProfileGenreOverviewCardState extends State<ProfileGenreOverviewCard> {
                 AppScoreBadge(
                   score100: selected.meanScore,
                   displayText: ScoreScale.text(selected.meanScore),
-                  slashDenominator: ScoreScale.denominator,
-                  contextType: AppScoreContext.table,
                   fontSize: 11.5,
                 ),
               ],

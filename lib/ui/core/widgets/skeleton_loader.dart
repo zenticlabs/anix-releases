@@ -1,27 +1,42 @@
 import 'package:anix/ui/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
+/// What the boxes of a skeleton pulse between.
+typedef SkeletonColors = ({Color base, Color highlight});
+
+const SkeletonColors _pageColors = (
+  base: AppTheme.skeletonBase,
+  highlight: AppTheme.skeletonHighlight,
+);
+
 class _SkeletonPulseScope extends InheritedWidget {
-  const _SkeletonPulseScope({required this.animation, required super.child});
+  const _SkeletonPulseScope({
+    required this.animation,
+    required this.colors,
+    required super.child,
+  });
 
   final Animation<double> animation;
+  final SkeletonColors colors;
 
-  static Animation<double>? maybeOf(BuildContext context) {
-    return context
-        .dependOnInheritedWidgetOfExactType<_SkeletonPulseScope>()
-        ?.animation;
-  }
+  static _SkeletonPulseScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_SkeletonPulseScope>();
 
   @override
   bool updateShouldNotify(_SkeletonPulseScope oldWidget) =>
-      animation != oldWidget.animation;
+      animation != oldWidget.animation || colors != oldWidget.colors;
 }
 
 /// Provides a single shared [AnimationController] for all [SkeletonBox]
 /// descendants so skeleton screens only drive one ticker per frame.
 class SkeletonScope extends StatefulWidget {
-  const SkeletonScope({super.key, required this.child});
+  const SkeletonScope({
+    super.key,
+    this.colors = _pageColors,
+    required this.child,
+  });
 
+  final SkeletonColors colors;
   final Widget child;
 
   @override
@@ -38,7 +53,17 @@ class _SkeletonScopeState extends State<SkeletonScope>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1150),
-    )..repeat(reverse: true);
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 0;
+    } else if (!_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    }
   }
 
   @override
@@ -51,6 +76,7 @@ class _SkeletonScopeState extends State<SkeletonScope>
   Widget build(BuildContext context) {
     return _SkeletonPulseScope(
       animation: _controller,
+      colors: widget.colors,
       // Saved data takes a moment to be read: the placeholder comes in late
       // and softly, so it doesn't flash before it.
       child: TweenAnimationBuilder<double>(
@@ -65,7 +91,8 @@ class _SkeletonScopeState extends State<SkeletonScope>
   }
 }
 
-/// Pulsing box for skeleton loading states.
+/// Pulsing box for skeleton loading states. A side that isn't given takes all
+/// the room there is, or none where that is endless.
 class SkeletonBox extends StatelessWidget {
   const SkeletonBox({
     super.key,
@@ -80,37 +107,49 @@ class SkeletonBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shared = _SkeletonPulseScope.maybeOf(context);
-    if (shared == null) {
-      return Container(
-        width: width,
-        height: height,
-        decoration: BoxDecoration(
-          color: AppTheme.skeletonBase,
-          borderRadius: BorderRadius.circular(borderRadius),
-        ),
-      );
-    }
-
-    return AnimatedBuilder(
-      animation: shared,
-      builder: (context, _) {
-        final color = Color.lerp(
-          AppTheme.skeletonBase,
-          AppTheme.skeletonHighlight,
-          shared.value,
-        );
-        return Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(borderRadius),
+    final scope = _SkeletonPulseScope.maybeOf(context);
+    return SizedBox(
+      width: width,
+      height: height,
+      child: LimitedBox(
+        maxWidth: 0,
+        maxHeight: 0,
+        child: CustomPaint(
+          size: Size.infinite,
+          painter: _SkeletonBoxPainter(
+            pulse: scope?.animation ?? kAlwaysDismissedAnimation,
+            colors: scope?.colors ?? _pageColors,
+            borderRadius: borderRadius,
           ),
-        );
-      },
+        ),
+      ),
     );
   }
+}
+
+/// Repaints with the pulse, so a frame of it builds no widget.
+class _SkeletonBoxPainter extends CustomPainter {
+  const _SkeletonBoxPainter({
+    required this.pulse,
+    required this.colors,
+    required this.borderRadius,
+  }) : super(repaint: pulse);
+
+  final Animation<double> pulse;
+  final SkeletonColors colors;
+  final double borderRadius;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRRect(
+    RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(borderRadius)),
+    Paint()..color = Color.lerp(colors.base, colors.highlight, pulse.value)!,
+  );
+
+  @override
+  bool shouldRepaint(_SkeletonBoxPainter oldDelegate) =>
+      pulse != oldDelegate.pulse ||
+      colors != oldDelegate.colors ||
+      borderRadius != oldDelegate.borderRadius;
 }
 
 class DiscoverShowcaseSkeleton extends StatelessWidget {
@@ -224,9 +263,8 @@ class DiscoverGridSkeleton extends StatelessWidget {
   }
 }
 
-/// Placeholder for lists of cover cards.
-class MyListSkeleton extends StatelessWidget {
-  const MyListSkeleton({super.key, this.itemCount = 6});
+class CoverCardListSkeleton extends StatelessWidget {
+  const CoverCardListSkeleton({super.key, this.itemCount = 6});
 
   final int itemCount;
 

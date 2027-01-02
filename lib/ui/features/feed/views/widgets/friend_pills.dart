@@ -39,7 +39,6 @@ class FriendPills extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
       child: Row(
-        spacing: 8,
         children: [
           pill(l10n.feedTabAll, const FeedAudience.everyone()),
           pill(l10n.feedTabFriends, const FeedAudience.friends()),
@@ -49,12 +48,9 @@ class FriendPills extends StatelessWidget {
               label: friend.name,
               active: vm.audience.friend?.id == friend.id,
               onTap: () => vm.showAudience(FeedAudience.one(friend)),
-              leading: MediaCover(
+              leading: MediaCover.avatar(
                 imageUrl: friend.avatarUrl,
-                width: _face,
-                height: _face,
-                borderRadius: _face / 2,
-                hero: false,
+                size: _face,
               ),
               trailing: vm.isPinned(friend.id)
                   ? Icon(

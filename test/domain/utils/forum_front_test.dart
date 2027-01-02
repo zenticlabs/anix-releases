@@ -4,24 +4,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_forum_repository.dart';
 
-Media _title(int id) =>
-    Media.fromJson({'id': id, 'bannerImage': 'https://i.example/$id.png'});
+Media _title(int id) => Media.fromJson({
+  'id': id,
+  'bannerImage': 'https://i.example/$id.png',
+  'coverImage': {'large': 'https://i.example/c$id.png'},
+});
 
 void main() {
-  test('the busiest are new, answered and about a title', () {
+  test('the episodes are of the week, the most answered first', () {
     final front = ForumFront.of([
-      listedThread(
-        1,
-        replies: 9000,
-        media: _title(1),
-        age: const Duration(days: 900),
-      ),
-      listedThread(2, replies: 5, media: _title(2)),
-      listedThread(3, replies: 80),
-      listedThread(4, replies: 40, media: _title(4)),
-      listedThread(5, replies: 0, media: _title(5)),
+      listedThread(1, replies: 9000, media: _title(1)),
+      releaseThread(2, replies: 5, media: _title(2)),
+      releaseThread(3, replies: 80),
+      releaseThread(4, replies: 40, media: _title(4)),
+      releaseThread(5, media: _title(5), age: const Duration(days: 8)),
     ], now: DateTime.now());
-    expect([for (final thread in front.busiest) thread.id], [4, 2]);
+    expect([for (final thread in front.episodes) thread.id], [4, 2]);
     // One that is not in the row right below it.
     expect(front.picture?.id, 1);
     expect(
@@ -33,7 +31,7 @@ void main() {
 
   test('nothing to show from nothing', () {
     final front = ForumFront.of(const [], now: DateTime.now());
-    expect(front.busiest, isEmpty);
+    expect(front.episodes, isEmpty);
     expect(front.picture, isNull);
   });
 }

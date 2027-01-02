@@ -28,6 +28,7 @@ class ErrorEmptyState extends StatelessWidget {
 
     return Center(
       child: SingleChildScrollView(
+        primary: false,
         padding: const EdgeInsets.all(28),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -8,10 +8,11 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Raw I/O for in-app updates of sideloaded installs: the published
+/// Raw I/O for updates. Of sideloaded installs: the published
 /// `latest.json` (GitHub Releases, not AniList, so outside the AniList
 /// request budget), the APK download, Android's installer (MainActivity's
-/// `app_update` channel) and the "later" choice.
+/// `app_update` channel). Of the Play Store build: what the store has and its
+/// own update screen. Of both: the "later" choice.
 class AppUpdateService {
   AppUpdateService({http.Client? client}) : _client = client ?? http.Client();
 
@@ -37,18 +38,23 @@ class AppUpdateService {
     }
   }
 
-  /// The published manifest, or null when unreachable or malformed.
-  Future<AppUpdate?> fetchLatest() async {
-    try {
-      final response = await _client
-          .get(Uri.parse(AppConfig.updateManifestUrl))
-          .timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) return null;
-      // GitHub serves it without a charset, which `body` reads as Latin-1.
-      return AppUpdate.fromJson(jsonDecode(utf8.decode(response.bodyBytes)));
-    } on Exception {
-      return null;
+  /// The published manifest. Throws when it can't be read: that says nothing
+  /// about there being a newer version.
+  Future<AppUpdate> fetchLatest() async {
+    final response = await _client
+        .get(Uri.parse(AppConfig.updateManifestUrl))
+        .timeout(const Duration(seconds: 15));
+    final update = response.statusCode == 200
+        // GitHub serves it without a charset, which `body` reads as Latin-1.
+        ? AppUpdate.fromJson(jsonDecode(utf8.decode(response.bodyBytes)))
+        : null;
+    if (update == null) {
+      throw AppUpdateException(
+        AppUpdateErrorCode.downloadFailed,
+        detail: 'HTTP ${response.statusCode}',
+      );
     }
+    return update;
   }
 
   /// Downloads [update]'s APK to the app's cache, reporting 0–1 progress,
@@ -100,6 +106,24 @@ class AppUpdateService {
       throw const AppUpdateException(AppUpdateErrorCode.corruptDownload);
     }
   }
+
+  /// The newer version that Google Play can install now; null when there is
+  /// none, or when the store can't tell (it didn't install this copy).
+  Future<int?> storeVersion() async {
+    if (!Platform.isAndroid) return null;
+    try {
+      return await _channel.invokeMethod<int>('storeVersion');
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
+    }
+  }
+
+  /// Opens Google Play's update screen over the app, which restarts once it
+  /// is updated; false when the user refused.
+  Future<bool> openStoreUpdate() async =>
+      await _channel.invokeMethod<bool>('openStoreUpdate') ?? false;
 
   Future<({int versionCode, DateTime at})?> postponed() async {
     final prefs = await SharedPreferences.getInstance();

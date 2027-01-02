@@ -114,11 +114,15 @@ void main() {
       await settle();
       expect((forum.isOpen, changes), (true, 1));
       expect(find.text('Thread 1'), findsOneWidget);
-      expect(find.text('Search the forum'), findsOneWidget);
+      expect(find.byTooltip('Search the forum'), findsOneWidget);
 
       await tester.tap(find.text('AniX'));
       await settle();
       expect((forum.page, changes), (SocialPage.aniXForum, 2));
+      // Explained the first time only.
+      expect(find.text('This forum is about the app'), findsOneWidget);
+      await tester.tap(find.text('Got it'));
+      await settle();
       expect(find.text('Suggestions'), findsOneWidget);
       expect(find.text('Yours'), signedIn ? findsOneWidget : findsNothing);
 
@@ -134,6 +138,7 @@ void main() {
       await tester.tap(find.text('Forum'));
       await settle();
       expect(forum.page, SocialPage.aniXForum);
+      expect(find.text('This forum is about the app'), findsNothing);
       await tester.tap(find.text('Feed'));
       await settle();
       expect(find.text('Thread 1'), findsNothing);

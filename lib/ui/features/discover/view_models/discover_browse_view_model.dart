@@ -21,7 +21,7 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
   DiscoverBrowseViewModel({
     required this._mediaRepository,
     required this.kind,
-    required MediaType type,
+    required MediaType? type,
     this.name = '',
     DateTime? now,
     List<Media> initialItems = const [],
@@ -41,7 +41,7 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
 
   static DiscoverFilter filterFor(
     DiscoverBrowseKind kind,
-    MediaType type,
+    MediaType? type,
     DateTime now, {
     String name = '',
   }) => switch (kind) {
@@ -80,7 +80,7 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
   late DiscoverFilter _filter;
   DiscoverFilter get filter => _filter;
 
-  MediaType get type => _filter.type;
+  MediaType? get type => _filter.type;
 
   /// The genres and tags searched for, the one the page opened with first.
   List<String> get pickedThemes {
@@ -216,7 +216,6 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
     notifyListeners();
     var stale = false;
     try {
-      final oneSeason = isOneSeason;
       final result = await _mediaRepository.discoverMedia(
         page: page,
         perPage: perPage,
@@ -228,9 +227,7 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
         formats: snapshot.formats,
         status: snapshot.status,
         season: snapshot.season,
-        // One season goes by its own year (winter starts in December).
-        seasonYear: oneSeason ? snapshot.years!.from : null,
-        years: oneSeason ? null : snapshot.years,
+        years: snapshot.years,
         sort: [snapshot.sort],
         forceRefresh: forceRefresh,
         optional: optional,
@@ -243,11 +240,7 @@ class DiscoverBrowseViewModel extends ChangeNotifier with SafeChangeNotifier {
         _items = result.items;
         _itemsVersion++;
       } else {
-        final shown = _items.map((m) => m.id).toSet();
-        _items = [
-          ..._items,
-          ...result.items.where((m) => !shown.contains(m.id)),
-        ];
+        _items = result.after(_items, (media) => media.id);
       }
       _hasNextPage = result.hasNextPage;
     } catch (e) {

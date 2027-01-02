@@ -166,6 +166,10 @@ abstract final class NotificationQueries {
           ... on ThreadCommentMentionNotification {
             id
             type
+            commentId
+            thread {
+              id
+            }
             context
             createdAt
             user {
@@ -175,6 +179,10 @@ abstract final class NotificationQueries {
           ... on ThreadCommentReplyNotification {
             id
             type
+            commentId
+            thread {
+              id
+            }
             context
             createdAt
             user {
@@ -184,6 +192,10 @@ abstract final class NotificationQueries {
           ... on ThreadCommentSubscribedNotification {
             id
             type
+            commentId
+            thread {
+              id
+            }
             context
             createdAt
             user {
@@ -193,6 +205,10 @@ abstract final class NotificationQueries {
           ... on ThreadCommentLikeNotification {
             id
             type
+            commentId
+            thread {
+              id
+            }
             context
             createdAt
             user {
@@ -202,6 +218,7 @@ abstract final class NotificationQueries {
           ... on ThreadLikeNotification {
             id
             type
+            threadId
             context
             createdAt
             user {
